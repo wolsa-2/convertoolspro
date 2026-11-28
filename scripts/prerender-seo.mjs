@@ -15,20 +15,18 @@ function blogModulePreloads() {
   const entryKey = Object.keys(manifest).find((key) => key.endsWith('/components/Blog.tsx'));
   if (!entryKey) throw new Error('Could not locate Blog.tsx in the Vite build manifest.');
   const files = new Set();
-  const styles = new Set();
+  const visited = new Set();
   const visit = (key) => {
+    if (visited.has(key)) return;
+    visited.add(key);
     const item = manifest[key];
     if (!item) throw new Error('Missing manifest entry: ' + key);
-    if (item.file && key !== entryKey) files.add(item.file);
-    for (const css of item.css || []) styles.add(css);
+    if (item.file && key !== entryKey && item.file.endsWith('.js')) files.add(item.file);
     for (const imported of item.imports || []) visit(imported);
   };
   visit(entryKey);
   files.add(manifest[entryKey].file);
-  return [
-    ...[...styles].map((file) => '<link rel="stylesheet" href="/' + esc(file) + '" />'),
-    ...[...files].map((file) => '<link rel="modulepreload" href="/' + esc(file) + '" />')
-  ].join(newline);
+  return [...files].map((file) => '<link rel="modulepreload" href="/' + esc(file) + '" />').join(newline);
 }
 const constants = fs.readFileSync(path.join(root, 'src/constants.ts'), 'utf8');
 const blogSource = fs.readFileSync(path.join(root, 'src/blogData.ts'), 'utf8');
