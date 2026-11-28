@@ -458,3 +458,31 @@ main .prose blockquote {
   .ps-editorial-theme > footer { border-top-width: 3px !important; }
   .ps-editorial-theme .photosize-tool-page .tool-container { border-radius: 16px !important; }
 }
+
+
+/* Keep prerendered SEO content visible while the route's React bundle loads. */
+#seo-prerender {
+  max-width: var(--ps-container);
+  margin-inline: auto;
+  padding: 2rem 1.5rem 4rem;
+  color: var(--ps-text);
+}
+#seo-prerender main { min-height: 0; }
+#seo-prerender h1,
+#seo-prerender h2,
+#seo-prerender h3 { color: var(--ps-text); letter-spacing: -.04em; }
+#seo-prerender p,
+#seo-prerender li { color: var(--ps-muted); line-height: 1.8; }
+#seo-prerender a { color: var(--ps-primary); text-underline-offset: 3px; }
+#seo-prerender article > header img {
+  display: block;
+  width: 100%;
+  max-height: 520px;
+  margin-top: 1.5rem;
+  border-radius: 1.5rem;
+  object-fit: cover;
+}
+@media (max-width: 767px) {
+  #seo-prerender { padding: 1.5rem 1rem 3rem; }
+  #seo-prerender article > header img { border-radius: 1rem; }
+}
