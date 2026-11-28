@@ -114,3 +114,38 @@ test('blog article prerender emits its hero image and preload in the built HTML'
   expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-generator\.jpg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
 });
+
+
+test('direct article navigation requests its hero image from the prerendered document', async ({ page }) => {
+  const heroUrl = new URL('/blog/strong-password-generator.jpg', 'http://127.0.0.1:4173').href;
+  const heroRequestPromise = page.waitForRequest((request) =>
+    request.url() === heroUrl && request.resourceType() === 'image'
+  );
+  const articleResponse = await page.goto('/blog/how-to-create-a-strong-random-password', {
+    waitUntil: 'domcontentloaded',
+  });
+
+  expect(articleResponse).not.toBeNull();
+  expect(articleResponse.ok()).toBeTruthy();
+  const documentHtml = await articleResponse.text();
+  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-generator\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(documentHtml).toContain('data-seo-prerender="true"');
+
+  const heroRequest = await heroRequestPromise;
+  const heroResponse = await heroRequest.response();
+  expect(heroResponse).not.toBeNull();
+  expect(heroResponse.ok()).toBeTruthy();
+
+  await expect(page.locator('h1')).toContainText('How to Create a Strong Random Password');
+  const resourceTiming = await page.evaluate((url) => {
+    const entry = performance.getEntriesByName(url, 'resource').at(-1);
+    return entry ? {
+      initiatorType: entry.initiatorType,
+      startTime: entry.startTime,
+      responseEnd: entry.responseEnd,
+    } : null;
+  }, heroUrl);
+
+  expect(resourceTiming).not.toBeNull();
+  expect(resourceTiming.responseEnd).toBeGreaterThan(resourceTiming.startTime);
+});
