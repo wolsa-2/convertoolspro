@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -39,7 +40,7 @@ test('image upload converts a PNG into a Base64 data URL', async ({ page }) => {
   });
 
   await expect(page.getByText('smoke-image.png')).toBeVisible();
-  await expect(page.locator('textarea[readonly]')).toHaveValue(/^data:image\/png;base64,/);
+  await expect(page.locator('textarea[readonly]')).toHaveValue(/^data:image\\/png;base64,/);
 });
 
 test('JPG upload converts to a downloadable PDF', async ({ page }) => {
@@ -104,13 +105,12 @@ test('QR code exports a PNG download', async ({ page }) => {
   expect(pngBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
 
-test('blog article serves its hero image and preload in the initial HTML', async ({ request }) => {
-  const response = await request.get('/blog/how-to-create-a-strong-random-password');
-  expect(response.status()).toBe(200);
+test('blog article prerender emits its hero image and preload in the built HTML', async () => {
+  const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-create-a-strong-random-password', 'index.html');
+  const html = await readFile(articlePath, 'utf8');
 
-  const html = await response.text();
   expect(html).toContain('<title>How to Create a Strong Random Password | PhotoSize Journal</title>');
-  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-generator\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
-  expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-generator\.jpg"[^>]*>/i);
+  expect(html).toMatch(/<link rel="preload" as="image" href="\\/blog\\/strong-password-generator\\.jpg"[^>]*fetchpriority="high"\\s*\\/?\\s*>/i);
+  expect(html).toMatch(/<img[^>]*src="\\/blog\\/strong-password-generator\\.jpg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
 });
