@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Info, Mail, Shield, FileText, ArrowRight, Moon, Sun, Camera, Image as ImageIcon, ChevronDown, Code } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { cn } from './lib/utils';
@@ -91,6 +91,12 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
 };
 
 export default function App() {
+  useLayoutEffect(() => {
+    // Blog owns its own lazy-loaded handoff so its prerendered article remains visible.
+    if (getRouteFromLocation().page !== 'blog') {
+      document.getElementById('seo-prerender')?.remove();
+    }
+  }, []);
   const [activeTool, setActiveTool] = useState<Tool | null>(() => getRouteFromLocation().tool);
   const [currentPage, setCurrentPage] = useState<Page>(() => getRouteFromLocation().page);
   const [searchQuery, setSearchQuery] = useState('');
