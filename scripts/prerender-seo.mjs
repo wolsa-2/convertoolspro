@@ -69,6 +69,10 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="twitter:description"', { property: 'twitter:description', content: meta.description });
   html = setMeta(html, 'property="twitter:image"', { property: 'twitter:image', content: image });
   html = setCanonical(html, url);
+  if (meta.preloadImage) {
+    const preload = '<link rel="preload" as="image" href="' + esc(meta.preloadImage) + '" fetchpriority="high" />';
+    html = html.replace('</head>', '  ' + preload + newline + '</head>');
+  }
   html = html.replace('<div id="root"></div>', '<div id="root"><main data-seo-prerender="true">' + body + '</main></div>');
   html = html.replace('</head>', '  <script type="application/ld+json">' + jsonLd(schema) + '</script>' + newline + '</head>');
   const output = route === '/' ? indexPath : path.join(dist, route.substring(1), 'index.html');
@@ -127,7 +131,7 @@ for (const post of posts) {
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
   const articleBody = '<article><header><p>' + esc(post.category) + '</p><h1>' + esc(post.title) + '</h1><p>' + esc(post.excerpt) + '</p><p>By ' + esc(post.author) + ' · <time datetime="' + datePublished + '">' + esc(post.date) + '</time></p><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" /></header><div>' + post.content + '</div><footer><p>Topics: ' + post.keywords.map(esc).join(', ') + '</p><p><a href="/blog">Back to all PhotoSize guides</a> · <a href="/">Explore PhotoSize tools</a></p></footer></article>';
-  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article' }, articleBody, {
+  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
     image, datePublished, dateModified: datePublished, author: { '@type': 'Organization', name: post.author },
     publisher: { '@type': 'Organization', name: 'PhotoSize' }, articleSection: post.category, keywords: post.keywords,
