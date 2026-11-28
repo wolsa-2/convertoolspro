@@ -161,15 +161,22 @@ test('all prerendered blog articles preload their matching hero image', async ()
   for (const directory of articleDirectories) {
     const htmlPath = path.join(blogRoot, directory.name, 'index.html');
     const html = await readFile(htmlPath, 'utf8');
-    const preloadTag = html.match(/<link rel="preload"[^>]*>/i)?.[0];
-    const preloadSource = preloadTag?.match(/href="([^"]+)"/)?.[1];
-    const normalizedPreloadSource = preloadSource
-      ? new URL(preloadSource, 'https://photosize.vercel.app').pathname
-      : null;
+    const preloadTags = [...html.matchAll(/<link[^>]*rel="preload"[^>]*>/gi)].map((match) => match[0]);
     const heroTags = [...html.matchAll(/<img[^>]*>/gi)].map((match) => match[0]);
+    const normalizedImagePath = (value) => new URL(value, 'https://photosize.vercel.app').pathname;
     const heroTag = heroTags.find((tag) => {
       const source = tag.match(/src="([^"]+)"/)?.[1];
-      return source && new URL(source, 'https://photosize.vercel.app').pathname === normalizedPreloadSource;
+      return source && preloadTags.some((preload) => {
+        if (!/\bas="image"/i.test(preload)) return false;
+        const href = preload.match(/href="([^"]+)"/)?.[1];
+        return href && normalizedImagePath(href) === normalizedImagePath(source);
+      });
+    });
+    const preloadTag = preloadTags.find((preload) => {
+      if (!/\bas="image"/i.test(preload)) return false;
+      const href = preload.match(/href="([^"]+)"/)?.[1];
+      const source = heroTag?.match(/src="([^"]+)"/)?.[1];
+      return href && source && normalizedImagePath(href) === normalizedImagePath(source);
     });
 
     expect(preloadTag, directory.name + ' should preload its hero image').toBeTruthy();
