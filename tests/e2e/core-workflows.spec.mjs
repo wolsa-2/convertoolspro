@@ -116,6 +116,19 @@ test('blog article prerender emits its hero image and preload in the built HTML'
 });
 
 
+test('blog routes preload the lazy Blog module without adding it to non-blog routes', async () => {
+  const manifest = JSON.parse(await readFile(path.join(process.cwd(), 'dist', '.vite', 'manifest.json'), 'utf8'));
+  const blogKey = Object.keys(manifest).find((key) => key.endsWith('/components/Blog.tsx'));
+  expect(blogKey).toBeTruthy();
+  const blogFile = '/' + manifest[blogKey].file;
+  const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-create-a-strong-random-password', 'index.html');
+  const articleHtml = await readFile(articlePath, 'utf8');
+  expect(articleHtml).toContain('<link rel="modulepreload" href="' + blogFile + '" />');
+
+  const homeHtml = await readFile(path.join(process.cwd(), 'dist', 'index.html'), 'utf8');
+  expect(homeHtml).not.toContain('<link rel="modulepreload" href="' + blogFile + '" />');
+});
+
 test('direct article navigation requests its hero image from the prerendered document', async ({ page }) => {
   const heroUrl = new URL('/blog/strong-password-generator.jpg', 'http://127.0.0.1:4173').href;
   const heroRequestPromise = page.waitForRequest((request) =>

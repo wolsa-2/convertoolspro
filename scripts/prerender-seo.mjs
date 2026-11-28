@@ -7,6 +7,29 @@ const baseUrl = 'https://photosize.vercel.app';
 const indexPath = path.join(dist, 'index.html');
 if (!fs.existsSync(indexPath)) throw new Error('dist/index.html is missing. Run Vite build first.');
 const template = fs.readFileSync(indexPath, 'utf8');
+const manifestPath = path.join(dist, '.vite', 'manifest.json');
+if (!fs.existsSync(manifestPath)) throw new Error('Vite build manifest is missing.');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+function blogModulePreloads() {
+  const entryKey = Object.keys(manifest).find((key) => key.endsWith('/components/Blog.tsx'));
+  if (!entryKey) throw new Error('Could not locate Blog.tsx in the Vite build manifest.');
+  const files = new Set();
+  const styles = new Set();
+  const visit = (key) => {
+    const item = manifest[key];
+    if (!item) throw new Error('Missing manifest entry: ' + key);
+    if (item.file && key !== entryKey) files.add(item.file);
+    for (const css of item.css || []) styles.add(css);
+    for (const imported of item.imports || []) visit(imported);
+  };
+  visit(entryKey);
+  files.add(manifest[entryKey].file);
+  return [
+    ...[...styles].map((file) => '<link rel="stylesheet" href="/' + esc(file) + '" />'),
+    ...[...files].map((file) => '<link rel="modulepreload" href="/' + esc(file) + '" />')
+  ].join(newline);
+}
 const constants = fs.readFileSync(path.join(root, 'src/constants.ts'), 'utf8');
 const blogSource = fs.readFileSync(path.join(root, 'src/blogData.ts'), 'utf8');
 const contentSource = fs.readFileSync(path.join(root, 'src/toolContent.ts'), 'utf8');
@@ -74,6 +97,9 @@ function writeRoute(route, meta, body, schema) {
   const alternateMatcher = new RegExp('<link[^>]*rel="alternate"[^>]*hreflang="x-default"[^>]*>', 'i');
   html = alternateMatcher.test(html) ? html.replace(alternateMatcher, alternateTag) : html.replace('</head>', '  ' + alternateTag + newline + '</head>');
   html = setMeta(html, 'property="twitter:url"', { property: 'twitter:url', content: url });
+  if (route === '/blog' || route.startsWith('/blog/')) {
+    html = html.replace('</head>', '  ' + blogModulePreloads() + newline + '</head>');
+  }
   if (meta.preloadImage) {
     const preload = '<link rel="preload" as="image" href="' + esc(meta.preloadImage) + '" fetchpriority="high" />';
     html = html.replace('</head>', '  ' + preload + newline + '</head>');
