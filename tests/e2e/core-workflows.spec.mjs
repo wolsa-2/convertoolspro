@@ -163,8 +163,14 @@ test('all prerendered blog articles preload their matching hero image', async ()
     const html = await readFile(htmlPath, 'utf8');
     const preloadTag = html.match(/<link rel="preload"[^>]*>/i)?.[0];
     const preloadSource = preloadTag?.match(/href="([^"]+)"/)?.[1];
+    const normalizedPreloadSource = preloadSource
+      ? new URL(preloadSource, 'https://photosize.vercel.app').pathname
+      : null;
     const heroTags = [...html.matchAll(/<img[^>]*>/gi)].map((match) => match[0]);
-    const heroTag = heroTags.find((tag) => tag.match(/src="([^"]+)"/)?.[1] === preloadSource);
+    const heroTag = heroTags.find((tag) => {
+      const source = tag.match(/src="([^"]+)"/)?.[1];
+      return source && new URL(source, 'https://photosize.vercel.app').pathname === normalizedPreloadSource;
+    });
 
     expect(preloadTag, directory.name + ' should preload its hero image').toBeTruthy();
     expect(preloadTag).toContain('as="image"');
