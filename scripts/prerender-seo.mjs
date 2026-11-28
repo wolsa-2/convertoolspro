@@ -70,6 +70,10 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="twitter:description"', { property: 'twitter:description', content: meta.description });
   html = setMeta(html, 'property="twitter:image"', { property: 'twitter:image', content: image });
   html = setCanonical(html, url);
+  const alternateTag = '<link rel="alternate" hreflang="x-default" href="' + esc(url) + '" />';
+  const alternateMatcher = new RegExp('<link[^>]*rel="alternate"[^>]*hreflang="x-default"[^>]*>', 'i');
+  html = alternateMatcher.test(html) ? html.replace(alternateMatcher, alternateTag) : html.replace('</head>', '  ' + alternateTag + newline + '</head>');
+  html = setMeta(html, 'property="twitter:url"', { property: 'twitter:url', content: url });
   if (meta.preloadImage) {
     const preload = '<link rel="preload" as="image" href="' + esc(meta.preloadImage) + '" fetchpriority="high" />';
     html = html.replace('</head>', '  ' + preload + newline + '</head>');
@@ -90,7 +94,8 @@ const categoryNavigation = '<nav aria-label="Tool categories"><h2>Browse tool ca
 const homeBody = '<section><h1>Free Online Photo, Image, PDF and Utility Tools</h1><p>Use PhotoSize for practical browser-based image, PDF, text and developer utilities. Explore the available tools by category and open any tool directly.</p>' + categoryNavigation + '<h2>All PhotoSize Tools</h2>' + toolDirectory + '<p><a href="/blog">Read practical guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></section>';
 writeRoute('/', {
   title: 'PhotoSize | Free Online Photo, Image & Utility Tools',
-  description: 'Free online photo and image utilities, plus useful PDF, text and developer tools. Simple browser-based tools with no account required.'
+  description: 'Free online photo and image utilities, plus useful PDF, text and developer tools. Simple browser-based tools with no account required.',
+  preloadImage: '/photosize-brand-hero.svg'
 }, homeBody, {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'PhotoSize', url: baseUrl,
   description: 'Browser-based photo, image, PDF, text and utility tools.'
