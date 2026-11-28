@@ -103,3 +103,14 @@ test('QR code exports a PNG download', async ({ page }) => {
   const pngBytes = await readFile(filePath);
   expect(pngBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
 });
+
+test('blog article serves its hero image and preload in the initial HTML', async ({ request }) => {
+  const response = await request.get('/blog/how-to-create-a-strong-random-password');
+  expect(response.status()).toBe(200);
+
+  const html = await response.text();
+  expect(html).toContain('<title>How to Create a Strong Random Password | PhotoSize Journal</title>');
+  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-generator\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-generator\.jpg"[^>]*>/i);
+  expect(html).toContain('data-seo-prerender="true"');
+});
