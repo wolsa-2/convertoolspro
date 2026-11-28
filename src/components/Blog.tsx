@@ -1,4 +1,4 @@
-import React,{useEffect,useLayoutEffect,useMemo,useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {ArrowLeft,ArrowRight,ArrowUpRight,BookOpen,CalendarDays,Check,Clock3,Search,Share2} from 'lucide-react';
 import {BLOG_POSTS} from '../blogData';
 const categories=['All',...Array.from(new Set(BLOG_POSTS.map(p=>p.category)))];
@@ -9,7 +9,6 @@ const headings=(html:string)=>[...html.matchAll(/<h2[^>]*>(.*?)<\/h2>/gis)].map(
 const imageDimensions=(src:string)=>src.endsWith('.svg')?{width:1200,height:675}:src.endsWith('/jpg-to-pdf.jpg')?{width:998,height:738}:{width:1321,height:738};
 function meta(selector:string,key:string,value:string){let el=document.head.querySelector(selector) as HTMLMetaElement|null;if(!el){el=document.createElement('meta');const prop=selector.match(/\[(?:property|name)=["']([^"']+)/)?.[1];el.setAttribute(selector.includes('property=')?'property':'name',prop||'');document.head.appendChild(el)}el.setAttribute(key,value)}
 export default function Blog(){
- useLayoutEffect(()=>{document.getElementById('seo-prerender')?.remove()},[]);
  const [post,setPost]=useState<(typeof BLOG_POSTS)[number]|null>(()=>fromPath());
  const [category,setCategory]=useState('All'),[query,setQuery]=useState(''),[copied,setCopied]=useState(false);
  useEffect(()=>{const sync=()=>{setPost(fromPath());scrollTo(0,0)};addEventListener('popstate',sync);return()=>removeEventListener('popstate',sync)},[]);

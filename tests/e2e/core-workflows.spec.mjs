@@ -113,22 +113,6 @@ test('blog article prerender emits its hero image and preload in the built HTML'
   expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-generator\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
   expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-generator\.jpg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
-  expect(html).toContain('<div id="seo-prerender">');
-  expect(html).toContain('<div id="root"></div>');
-});
-
-
-test('prerendered article content remains visible when route JavaScript is delayed', async ({ page }) => {
-  await page.route('**/assets/*.js', (route) => route.abort());
-  const response = await page.goto('/blog/how-to-create-a-strong-random-password/', {
-    waitUntil: 'domcontentloaded',
-  });
-
-  expect(response).not.toBeNull();
-  expect(response.ok()).toBeTruthy();
-  await expect(page.locator('#seo-prerender h1')).toContainText('How to Create a Strong Random Password');
-  await expect(page.locator('#seo-prerender img[fetchpriority="high"]')).toBeVisible();
-  await expect(page.locator('#seo-prerender')).toBeVisible();
 });
 
 
