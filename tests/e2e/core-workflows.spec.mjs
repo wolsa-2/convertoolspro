@@ -121,7 +121,7 @@ test('direct article navigation requests its hero image from the prerendered doc
   const heroRequestPromise = page.waitForRequest((request) =>
     request.url() === heroUrl && request.resourceType() === 'image'
   );
-  const articleResponse = await page.goto('/blog/how-to-create-a-strong-random-password', {
+  const articleResponse = await page.goto('/blog/how-to-create-a-strong-random-password/', {
     waitUntil: 'domcontentloaded',
   });
 
