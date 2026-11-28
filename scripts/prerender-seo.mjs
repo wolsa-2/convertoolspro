@@ -38,6 +38,7 @@ if (tools.length !== 18) throw new Error(`Expected 18 tool routes, found ${tools
 if (posts.length !== 10) throw new Error(`Expected 10 blog posts, found ${posts.length}`);
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const imageDimensions = (src) => src.endsWith('.svg') ? { width: 1200, height: 675 } : src.endsWith('/jpg-to-pdf.jpg') ? { width: 998, height: 738 } : { width: 1321, height: 738 };
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
@@ -130,7 +131,7 @@ for (const post of posts) {
   const date = new Date(post.date);
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
-  const articleBody = '<article><header><p>' + esc(post.category) + '</p><h1>' + esc(post.title) + '</h1><p>' + esc(post.excerpt) + '</p><p>By ' + esc(post.author) + ' · <time datetime="' + datePublished + '">' + esc(post.date) + '</time></p><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" /></header><div>' + post.content + '</div><footer><p>Topics: ' + post.keywords.map(esc).join(', ') + '</p><p><a href="/blog">Back to all PhotoSize guides</a> · <a href="/">Explore PhotoSize tools</a></p></footer></article>';
+  const articleBody = '<article><header><p>' + esc(post.category) + '</p><h1>' + esc(post.title) + '</h1><p>' + esc(post.excerpt) + '</p><p>By ' + esc(post.author) + ' · <time datetime="' + datePublished + '">' + esc(post.date) + '</time></p><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" width="' + imageDimensions(post.image).width + '" height="' + imageDimensions(post.image).height + '" fetchpriority="high" decoding="async" /></header><div>' + post.content + '</div><footer><p>Topics: ' + post.keywords.map(esc).join(', ') + '</p><p><a href="/blog">Back to all PhotoSize guides</a> · <a href="/">Explore PhotoSize tools</a></p></footer></article>';
   writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
     image, datePublished, dateModified: datePublished, author: { '@type': 'Organization', name: post.author },
