@@ -188,3 +188,27 @@ test('all prerendered blog articles preload their matching hero image', async ()
     expect(heroTag).toContain('fetchpriority="high"');
   }
 });
+
+test('prerendered routes keep canonical, hreflang, Twitter URL and image preloads route-specific', async () => {
+  const root = path.join(process.cwd(), 'dist');
+  const cases = [
+    { file: 'tool/jpg-to-pdf/index.html', route: '/tool/jpg-to-pdf' },
+    { file: 'blog/how-to-create-a-strong-random-password/index.html', route: '/blog/how-to-create-a-strong-random-password' },
+    { file: 'privacy/index.html', route: '/privacy' },
+  ];
+
+  for (const item of cases) {
+    const html = await readFile(path.join(root, item.file), 'utf8');
+    const expectedUrl = 'https://photosize.vercel.app' + item.route;
+    expect(html).toContain('<link rel="canonical" href="' + expectedUrl + '" />');
+    expect(html).toContain('<link rel="alternate" hreflang="x-default" href="' + expectedUrl + '" />');
+    expect(html).toContain('<meta property="twitter:url" content="' + expectedUrl + '" />');
+
+    if (item.route !== '/blog/how-to-create-a-strong-random-password') {
+      expect(html).not.toContain('href="/photosize-brand-hero.svg"');
+    }
+  }
+
+  const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
+  expect(homeHtml).toContain('href="/photosize-brand-hero.svg"');
+});
