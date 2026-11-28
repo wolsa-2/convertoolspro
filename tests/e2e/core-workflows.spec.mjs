@@ -161,11 +161,18 @@ test('all prerendered blog articles preload their matching hero image', async ()
   for (const directory of articleDirectories) {
     const htmlPath = path.join(blogRoot, directory.name, 'index.html');
     const html = await readFile(htmlPath, 'utf8');
-    const preload = html.match(/<link rel="preload" as="image" href="([^"]+)"[^>]*fetchpriority="high"\\s*\\/?\\s*>/i);
-    const hero = html.match(/<img[^>]*width="\\d+"[^>]*height="\\d+"[^>]*fetchpriority="high"[^>]*src="([^"]+)"[^>]*>/i);
+    const preloadTag = html.match(/<link rel="preload"[^>]*>/i)?.[0];
+    const heroTag = html.match(/<img[^>]*>/i)?.[0];
+    const preloadSource = preloadTag?.match(/href="([^"]+)"/)?.[1];
+    const heroSource = heroTag?.match(/src="([^"]+)"/)?.[1];
 
-    expect(preload, directory.name + ' should preload its hero image').not.toBeNull();
-    expect(hero, directory.name + ' should include a dimensioned priority hero image').not.toBeNull();
-    expect(preload[1], directory.name + ' preload should match its hero image').toBe(hero[1]);
+    expect(preloadTag, directory.name + ' should preload its hero image').toBeTruthy();
+    expect(preloadTag).toContain('as="image"');
+    expect(preloadTag).toContain('fetchpriority="high"');
+    expect(heroTag, directory.name + ' should include a hero image').toBeTruthy();
+    expect(heroTag).toMatch(/width="[0-9]+"/);
+    expect(heroTag).toMatch(/height="[0-9]+"/);
+    expect(heroTag).toContain('fetchpriority="high"');
+    expect(preloadSource, directory.name + ' preload should match its hero image').toBe(heroSource);
   }
 });
