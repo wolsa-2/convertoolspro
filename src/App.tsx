@@ -413,28 +413,28 @@ export default function App() {
         return (
           <main className="bg-[#FAF8F5] text-[#20242B]">
             <section className="relative isolate overflow-hidden rounded-[30px] border border-[#E8E2DA] bg-[#FAF8F5] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
-              <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#FF684A]/10 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#FF684A]/[0.07] blur-3xl" />
+              <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#C7432A]/10 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#C7432A]/[0.07] blur-3xl" />
               <div className="grid items-center gap-10 lg:grid-cols-[1.1fr_.9fr]">
                 <div>
                   <span className="inline-flex items-center gap-2 rounded-full border border-[#E8E2DA] bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#5B626B]"><Info size={14} className="text-[#FF684A]"/> About PhotoSize</span>
-                  <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-[1.04] tracking-[-.05em] text-[#20242B] sm:text-5xl lg:text-6xl">A little less digital clutter. <span className="text-[#E65C40]">A lot more done.</span></h1>
+                  <h1 className="mt-6 max-w-2xl text-4xl font-bold leading-[1.04] tracking-[-.05em] text-[#20242B] sm:text-5xl lg:text-6xl">A little less digital clutter. <span className="text-[#B83D26]">A lot more done.</span></h1>
                   <p className="mt-5 max-w-xl text-base leading-8 text-[#666D76] sm:text-lg">PhotoSize brings useful image, PDF and everyday digital tools into one straightforward workspace—so common tasks take fewer steps.</p>
                   <div className="mt-7 flex flex-wrap gap-3">
                     <button onClick={() => navigateTo('home')} className="inline-flex items-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-[#B83D26]">Explore tools <ArrowRight size={16}/></button>
-                    <button onClick={() => navigateTo('contact')} className="inline-flex items-center gap-2 rounded-xl border border-[#E8E2DA] bg-white px-5 py-3 text-sm font-bold text-[#555B63] transition hover:border-[#FF684A] hover:text-[#D94F34]">Get in touch</button>
+                    <button onClick={() => navigateTo('contact')} className="inline-flex items-center gap-2 rounded-xl border border-[#E8E2DA] bg-white px-5 py-3 text-sm font-bold text-[#555B63] transition hover:border-[#FF684A] hover:text-[#B83D26]">Get in touch</button>
                   </div>
                 </div>
                 <div className="rounded-[26px] border border-[#E8E2DA] bg-white p-5 shadow-sm sm:p-7">
                   <div className="flex items-center justify-between gap-3 border-b border-[#EEEAE5] pb-4">
-                    <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><ImageIcon size={22}/></span><div><p className="font-bold text-[#20242B]">PhotoSize</p><p className="text-xs text-[#666D76]">Your everyday utility workspace</p></div></div>
+                    <div className="flex items-center gap-3"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#B83D26]"><ImageIcon size={22}/></span><div><p className="font-bold text-[#20242B]">PhotoSize</p><p className="text-xs text-[#666D76]">Your everyday utility workspace</p></div></div>
                     <span className="rounded-full bg-[#FFF0EB] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wide text-[#B83D26]">Simple by design</span>
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-3">
-                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Camera className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Image tools</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Resize, convert and prepare images</p></div>
-                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><FileText className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">PDF tools</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Handle everyday documents</p></div>
-                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Code className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Developer tools</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Quick helpers for digital work</p></div>
-                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Shield className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Privacy aware</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Processing details made clear</p></div>
+                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Camera className="text-[#B83D26]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Image tools</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Resize, convert and prepare images</p></div>
+                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><FileText className="text-[#B83D26]" size={22}/><p className="mt-3 font-bold text-[#20242B]">PDF tools</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Handle everyday documents</p></div>
+                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Code className="text-[#B83D26]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Developer tools</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Quick helpers for digital work</p></div>
+                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Shield className="text-[#B83D26]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Privacy aware</p><p className="mt-1 text-xs leading-5 text-[#666D76]">Processing details made clear</p></div>
                   </div>
                 </div>
               </div>
@@ -443,9 +443,9 @@ export default function App() {
             <section className="py-14 sm:py-16">
               <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-widest text-[#B83D26]">Why PhotoSize exists</p><h2 className="mt-2 text-3xl font-bold tracking-[-.04em] text-[#20242B] sm:text-4xl">Useful tools. Less friction.</h2><p className="mt-4 text-base leading-7 text-[#666D76]">Helpful digital utilities should be easy to find, straightforward to use and accessible without unnecessary complexity.</p></div>
               <div className="mt-8 grid gap-4 md:grid-cols-3">
-                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Zap size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Our mission</h3><p className="mt-2 text-sm leading-7 text-[#707780]">Bring practical tools for creators, students, developers and everyday users into one accessible workspace—without making simple tasks feel complicated.</p></article>
-                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Shield size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Privacy matters</h3><p className="mt-2 text-sm leading-7 text-[#707780]">We favour browser-based processing wherever a tool supports it. Check each tool's details for its specific processing behaviour before using sensitive files.</p></article>
-                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Heart size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Built with purpose</h3><p className="mt-2 text-sm leading-7 text-[#707780]">PhotoSize began as an independent project to make common digital tasks feel more organised, approachable and less scattered across the web.</p></article>
+                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#B83D26]"><Zap size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Our mission</h3><p className="mt-2 text-sm leading-7 text-[#626870]">Bring practical tools for creators, students, developers and everyday users into one accessible workspace—without making simple tasks feel complicated.</p></article>
+                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#B83D26]"><Shield size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Privacy matters</h3><p className="mt-2 text-sm leading-7 text-[#626870]">We favour browser-based processing wherever a tool supports it. Check each tool's details for its specific processing behaviour before using sensitive files.</p></article>
+                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#B83D26]"><Heart size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Built with purpose</h3><p className="mt-2 text-sm leading-7 text-[#626870]">PhotoSize began as an independent project to make common digital tasks feel more organised, approachable and less scattered across the web.</p></article>
               </div>
             </section>
 
@@ -471,37 +471,37 @@ export default function App() {
         return (
           <main className="mx-auto max-w-7xl px-5 py-8 text-[#20242B] sm:px-8 sm:py-12">
             <section className="relative isolate overflow-hidden rounded-[30px] border border-[#E8E2DA] bg-[#FAF8F5] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
-              <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#FF684A]/10 blur-3xl" />
-              <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#FF684A]/[0.07] blur-3xl" />
+              <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#C7432A]/10 blur-3xl" />
+              <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#C7432A]/[0.07] blur-3xl" />
               <div className="max-w-3xl">
                 <span className="inline-flex items-center gap-2 rounded-full border border-[#E8E2DA] bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#5B626B]"><Mail size={14} className="text-[#FF684A]"/> Contact PhotoSize</span>
-                <h1 className="mt-6 text-4xl font-bold leading-[1.04] tracking-[-.05em] text-[#20242B] sm:text-5xl lg:text-6xl">Let’s make your <span className="text-[#E65C40]">experience better.</span></h1>
+                <h1 className="mt-6 text-4xl font-bold leading-[1.04] tracking-[-.05em] text-[#20242B] sm:text-5xl lg:text-6xl">Let’s make your <span className="text-[#B83D26]">experience better.</span></h1>
                 <p className="mt-5 max-w-2xl text-base leading-8 text-[#666D76] sm:text-lg">Have a question, found a bug, or want to suggest a useful tool? We’d like to hear from you. Choose the contact option below and tell us how we can help.</p>
               </div>
             </section>
 
             <section className="grid gap-5 py-10 md:grid-cols-[1.15fr_.85fr] sm:py-12">
               <article className="rounded-[26px] border border-[#E8E2DA] bg-white p-6 shadow-sm sm:p-8">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Mail size={24}/></span>
-                <p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#D94F34]">Email support</p>
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#B83D26]"><Mail size={24}/></span>
+                <p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#B83D26]">Email support</p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#20242B]">We’re just an email away.</h2>
-                <p className="mt-3 max-w-xl text-sm leading-7 text-[#707780]">For general questions, technical support, feedback or new tool suggestions, send us a message. Please include enough detail so we can understand and respond to your request.</p>
-                <a href="mailto:b605649@gmail.com" className="mt-6 inline-flex max-w-full items-center gap-2 break-all rounded-xl bg-[#FF684A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#E95B3F]">b605649@gmail.com <ArrowRight size={16}/></a>
+                <p className="mt-3 max-w-xl text-sm leading-7 text-[#626870]">For general questions, technical support, feedback or new tool suggestions, send us a message. Please include enough detail so we can understand and respond to your request.</p>
+                <a href="mailto:b605649@gmail.com" className="mt-6 inline-flex max-w-full items-center gap-2 break-all rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#E95B3F]">b605649@gmail.com <ArrowRight size={16}/></a>
               </article>
 
               <article className="rounded-[26px] border border-[#E8E2DA] bg-[#FAF8F5] p-6 sm:p-8">
-                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#D94F34]"><Info size={24}/></span>
-                <p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#D94F34]">What to expect</p>
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-[#B83D26]"><Info size={24}/></span>
+                <p className="mt-6 text-xs font-bold uppercase tracking-widest text-[#B83D26]">What to expect</p>
                 <h2 className="mt-2 text-2xl font-bold tracking-tight text-[#20242B]">Response time</h2>
-                <p className="mt-3 text-sm leading-7 text-[#707780]">PhotoSize operates on India Standard Time (IST). We typically respond to inquiries within 24–48 hours.</p>
-                <div className="mt-5 rounded-2xl border border-[#E8E2DA] bg-white p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#858A91]">Helpful tip</p><p className="mt-1 text-sm leading-6 text-[#666D76]">Reporting a bug? Mention the tool name, what you were trying to do and what happened.</p></div>
+                <p className="mt-3 text-sm leading-7 text-[#626870]">PhotoSize operates on India Standard Time (IST). We typically respond to inquiries within 24–48 hours.</p>
+                <div className="mt-5 rounded-2xl border border-[#E8E2DA] bg-white p-4"><p className="text-xs font-bold uppercase tracking-wide text-[#626870]">Helpful tip</p><p className="mt-1 text-sm leading-6 text-[#666D76]">Reporting a bug? Mention the tool name, what you were trying to do and what happened.</p></div>
               </article>
             </section>
 
             <section className="rounded-[26px] bg-[#20242B] px-6 py-8 text-white sm:px-9 sm:py-10">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div><p className="text-xs font-bold uppercase tracking-widest text-[#FF9A83]">Your feedback matters</p><h2 className="mt-2 text-2xl font-bold tracking-tight">Help us make PhotoSize more useful.</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[#D4D6D9]">Every thoughtful suggestion helps us improve the tools and experience.</p></div>
-                <a href="mailto:b605649@gmail.com" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#FF684A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#E95B3F]">Send feedback <ArrowRight size={16}/></a>
+                <a href="mailto:b605649@gmail.com" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#E95B3F]">Send feedback <ArrowRight size={16}/></a>
               </div>
             </section>
           </main>
