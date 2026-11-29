@@ -560,26 +560,13 @@ export default function App() {
               <span className="text-2xl font-black tracking-tight text-[#20242B] dark:text-white">PhotoSize</span>
             </div>
 
-            <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
-              <div className="relative w-full">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input 
-                  type="text"
-                  placeholder="Search image tools..."
-                  className="w-full pl-11 pr-4 py-3 bg-[#F8F9FF] dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm dark:text-white"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    const query = e.target.value;
-                    if (currentPage !== 'home' || activeTool) {
-                      navigateTo('home');
-                      setSearchQuery(query);
-                    } else {
-                      setSearchQuery(query);
-                    }
-                  }}
-                />
-              </div>
+            <div className="hidden lg:flex items-center gap-1 rounded-full border border-slate-200 bg-slate-100/80 p-1">
+              {TOOLS.map((tool) => {
+                const label = tool.id === 'resize-to-kb' ? 'Resize to KB' : tool.id === 'image-compressor' ? 'Compress' : tool.id === 'image-resizer' ? 'Dimensions' : tool.id === 'image-cropper' ? 'Crop & Rotate' : 'Convert';
+                return <button key={tool.id} title={tool.name} onClick={() => navigateToTool(tool)} className={cn("rounded-full px-3 py-2 text-xs font-semibold transition", activeTool?.id === tool.id ? "bg-white text-slate-900 shadow-sm" : "text-slate-600 hover:bg-white/70 hover:text-slate-900")}>{label}</button>;
+              })}
             </div>
+            <div className="hidden xl:inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Local browser processing</div>
 
             <div className="hidden md:flex items-center gap-6">
               <button 
