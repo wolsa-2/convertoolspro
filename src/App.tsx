@@ -92,6 +92,17 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
 };
 
 export default function App() {
+
+const PrerenderHandoff = () => {
+  useLayoutEffect(() => {
+    const appRoot = document.getElementById('app-root');
+    const prerender = document.querySelector('[data-seo-prerender="true"]');
+    if (appRoot) appRoot.hidden = false;
+    prerender?.remove();
+  }, []);
+
+  return null;
+};
   const [activeTool, setActiveTool] = useState<Tool | null>(() => getRouteFromLocation().tool);
   const [currentPage, setCurrentPage] = useState<Page>(() => getRouteFromLocation().page);
   const [searchQuery, setSearchQuery] = useState('');
@@ -393,18 +404,7 @@ export default function App() {
     );
   };
 
-  const PrerenderHandoff = () => {
-  useLayoutEffect(() => {
-    const appRoot = document.getElementById('app-root');
-    const prerender = document.querySelector('[data-seo-prerender="true"]');
-    if (appRoot) appRoot.hidden = false;
-    prerender?.remove();
-  }, []);
-
-  return null;
-};
-
-  const renderPage = () => {
+    const renderPage = () => {
     return (
       <Suspense fallback={
         <div className="flex items-center justify-center min-h-[400px]">
