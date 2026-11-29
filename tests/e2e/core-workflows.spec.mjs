@@ -129,6 +129,25 @@ test('blog routes preload the lazy Blog module without adding it to non-blog rou
   expect(homeHtml).not.toContain('<link rel="modulepreload" href="' + blogFile + '" />');
 });
 
+test('prerendered article remains visible while the lazy Blog module loads', async ({ page }) => {
+  const manifest = JSON.parse(await readFile(path.join(process.cwd(), 'dist', '.vite', 'manifest.json'), 'utf8'));
+  const blogKey = Object.keys(manifest).find((key) => key.endsWith('/components/Blog.tsx'));
+  expect(blogKey).toBeTruthy();
+  const blogFile = '/' + manifest[blogKey].file;
+
+  await page.route('**' + blogFile, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    await route.continue();
+  });
+
+  await page.goto('/blog/how-to-create-a-strong-random-password/', { waitUntil: 'commit' });
+  await expect(page.locator('[data-seo-prerender="true"] h1')).toContainText('How to Create a Strong Random Password');
+  await expect(page.locator('[data-seo-prerender="true"]')).toBeVisible();
+
+  await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
+  await expect(page.locator('#app-root h1')).toContainText('How to Create a Strong Random Password');
+});
+
 test('direct article navigation requests its hero image from the prerendered document', async ({ page }) => {
   const heroUrl = new URL('/blog/strong-password-generator.jpg', 'http://127.0.0.1:4173').href;
   const heroRequestPromise = page.waitForRequest((request) =>
