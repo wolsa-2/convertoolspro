@@ -47,7 +47,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
   useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
 
   const originalSize = useMemo(() => file ? (file.size / 1024).toFixed(1) : '0', [file]);
-  const outputFormat = toolId === 'image-converter' || toolId === 'image-compressor' ? format : (file?.type === 'image/png' ? 'image/png' : 'image/jpeg') as Format;
+  const outputFormat: Format = toolId === 'resize-to-kb' ? 'image/jpeg' : toolId === 'image-converter' || toolId === 'image-compressor' ? format : file?.type === 'image/png' ? 'image/png' : 'image/jpeg';
 
   const makeBlob = (canvas: HTMLCanvasElement, type: Format, q: number) => new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Your browser could not create this image format.')), type, q);
