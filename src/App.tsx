@@ -91,8 +91,6 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
   return { page: pageByPath[pathname] || '404', tool: null };
 };
 
-export default function App() {
-
 const PrerenderHandoff = () => {
   useLayoutEffect(() => {
     const appRoot = document.getElementById('app-root');
@@ -103,6 +101,10 @@ const PrerenderHandoff = () => {
 
   return null;
 };
+
+export default function App() {
+
+
   const [activeTool, setActiveTool] = useState<Tool | null>(() => getRouteFromLocation().tool);
   const [currentPage, setCurrentPage] = useState<Page>(() => getRouteFromLocation().page);
   const [searchQuery, setSearchQuery] = useState('');
