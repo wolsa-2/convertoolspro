@@ -476,7 +476,7 @@ main .prose blockquote {
   border-radius:999px; padding:8px 14px; font-size:12px; font-weight:600;
 }
 .ps-status-dot { width:7px; height:7px; border-radius:50%; background:#2caa65; }
-.ps-home .ps-hero h1,.ps-workspace-heading h1 {
+.ps-home .ps-hero h1,.ps-workspace-heading h1,.ps-workspace-heading h2 {
   margin:18px 0 0; color:#171923; font-size:clamp(38px,5vw,58px);
   line-height:1.08; letter-spacing:-.055em; font-weight:760;
 }
