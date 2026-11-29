@@ -87,6 +87,7 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
 export default function App() {
   const [activeTool, setActiveTool] = useState<Tool | null>(() => getRouteFromLocation().tool);
   const [pendingImage, setPendingImage] = useState<File | null>(null);
+  const [pendingTargetKb, setPendingTargetKb] = useState(100);
   const [currentPage, setCurrentPage] = useState<Page>(() => getRouteFromLocation().page);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState<'All Tools' | Category>('All Tools');
@@ -338,7 +339,7 @@ export default function App() {
       case 'image-resizer':
       case 'image-cropper':
       case 'image-converter':
-        component = <ImageToolWorkspace key={activeTool.id} toolId={activeTool.id as 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter'} initialFile={pendingImage} onBack={() => navigateTo('home')} />;
+        component = <ImageToolWorkspace key={activeTool.id} toolId={activeTool.id as 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter'} initialFile={pendingImage} initialTargetKb={pendingTargetKb} onBack={() => { setPendingImage(null); navigateTo('home'); }} />;
         break;
       default:
         navigateTo('404');
@@ -531,12 +532,14 @@ export default function App() {
   const renderHome = () => (
     <HomePage
       activeCategory={activeSection}
-      onOpenTool={(id) => {
+      onOpenTool={(id, targetKb) => {
+        setPendingTargetKb(targetKb || 100);
         const tool = TOOLS.find((item) => item.id === id);
         if (tool) navigateToTool(tool);
       }}
       onStartWithFile={(file) => {
         setPendingImage(file);
+        setPendingTargetKb(100);
         const tool = TOOLS.find((item) => item.id === 'resize-to-kb');
         if (tool) navigateToTool(tool);
       }}
