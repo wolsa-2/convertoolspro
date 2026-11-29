@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ArrowUpRight, Image as ImageIcon, Upload, ShieldCheck, Minimize2, Scan, Crop, Repeat2, FileImage } from 'lucide-react';
 
 type Props = {
-  onOpenTool: (id: string) => void;
+  onOpenTool: (id: string, targetKb?: number) => void;
   onStartWithFile: (file: File) => void;
   activeCategory: string;
 };
@@ -52,7 +52,7 @@ export default function HomePage({ onOpenTool, onStartWithFile, activeCategory }
           <p className="ps-upload-hint">{fileName ? `Selected: ${fileName}` : 'or drag and drop an image here'}</p>
           <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={(event) => acceptFile(event.target.files?.[0])} />
         </div>
-        <div className="ps-quick-targets"><span>Quick KB targets:</span>{['20 KB', '50 KB', '100 KB', '200 KB'].map((v) => <button key={v} onClick={() => onOpenTool('resize-to-kb')}>{v}</button>)}</div>
+        <div className="ps-quick-targets"><span>Quick KB targets:</span>{['20 KB', '50 KB', '100 KB', '200 KB'].map((v) => <button key={v} onClick={() => onOpenTool('resize-to-kb', Number(v.replace(' KB', '')))}>{v}</button>)}</div>
         <div className="ps-local-note"><ShieldCheck size={15} /> Local browser processing. Your images are not uploaded to our servers.</div>
       </section>
 
