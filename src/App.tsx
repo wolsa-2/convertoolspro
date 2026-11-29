@@ -4,6 +4,8 @@ import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { cn } from './lib/utils';
 import { motion, AnimatePresence } from 'motion/react';
 import { STATIC_PAGES_CONTENT } from './content';
+import HomePage from './components/HomePage';
+import ImageToolWorkspace from './components/tools/ImageToolWorkspace';
 import { AdUnit } from './components/AdUnit';
 
 const StructuredData = () => {
@@ -84,6 +86,7 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
 
 export default function App() {
   const [activeTool, setActiveTool] = useState<Tool | null>(() => getRouteFromLocation().tool);
+  const [pendingImage, setPendingImage] = useState<File | null>(null);
   const [currentPage, setCurrentPage] = useState<Page>(() => getRouteFromLocation().page);
   const [searchQuery, setSearchQuery] = useState('');
   const [activeSection, setActiveSection] = useState<'All Tools' | Category>('All Tools');
@@ -330,39 +333,13 @@ export default function App() {
     
     let component = null;
     switch (activeTool.id) {
-      case 'character-counter': component = <CharacterCounter />; break;
-      case 'password-generator': component = <PasswordGenerator />; break;
-      case 'base64-codec': component = <Base64Codec />; break;
-      case 'json-formatter': component = <JsonFormatter />; break;
-      case 'qr-generator': component = <QrGenerator />; break;
-      case 'case-converter': component = <CaseConverter />; break;
-      case 'hash-generator': component = <HashGenerator />; break;
-      case 'bionic-reading': component = <BionicReading />; break;
-      case 'webcam-test': component = <WebcamTest />; break;
-      case 'image-placeholder': component = <ImagePlaceholder />; break;
-      case 'image-to-base64': component = <ImageToBase64 />; break;
-      case 'pdf-metadata': component = <PdfMetadata />; break;
-      case 'jpg-to-pdf': component = <JpgToPdf />; break;
-      case 'pdf-to-word':
-      case 'pdf-to-excel':
-      case 'pdf-to-ppt':
-      case 'pdf-to-jpg':
-      case 'pdf-to-text':
-      case 'word-to-pdf':
-      case 'excel-to-pdf':
-      case 'ppt-to-pdf':
-      case 'edit-pdf':
-      case 'merge-pdf':
-      case 'split-pdf':
-      case 'compress-pdf':
-      case 'rotate-pdf':
-      case 'unlock-pdf':
-      case 'protect-pdf':
-      case 'watermark-pdf':
-        component = <SimplePdfTool key={activeTool.id} toolId={activeTool.id} />;
+      case 'resize-to-kb':
+      case 'image-compressor':
+      case 'image-resizer':
+      case 'image-cropper':
+      case 'image-converter':
+        component = <ImageToolWorkspace key={activeTool.id} toolId={activeTool.id as 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter'} initialFile={pendingImage} onBack={() => navigateTo('home')} />;
         break;
-      case 'tweet-generator': component = <TweetGenerator />; break;
-      case 'html-entities': component = <HtmlEntities />; break;
       default:
         navigateTo('404');
         return null;
@@ -551,95 +528,19 @@ export default function App() {
     }
   };
 
-  const renderHome = () => {
-    const visibleTools = TOOLS.filter((tool) => {
-      const matchesSection = activeSection === 'All Tools' || tool.category === activeSection;
-      const q = searchQuery.trim().toLowerCase();
-      const matchesSearch = !q || tool.name.toLowerCase().includes(q) || tool.description.toLowerCase().includes(q);
-      return matchesSection && matchesSearch;
-    });
-
-    const sectionCards = [
-      { label: 'Image tools', category: 'Image' as Category, description: 'Image utilities and file helpers', tone: 'blue' },
-      { label: 'PDF tools', category: 'PDF' as Category, description: 'Create, organize and inspect PDFs', tone: 'rose' },
-      { label: 'Text & web tools', category: 'Text & Lists' as Category, description: 'Writing, coding and everyday utilities', tone: 'violet' }
-    ];
-
-    return (
-      <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.28 }} className="space-y-12 pb-12">
-        <section className="ps-hero overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/photosize-brand-hero.svg"
-            alt="PhotoSize — Photo and PDF tools made simple, with image utilities, PDF tools, and an easy workflow"
-            width="720"
-            height="405"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="block h-auto w-full"
-          />
-          <div className="flex flex-col justify-center gap-3 bg-white px-5 py-5 sm:flex-row">
-            <button onClick={() => navigateToTools('All Tools')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700">
-              Explore all tools <ArrowRight size={17} />
-            </button>
-            <button onClick={() => navigateToTools('Image')} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50">
-              Browse image tools
-            </button>
-          </div>
-        </section>
-
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {sectionCards.map((item) => (
-            <button key={item.category} onClick={() => navigateToTools(item.category)} className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
-              <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl", item.tone === 'rose' ? "bg-rose-50 text-rose-600" : item.tone === 'violet' ? "bg-violet-50 text-violet-600" : "bg-blue-50 text-blue-600")}>
-                {item.category === 'Image' ? <ImageIcon size={23} /> : item.category === 'PDF' ? <FileText size={23} /> : <Code size={23} />}
-              </span>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-slate-900">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.description}</span></span>
-              <ArrowRight size={17} className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600" />
-            </button>
-          ))}
-        </section>
-
-        <section id="all-tools" className="scroll-mt-36 space-y-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div><span className="text-xs font-bold uppercase tracking-[.18em] text-blue-600">PhotoSize directory</span><h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Find the right tool</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Browse the currently available tools by category or search by name.</p></div>
-            <div className="relative w-full lg:max-w-sm"><Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search all tools..." aria-label="Search all tools" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100" /></div>
-          </div>
-          <div className="flex gap-2 overflow-x-auto pb-2">
-            {(['All Tools', ...CATEGORIES] as Array<'All Tools' | Category>).map((category) => (
-              <button key={category} onClick={() => setActiveSection(category)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition", activeSection === category ? "border-blue-600 bg-blue-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700")}>{category}</button>
-            ))}
-          </div>
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <div className="flex items-center gap-2 text-sm text-slate-600"><span className="h-2 w-2 rounded-full bg-emerald-500" /><span>{activeSection === 'All Tools' ? 'All categories' : activeSection} <span className="text-slate-400">/</span> Available tools</span></div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">{visibleTools.length} tools</span>
-          </div>
-          {visibleTools.length ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {visibleTools.map((tool) => (
-                <motion.button key={tool.id} type="button" whileHover={{ y: -3 }} whileTap={{ scale: .99 }} onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="group flex min-h-44 w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/5 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                  <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl", tool.category === 'PDF' ? "bg-rose-50 text-rose-600" : tool.category === 'Image' ? "bg-blue-50 text-blue-600" : "bg-violet-50 text-violet-600")}><tool.icon size={23} /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-base font-bold tracking-tight text-slate-900 transition group-hover:text-blue-700">{tool.name}</span><span className="mt-2 block text-sm leading-6 text-slate-500">{tool.description}</span><span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600">Open tool <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span></span>
-                </motion.button>
-              ))}
-            </div>
-          ) : <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center"><Search size={25} className="mx-auto text-slate-400" /><p className="mt-3 font-semibold text-slate-800">No matching tools</p><p className="mt-1 text-sm text-slate-500">Try a different search or category.</p></div>}
-        </section>
-
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/photosize-how-it-works.svg"
-            alt="PhotoSize workflow: choose a tool, add your content, and get your result"
-            width="1600"
-            height="864"
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full"
-          />
-        </section>
-      </motion.div>
-    );
-  };
+  const renderHome = () => (
+    <HomePage
+      onOpenTool={(id) => {
+        const tool = TOOLS.find((item) => item.id === id);
+        if (tool) navigateToTool(tool);
+      }}
+      onStartWithFile={(file) => {
+        setPendingImage(file);
+        const tool = TOOLS.find((item) => item.id === 'resize-to-kb');
+        if (tool) navigateToTool(tool);
+      }}
+    />
+  );
 
   return (
     <div className={`min-h-screen bg-[#F8F9FF] dark:bg-slate-950 text-[#1A1A3A] dark:text-slate-100 font-sans selection:bg-indigo-100 selection:text-indigo-700 ${currentPage !== 'home' || activeTool ? 'ps-editorial-theme' : ''}`}>
