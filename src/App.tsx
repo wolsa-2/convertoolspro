@@ -50,8 +50,8 @@ import { Suspense } from 'react';
 type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | '404';
 
 const HOME_SECTION_CARDS = [
-  { label: 'Image tools', category: 'Image' as Category, description: 'Image utilities and file helpers', tone: 'blue' },
-  { label: 'PDF tools', category: 'PDF' as Category, description: 'Create, organize and inspect PDFs', tone: 'rose' },
+  { label: 'Image tools', category: 'Image' as Category, description: 'Compress, resize, crop and convert images', tone: 'blue' },
+  { label: 'PDF tools', category: 'PDF' as Category, description: 'Turn JPG images into a single PDF', tone: 'rose' },
 ];
 
 const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
