@@ -340,6 +340,7 @@ export default function App() {
       case 'image-cropper':
       case 'image-converter':
       case 'bulk-image-resizer': component = <ImageTools toolId={activeTool.id} />; break;
+      case 'jpg-to-pdf': component = <JpgToPdf />; break;
       default:
         navigateTo('404');
         return null;
