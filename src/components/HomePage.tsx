@@ -33,7 +33,7 @@ export default function HomePage({ onOpenTool, onStartWithFile, activeCategory }
   };
 
   return (
-    <main className="ps-home" data-active-category={activeCategory}>
+    <div className="ps-home" data-active-category={activeCategory}>
       <section className="ps-hero">
         <div className="ps-privacy-pill"><span className="ps-status-dot" /> 100% Private — Images stay on your device</div>
         <h1>Precision image tools,<br className="hidden sm:block" /> right in your browser.</h1>
@@ -81,6 +81,6 @@ export default function HomePage({ onOpenTool, onStartWithFile, activeCategory }
           <article><span>03</span><h3>Download your result</h3><p>Preview the output and save it to your device.</p></article>
         </div>
       </section>
-    </main>
+    </div>
   );
 }
