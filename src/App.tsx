@@ -530,6 +530,7 @@ export default function App() {
 
   const renderHome = () => (
     <HomePage
+      activeCategory={activeSection}
       onOpenTool={(id) => {
         const tool = TOOLS.find((item) => item.id === id);
         if (tool) navigateToTool(tool);
