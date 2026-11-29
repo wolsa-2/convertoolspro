@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Download, Image as ImageIcon, LoaderCircle, RotateCcw, RotateCw, ShieldCheck } from 'lucide-react';
 
 type ToolId = 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter';
-type Props = { toolId: ToolId; initialFile?: File | null; initialTargetKb?: number; onBack: () => void };
+type Props = { key?: string; toolId: ToolId; initialFile?: File | null; initialTargetKb?: number; onBack: () => void };
 type Format = 'image/jpeg' | 'image/png' | 'image/webp';
 
 const toolInfo: Record<ToolId, { title: string; description: string }> = {
