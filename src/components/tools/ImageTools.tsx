@@ -90,7 +90,7 @@ export default function ImageTools({ toolId }: Props) {
       for (let i = 0; i < images.length; i++) {
         const blob = await processImage(images[i]);
         const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
-        const name = images[i].file.name.replace(/\\.[^.]+$/, '');
+        const name = images[i].file.name.replace(/\.[^.]+$/, '');
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
