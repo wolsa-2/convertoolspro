@@ -110,8 +110,8 @@ test('blog article prerender emits its hero image and preload in the built HTML'
   const html = await readFile(articlePath, 'utf8');
 
   expect(html).toContain('<title>How to Create a Strong Random Password | PhotoSize Journal</title>');
-  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-generator\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
-  expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-generator\.jpg"[^>]*>/i);
+  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-guide\.svg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
 });
 
@@ -149,7 +149,7 @@ test('prerendered article remains visible while the lazy Blog module loads', asy
 });
 
 test('direct article navigation requests its hero image from the prerendered document', async ({ page }) => {
-  const heroUrl = new URL('/blog/strong-password-generator.jpg', 'http://127.0.0.1:4173').href;
+  const heroUrl = new URL('/blog/strong-password-guide.svg', 'http://127.0.0.1:4173').href;
   const heroRequestPromise = page.waitForRequest((request) =>
     request.url() === heroUrl && request.resourceType() === 'image'
   );
@@ -160,7 +160,7 @@ test('direct article navigation requests its hero image from the prerendered doc
   expect(articleResponse).not.toBeNull();
   expect(articleResponse.ok()).toBeTruthy();
   const documentHtml = await articleResponse.text();
-  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-generator\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
   expect(documentHtml).toContain('data-seo-prerender="true"');
 
   const heroRequest = await heroRequestPromise;
