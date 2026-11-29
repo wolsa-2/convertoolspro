@@ -12,7 +12,7 @@ const StructuredData = () => {
     "@type": "WebApplication",
     "name": "PhotoSize",
     "url": "https://photosize.vercel.app/",
-    "description": "Useful photo and image utilities, with PDF, text and developer tools in one browser-based workspace.",
+    "description": "Free browser-based image compression, resizing, cropping, conversion and JPG to PDF tools.",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any",
     "author": {
