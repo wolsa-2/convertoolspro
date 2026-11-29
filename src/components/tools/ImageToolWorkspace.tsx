@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Download, Image as ImageIcon, LoaderCircle, RotateCcw, RotateCw, ShieldCheck } from 'lucide-react';
 
 type ToolId = 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter';
-type Props = { toolId: ToolId; initialFile?: File | null; onBack: () => void };
+type Props = { toolId: ToolId; initialFile?: File | null; initialTargetKb?: number; onBack: () => void };
 type Format = 'image/jpeg' | 'image/png' | 'image/webp';
 
 const toolInfo: Record<ToolId, { title: string; description: string }> = {
@@ -14,12 +14,12 @@ const toolInfo: Record<ToolId, { title: string; description: string }> = {
 };
 const formatExt: Record<Format, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-export default function ImageToolWorkspace({ toolId, initialFile, onBack }: Props) {
+export default function ImageToolWorkspace({ toolId, initialFile, initialTargetKb = 100, onBack }: Props) {
   const [file, setFile] = useState<File | null>(initialFile || null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [sourceUrl, setSourceUrl] = useState('');
   const [quality, setQuality] = useState(82);
-  const [targetKb, setTargetKb] = useState(100);
+  const [targetKb, setTargetKb] = useState(initialTargetKb);
   const [width, setWidth] = useState(1200);
   const [height, setHeight] = useState(800);
   const [lockRatio, setLockRatio] = useState(true);
