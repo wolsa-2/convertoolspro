@@ -27,9 +27,16 @@ export default function ToolLayout({ children, title, description, toolId, onToo
           
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 p-5 sm:p-7">
-                <div>
-                  <h1 className="text-2xl font-bold tracking-tight text-slate-950 text-balance sm:text-3xl">{title} Online Tool & Generator</h1>
-                  <p className="text-slate-500 dark:text-slate-400 mt-2">{description}</p>
+                <div className="flex min-w-0 items-start gap-4">
+                  {currentTool && (
+                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${currentTool.category === 'PDF' ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'}`}>
+                      <currentTool.icon size={23} aria-hidden="true" />
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-950 text-balance sm:text-3xl">{title} Online Tool & Generator</h1>
+                    <p className="text-slate-500 dark:text-slate-400 mt-2">{description}</p>
+                  </div>
                 </div>
                 <button
                   type="button"
