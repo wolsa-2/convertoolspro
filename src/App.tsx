@@ -39,22 +39,7 @@ const StaticLegalPage = React.lazy(() => import('./components/StaticLegalPage'))
 const StaticInfoPage = React.lazy(() => import('./components/StaticInfoPage'));
 // Keep the shared tool-page shell eager to prevent a large footer layout shift while it loads.
 const ImageTools = React.lazy(() => import('./components/tools/ImageTools'));
-const CharacterCounter = React.lazy(() => import('./components/tools/CharacterCounter'));
-const PasswordGenerator = React.lazy(() => import('./components/tools/PasswordGenerator'));
-const Base64Codec = React.lazy(() => import('./components/tools/Base64Codec'));
-const JsonFormatter = React.lazy(() => import('./components/tools/JsonFormatter'));
-const QrGenerator = React.lazy(() => import('./components/tools/QrGenerator'));
-const CaseConverter = React.lazy(() => import('./components/tools/CaseConverter'));
-const HashGenerator = React.lazy(() => import('./components/tools/HashGenerator'));
-const BionicReading = React.lazy(() => import('./components/tools/BionicReading'));
-const WebcamTest = React.lazy(() => import('./components/tools/WebcamTest'));
-const ImagePlaceholder = React.lazy(() => import('./components/tools/ImagePlaceholder'));
-const ImageToBase64 = React.lazy(() => import('./components/tools/ImageToBase64'));
-const PdfMetadata = React.lazy(() => import('./components/tools/PdfMetadata'));
 const JpgToPdf = React.lazy(() => import('./components/tools/JpgToPdf'));
-const SimplePdfTool = React.lazy(() => import('./components/tools/SimplePdfTool'));
-const TweetGenerator = React.lazy(() => import('./components/tools/TweetGenerator'));
-const HtmlEntities = React.lazy(() => import('./components/tools/HtmlEntities'));
 
 
 
@@ -355,39 +340,6 @@ export default function App() {
       case 'image-cropper':
       case 'image-converter':
       case 'bulk-image-resizer': component = <ImageTools toolId={activeTool.id} />; break;
-      case 'character-counter': component = <CharacterCounter />; break;
-      case 'password-generator': component = <PasswordGenerator />; break;
-      case 'base64-codec': component = <Base64Codec />; break;
-      case 'json-formatter': component = <JsonFormatter />; break;
-      case 'qr-generator': component = <QrGenerator />; break;
-      case 'case-converter': component = <CaseConverter />; break;
-      case 'hash-generator': component = <HashGenerator />; break;
-      case 'bionic-reading': component = <BionicReading />; break;
-      case 'webcam-test': component = <WebcamTest />; break;
-      case 'image-placeholder': component = <ImagePlaceholder />; break;
-      case 'image-to-base64': component = <ImageToBase64 />; break;
-      case 'pdf-metadata': component = <PdfMetadata />; break;
-      case 'jpg-to-pdf': component = <JpgToPdf />; break;
-      case 'pdf-to-word':
-      case 'pdf-to-excel':
-      case 'pdf-to-ppt':
-      case 'pdf-to-jpg':
-      case 'pdf-to-text':
-      case 'word-to-pdf':
-      case 'excel-to-pdf':
-      case 'ppt-to-pdf':
-      case 'edit-pdf':
-      case 'merge-pdf':
-      case 'split-pdf':
-      case 'compress-pdf':
-      case 'rotate-pdf':
-      case 'unlock-pdf':
-      case 'protect-pdf':
-      case 'watermark-pdf':
-        component = <SimplePdfTool key={activeTool.id} toolId={activeTool.id} />;
-        break;
-      case 'tweet-generator': component = <TweetGenerator />; break;
-      case 'html-entities': component = <HtmlEntities />; break;
       default:
         navigateTo('404');
         return null;
