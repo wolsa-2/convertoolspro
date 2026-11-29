@@ -26,6 +26,8 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
   const [format, setFormat] = useState<Format>('image/jpeg');
   const [rotation, setRotation] = useState(0);
   const [ratio, setRatio] = useState('free');
+  const [cropX, setCropX] = useState(50);
+  const [cropY, setCropY] = useState(50);
   const [resultUrl, setResultUrl] = useState('');
   const [resultBytes, setResultBytes] = useState(0);
   const [working, setWorking] = useState(false);
@@ -63,18 +65,26 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
       if (!ctx) throw new Error('Canvas is not available in this browser.');
 
       if (toolId === 'image-cropper') {
-        let cropW = image.naturalWidth, cropH = image.naturalHeight;
+        const rotatedCanvas = document.createElement('canvas');
+        const rotatedContext = rotatedCanvas.getContext('2d');
+        if (!rotatedContext) throw new Error('Canvas is not available in this browser.');
+        const swap = Math.abs(rotation % 180) === 90;
+        rotatedCanvas.width = swap ? image.naturalHeight : image.naturalWidth;
+        rotatedCanvas.height = swap ? image.naturalWidth : image.naturalHeight;
+        rotatedContext.translate(rotatedCanvas.width / 2, rotatedCanvas.height / 2);
+        rotatedContext.rotate(rotation * Math.PI / 180);
+        rotatedContext.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+        let cropW = rotatedCanvas.width, cropH = rotatedCanvas.height;
         if (ratio !== 'free') {
           const [rw, rh] = ratio.split(':').map(Number);
           if (cropW / cropH > rw / rh) cropW = cropH * rw / rh;
           else cropH = cropW * rh / rw;
         }
-        const swap = Math.abs(rotation % 180) === 90;
-        canvas.width = Math.round(swap ? cropH : cropW);
-        canvas.height = Math.round(swap ? cropW : cropH);
-        ctx.translate(canvas.width / 2, canvas.height / 2);
-        ctx.rotate(rotation * Math.PI / 180);
-        ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+        const sx = Math.round((rotatedCanvas.width - cropW) * cropX / 100);
+        const sy = Math.round((rotatedCanvas.height - cropH) * cropY / 100);
+        canvas.width = Math.max(1, Math.round(cropW));
+        canvas.height = Math.max(1, Math.round(cropH));
+        ctx.drawImage(rotatedCanvas, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
       } else {
         canvas.width = outWidth; canvas.height = outHeight;
         if (type === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outWidth, outHeight); }
@@ -136,7 +146,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
             {toolId === 'resize-to-kb' && <div className="ps-control"><label>Target file size</label><div className="ps-preset-row">{[20, 50, 100, 200].map(v => <button key={v} className={targetKb === v ? 'is-selected' : ''} onClick={() => setTargetKb(v)}>{v} KB</button>)}</div><input type="number" min="5" max="5000" value={targetKb} onChange={e => setTargetKb(Math.max(5, Number(e.target.value)))} /></div>}
             {toolId === 'image-compressor' && <div className="ps-control"><label>Image quality <strong>{quality}%</strong></label><input type="range" min="10" max="100" value={quality} onChange={e => setQuality(Number(e.target.value))} /><p className="ps-muted">Lower quality usually creates a smaller file.</p></div>}
             {toolId === 'image-resizer' && <><div className="ps-control"><label>Width (px)</label><input type="number" min="1" max="12000" value={width} onChange={e => { const v = Math.max(1, Number(e.target.value)); setWidth(v); if (lockRatio && image) setHeight(Math.round(v * image.naturalHeight / image.naturalWidth)); }} /></div><div className="ps-control"><label>Height (px)</label><input type="number" min="1" max="12000" value={height} onChange={e => { const v = Math.max(1, Number(e.target.value)); setHeight(v); if (lockRatio && image) setWidth(Math.round(v * image.naturalWidth / image.naturalHeight)); }} /></div><label className="ps-check"><input type="checkbox" checked={lockRatio} onChange={e => setLockRatio(e.target.checked)} /> Lock aspect ratio</label></>}
-            {toolId === 'image-cropper' && <><div className="ps-control"><label>Crop ratio</label><select value={ratio} onChange={e => setRatio(e.target.value)}><option value="free">Original / Free</option><option value="1:1">Square (1:1)</option><option value="4:3">Landscape (4:3)</option><option value="16:9">Wide (16:9)</option><option value="3:4">Portrait (3:4)</option></select></div><div className="ps-rotate-row"><button onClick={() => setRotation(v => v - 90)}><RotateCcw size={16}/> Rotate left</button><button onClick={() => setRotation(v => v + 90)}><RotateCw size={16}/> Rotate right</button></div></>}
+            {toolId === 'image-cropper' && <><div className="ps-control"><label>Crop ratio</label><select value={ratio} onChange={e => setRatio(e.target.value)}><option value="free">Original / Free</option><option value="1:1">Square (1:1)</option><option value="4:3">Landscape (4:3)</option><option value="16:9">Wide (16:9)</option><option value="3:4">Portrait (3:4)</option></select></div><div className="ps-control"><label>Horizontal position <strong>{cropX}%</strong></label><input type="range" min="0" max="100" value={cropX} onChange={e => setCropX(Number(e.target.value))}/></div><div className="ps-control"><label>Vertical position <strong>{cropY}%</strong></label><input type="range" min="0" max="100" value={cropY} onChange={e => setCropY(Number(e.target.value))}/></div><div className="ps-rotate-row"><button onClick={() => setRotation(v => v - 90)}><RotateCcw size={16}/> Rotate left</button><button onClick={() => setRotation(v => v + 90)}><RotateCw size={16}/> Rotate right</button></div></>}
             {(toolId === 'image-compressor' || toolId === 'image-converter') && <div className="ps-control"><label>Output format</label><select value={format} onChange={e => setFormat(e.target.value as Format)}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>}
             <div className="ps-local-note"><ShieldCheck size={15} /> Processed locally in your browser.</div>
             {error && <p className="ps-error" role="alert">{error}</p>}
