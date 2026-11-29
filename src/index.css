@@ -456,6 +456,7 @@ main .prose blockquote {
 }
 
 /* PhotoSize five-tool reference redesign */
+.ps-home-shell { min-height:70vh; background:#f7f8fa; }
 :root {
   --ps-bg: #f7f8fa;
   --ps-ink: #171923;
