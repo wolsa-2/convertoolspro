@@ -225,3 +225,17 @@ test('prerendered routes keep canonical, hreflang, Twitter URL and image preload
   const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
   expect(homeHtml).toContain('href="/photosize-brand-hero.svg"');
 });
+
+
+test('legal pages load their content through the lazy route chunk', async ({ page }) => {
+  const cases = [
+    { route: '/privacy', heading: 'Privacy Policy' },
+    { route: '/terms', heading: 'Terms of Service' },
+    { route: '/disclaimer', heading: 'Disclaimer' },
+  ];
+
+  for (const item of cases) {
+    await page.goto(item.route);
+    await expect(page.locator('main h1').first()).toHaveText(item.heading);
+  }
+});
