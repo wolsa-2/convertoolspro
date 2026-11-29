@@ -4,6 +4,7 @@ import { ArrowUpRight, Image as ImageIcon, Upload, ShieldCheck, Minimize2, Scan,
 type Props = {
   onOpenTool: (id: string) => void;
   onStartWithFile: (file: File) => void;
+  activeCategory: string;
 };
 
 const tools = [
@@ -14,7 +15,7 @@ const tools = [
   { id: 'image-converter', title: 'Format Converter', description: 'Convert images between common formats.', icon: Repeat2, tag: 'JPG · PNG · WebP' },
 ];
 
-export default function HomePage({ onOpenTool, onStartWithFile }: Props) {
+export default function HomePage({ onOpenTool, onStartWithFile, activeCategory }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [fileName, setFileName] = useState('');
@@ -32,7 +33,7 @@ export default function HomePage({ onOpenTool, onStartWithFile }: Props) {
   };
 
   return (
-    <main className="ps-home">
+    <main className="ps-home" data-active-category={activeCategory}>
       <section className="ps-hero">
         <div className="ps-privacy-pill"><span className="ps-status-dot" /> 100% Private — Images stay on your device</div>
         <h1>Precision image tools,<br className="hidden sm:block" /> right in your browser.</h1>
@@ -55,7 +56,7 @@ export default function HomePage({ onOpenTool, onStartWithFile }: Props) {
         <div className="ps-local-note"><ShieldCheck size={15} /> Local browser processing. Your images are not uploaded to our servers.</div>
       </section>
 
-      <section className="ps-tools-section" aria-labelledby="tools-heading">
+      <section id="all-tools" className="ps-tools-section" aria-labelledby="tools-heading">
         <div className="ps-section-heading">
           <div><span className="ps-eyebrow">PhotoSize tools</span><h2 id="tools-heading">Everything you need for images.</h2></div>
           <span className="ps-tool-count">5 focused tools</span>
