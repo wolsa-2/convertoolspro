@@ -38,6 +38,7 @@ const Blog = React.lazy(() => import('./components/Blog'));
 const StaticLegalPage = React.lazy(() => import('./components/StaticLegalPage'));
 const StaticInfoPage = React.lazy(() => import('./components/StaticInfoPage'));
 // Keep the shared tool-page shell eager to prevent a large footer layout shift while it loads.
+const ImageTools = React.lazy(() => import('./components/tools/ImageTools'));
 const CharacterCounter = React.lazy(() => import('./components/tools/CharacterCounter'));
 const PasswordGenerator = React.lazy(() => import('./components/tools/PasswordGenerator'));
 const Base64Codec = React.lazy(() => import('./components/tools/Base64Codec'));
@@ -66,7 +67,6 @@ type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'discl
 const HOME_SECTION_CARDS = [
   { label: 'Image tools', category: 'Image' as Category, description: 'Image utilities and file helpers', tone: 'blue' },
   { label: 'PDF tools', category: 'PDF' as Category, description: 'Create, organize and inspect PDFs', tone: 'rose' },
-  { label: 'Text & web tools', category: 'Text & Lists' as Category, description: 'Writing, coding and everyday utilities', tone: 'violet' }
 ];
 
 const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
@@ -350,6 +350,11 @@ export default function App() {
     
     let component = null;
     switch (activeTool.id) {
+      case 'image-compressor':
+      case 'image-resizer':
+      case 'image-cropper':
+      case 'image-converter':
+      case 'bulk-image-resizer': component = <ImageTools toolId={activeTool.id} />; break;
       case 'character-counter': component = <CharacterCounter />; break;
       case 'password-generator': component = <PasswordGenerator />; break;
       case 'base64-codec': component = <Base64Codec />; break;
@@ -614,9 +619,8 @@ export default function App() {
           {[
             { id: 'image', label: 'Image Tools', category: 'Image' as Category },
             { id: 'pdf', label: 'PDF Tools', category: 'PDF' as Category },
-            { id: 'more', label: 'More Tools', category: 'Text & Lists' as Category }
           ].map((group) => {
-            const groupTools = group.id === 'more' ? TOOLS.filter((tool) => !['Image', 'PDF'].includes(tool.category)) : TOOLS.filter((tool) => tool.category === group.category);
+            const groupTools = TOOLS.filter((tool) => tool.category === group.category);
             return (
               <div key={group.id} className="relative shrink-0">
                 <button type="button" aria-expanded={openMegaMenu === group.id} onClick={() => setOpenMegaMenu(openMegaMenu === group.id ? null : group.id)} className={cn("inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition", openMegaMenu === group.id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-blue-700")}>
