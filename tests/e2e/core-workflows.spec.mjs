@@ -244,7 +244,7 @@ test('About and Contact pages load through the lazy info-page chunk', async ({ p
   await page.goto('/about');
   await expect(page.locator('main h1').first()).toContainText('A little less digital clutter.');
   await page.getByRole('button', { name: 'Get in touch' }).click();
-  await expect(page).toHaveURL(/\\/contact$/);
+  await expect(page).toHaveURL(url => url.pathname.endsWith('/contact'));
   await expect(page.locator('main h1').first()).toContainText('experience better.');
 
   await page.goto('/contact');
