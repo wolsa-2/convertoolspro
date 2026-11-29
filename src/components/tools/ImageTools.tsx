@@ -74,7 +74,7 @@ export default function ImageTools({ toolId }: Props) {
         canvas.width = outW; canvas.height = outH;
         ctx.drawImage(image, 0, 0, outW, outH);
       }
-      const mime = convert ? format : item.file.type === 'image/png' ? 'image/png' : format;
+      const mime = (convert || toolId === 'image-compressor') ? format : item.file.type === 'image/png' ? 'image/png' : format;
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
     };
     image.onerror = () => reject(new Error('Could not process image.'));
