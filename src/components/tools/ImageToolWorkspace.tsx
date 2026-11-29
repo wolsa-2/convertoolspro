@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, Download, Image as ImageIcon, LoaderCircle, RotateCcw, RotateCw, ShieldCheck } from 'lucide-react';
 
 type ToolId = 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter';
-type Props = { key?: string; toolId: ToolId; initialFile?: File | null; initialTargetKb?: number; onBack: () => void };
+type Props = { workspaceKey: string; toolId: ToolId; initialFile?: File | null; initialTargetKb?: number; onBack: () => void };
 type Format = 'image/jpeg' | 'image/png' | 'image/webp';
 
 const toolInfo: Record<ToolId, { title: string; description: string }> = {
@@ -14,7 +14,7 @@ const toolInfo: Record<ToolId, { title: string; description: string }> = {
 };
 const formatExt: Record<Format, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 
-export default function ImageToolWorkspace({ toolId, initialFile, initialTargetKb = 100, onBack }: Props) {
+export default function ImageToolWorkspace({ workspaceKey, toolId, initialFile, initialTargetKb = 100, onBack }: Props) {
   const [file, setFile] = useState<File | null>(initialFile || null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
   const [sourceUrl, setSourceUrl] = useState('');
@@ -32,6 +32,26 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
   const [resultBytes, setResultBytes] = useState(0);
   const [working, setWorking] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    setFile(initialFile || null);
+    setQuality(82);
+    setTargetKb(initialTargetKb);
+    setWidth(1200);
+    setHeight(800);
+    setLockRatio(true);
+    setFormat('image/jpeg');
+    setRotation(0);
+    setRatio('free');
+    setCropX(50);
+    setCropY(50);
+    setImage(null);
+    setSourceUrl('');
+    setResultUrl('');
+    setResultBytes(0);
+    setWorking(false);
+    setError('');
+  }, [workspaceKey, initialFile, initialTargetKb]);
 
   useEffect(() => {
     if (!file) {
