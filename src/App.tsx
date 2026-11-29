@@ -14,7 +14,7 @@ const StructuredData = () => {
     "@type": "WebApplication",
     "name": "PhotoSize",
     "url": "https://photosize.vercel.app/",
-    "description": "Useful photo and image utilities, with PDF, text and developer tools in one browser-based workspace.",
+    "description": "Five free browser-based image tools to resize, compress, crop, rotate and convert photos.",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any",
     "author": {
@@ -119,8 +119,8 @@ export default function App() {
     window.scrollTo(0, 0);
 
     // Dynamic Title, Description & Social Meta Updates
-    let title = 'PhotoSize | Free Online Photo, Image & Utility Tools';
-    let description = 'Free online photo and image utilities, plus useful PDF, text and developer tools. Simple browser-based tools with no account required.';
+    let title = 'PhotoSize | Free Online Image Resizer, Compressor & Converter';
+    let description = 'Free online image tools to resize images to KB, compress photos, change dimensions, crop, rotate and convert JPG, PNG and WebP files in your browser.';
     let canonical = 'https://photosize.vercel.app/';
 
     if (activeTool) {
@@ -132,7 +132,7 @@ export default function App() {
       return;
     } else if (currentPage === 'about') {
       title = 'About PhotoSize | PhotoSize';
-      description = 'Learn about PhotoSize, its image, PDF and everyday digital tools, and the project’s focus on simple, useful online workflows.';
+      description = 'Learn about PhotoSize and its five focused browser-based image tools for resizing, compression, cropping and format conversion.';
       canonical = 'https://photosize.vercel.app/about';
     } else if (currentPage === 'contact') {
       title = 'Contact PhotoSize | PhotoSize';
