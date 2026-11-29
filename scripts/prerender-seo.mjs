@@ -143,11 +143,48 @@ for (const tool of tools) {
 }
 
 const blogDescription = 'Practical guides for image resizing, photo formats, image optimization, PDF workflows, privacy and useful online tools.';
-const articleCards = posts.map((post) => {
+const blogCategories = ['All', ...new Set(posts.map((post) => post.category))];
+const blogCategoryMarkup = blogCategories.map((category, index) =>
+  '<span aria-current="' + (index === 0 ? 'true' : 'false') + '" class="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold ' +
+  (index === 0 ? 'bg-[#20242B] text-white' : 'border border-[#E5E1DB] bg-white text-[#666D76]') + '">' + esc(category) + '</span>'
+).join('');
+const blogCardMarkup = (post) => {
   const route = '/blog/' + slugify(post.title);
-  return '<article><a href="' + route + '"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" loading="lazy" /><h2>' + esc(post.title) + '</h2></a><p>' + esc(post.excerpt) + '</p><p><strong>' + esc(post.category) + '</strong></p><a href="' + route + '">Read the full guide</a></article>';
-}).join(newline);
-const blogBody = '<section><h1>PhotoSize Journal: Image, PDF and Digital Workflow Guides</h1><p>' + esc(blogDescription) + '</p><p>' + posts.length + ' practical guides from the PhotoSize Team.</p></section><section><h2>All guides</h2>' + articleCards + '</section><p><a href="/">Explore all PhotoSize tools</a></p>';
+  const dimensions = imageDimensions(post.image);
+  return '<article class="group flex flex-col overflow-hidden rounded-[24px] border border-[#E8E2DA] bg-white">' +
+    '<a href="' + route + '" class="relative block aspect-[16/9] overflow-hidden bg-[#EEEAE5]" aria-label="Read ' + esc(post.title) + '">' +
+    '<img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" width="' + dimensions.width + '" height="' + dimensions.height + '" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />' +
+    '</a><div class="flex flex-1 flex-col p-5"><div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase text-[#626870]">' +
+    '<span class="rounded-full bg-[#FFF0EB] px-2.5 py-1.5 text-[#B83D26]">' + esc(post.category) + '</span>' +
+    '<span>' + minutes(post.content) + ' min</span></div><h3 class="mt-4 text-lg font-bold leading-snug text-[#20242B]">' + esc(post.title) + '</h3>' +
+    '<p class="mt-3 flex-1 text-sm leading-6 text-[#626870]">' + esc(post.excerpt) + '</p>' +
+    '<a href="' + route + '" class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#B83D26]">Read guide</a></div></article>';
+};
+const featuredPost = posts[0];
+const featuredDimensions = imageDimensions(featuredPost.image);
+const blogBody = '<main class="ps-journal mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">' +
+  '<section class="relative isolate overflow-hidden rounded-[30px] border border-[#E8E2DA] bg-[#FAF8F5] px-6 py-10 sm:px-10 lg:px-14 lg:py-16"><div class="max-w-3xl">' +
+  '<div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E8E2DA] bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#5B626B]">PhotoSize Journal</div>' +
+  '<h1 class="text-4xl font-bold leading-[1.04] tracking-[-.05em] text-[#20242B] sm:text-5xl lg:text-6xl">Make more of your<br/><span class="text-[#B83D26]">digital workflow.</span></h1>' +
+  '<p class="mt-5 max-w-2xl text-base leading-7 text-[#666D76] sm:text-lg">Straightforward guides for working with images, PDFs and everyday digital files. Learn the right format, improve quality and get more from simple tools.</p>' +
+  '<div class="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-[#626870]"><span class="rounded-full bg-[#20242B] px-3 py-1.5 text-white">' + posts.length + ' guides</span><span>Practical how-tos</span><span>Clear explanations</span></div></div></section>' +
+  '<section class="space-y-5"><div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-[#B83D26]">Browse the library</p>' +
+  '<h2 class="mt-1 text-2xl font-bold text-[#20242B] sm:text-3xl">Find your next useful read</h2></div>' +
+  '<div class="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[#E5E1DB] bg-white px-4 text-sm text-[#A0A5AC] md:max-w-sm">Search guides and topics...</div></div>' +
+  '<div class="flex gap-2 overflow-x-auto pb-2" aria-label="Filter by category">' + blogCategoryMarkup + '</div></section>' +
+  '<section class="grid overflow-hidden rounded-[28px] border border-[#E8E2DA] bg-white shadow-sm lg:grid-cols-2">' +
+  '<div class="relative aspect-[16/9] overflow-hidden bg-[#EEEAE5]"><img src="' + esc(featuredPost.image) + '" alt="' + esc(featuredPost.title) + '" width="' + featuredDimensions.width + '" height="' + featuredDimensions.height + '" loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" /></div>' +
+  '<div class="flex flex-col justify-center p-6 sm:p-10"><span class="text-xs font-bold uppercase tracking-wider text-[#B83D26]">Featured guide · ' + esc(featuredPost.category) + '</span>' +
+  '<h2 class="mt-4 text-2xl font-bold leading-tight text-[#20242B] sm:text-3xl">' + esc(featuredPost.title) + '</h2>' +
+  '<p class="mt-4 text-sm leading-7 text-[#6B727B]">' + esc(featuredPost.excerpt) + '</p>' +
+  '<a href="/blog/' + slugify(featuredPost.title) + '" class="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white">Read featured guide</a></div></section>' +
+  '<section><div class="mb-5 flex items-end justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-[#626870]">The library</p>' +
+  '<h2 class="mt-1 text-2xl font-bold text-[#20242B]">Explore all guides</h2></div><span class="text-sm text-[#626870]">' + posts.length + ' articles</span></div>' +
+  '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' + posts.map(blogCardMarkup).join('') + '</div></section>' +
+  '<section class="rounded-[24px] bg-[#20242B] px-6 py-8 text-white sm:px-9"><p class="text-xs font-bold uppercase tracking-widest text-[#FF9A83]">Explore PhotoSize</p>' +
+  '<div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-xl font-bold sm:text-2xl">Put the guides into practice.</h2>' +
+  '<p class="mt-2 text-sm text-white/65">Open the free tools and work with your images and files in one place.</p></div>' +
+  '<a href="/" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white">Explore tools</a></div></section></main>';
 writeRoute('/blog', { title: 'PhotoSize Journal | Image, PDF & Digital Workflow Guides', description: blogDescription }, blogBody, {
   '@context': 'https://schema.org', '@type': 'Blog', name: 'PhotoSize Journal', description: blogDescription,
   url: baseUrl + '/blog', blogPost: posts.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: baseUrl + '/blog/' + slugify(post.title) }))
