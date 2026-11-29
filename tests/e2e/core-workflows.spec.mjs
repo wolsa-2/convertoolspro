@@ -239,3 +239,15 @@ test('legal pages load their content through the lazy route chunk', async ({ pag
     await expect(page.locator('main h1').first()).toHaveText(item.heading);
   }
 });
+
+test('About and Contact pages load through the lazy info-page chunk', async ({ page }) => {
+  await page.goto('/about');
+  await expect(page.locator('main h1').first()).toContainText('A little less digital clutter.');
+  await page.getByRole('button', { name: 'Get in touch' }).click();
+  await expect(page).toHaveURL(/\\/contact$/);
+  await expect(page.locator('main h1').first()).toContainText('experience better.');
+
+  await page.goto('/contact');
+  await expect(page.locator('main h1').first()).toContainText('experience better.');
+  await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute('href', 'mailto:b605649@gmail.com');
+});
