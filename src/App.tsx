@@ -35,25 +35,6 @@ const StructuredData = () => {
   );
 };
 
-// Tool Components (Lazy Loaded)
-const CharacterCounter = React.lazy(() => import('./components/tools/CharacterCounter'));
-const PasswordGenerator = React.lazy(() => import('./components/tools/PasswordGenerator'));
-const Base64Codec = React.lazy(() => import('./components/tools/Base64Codec'));
-const JsonFormatter = React.lazy(() => import('./components/tools/JsonFormatter'));
-const QrGenerator = React.lazy(() => import('./components/tools/QrGenerator'));
-const CaseConverter = React.lazy(() => import('./components/tools/CaseConverter'));
-const HashGenerator = React.lazy(() => import('./components/tools/HashGenerator'));
-const BionicReading = React.lazy(() => import('./components/tools/BionicReading'));
-const WebcamTest = React.lazy(() => import('./components/tools/WebcamTest'));
-const ImagePlaceholder = React.lazy(() => import('./components/tools/ImagePlaceholder'));
-const ImageToBase64 = React.lazy(() => import('./components/tools/ImageToBase64'));
-const PdfMetadata = React.lazy(() => import('./components/tools/PdfMetadata'));
-const JpgToPdf = React.lazy(() => import('./components/tools/JpgToPdf'));
-const PdfToolsOverview = React.lazy(() => import('./components/tools/PdfToolsOverview'));
-const SimplePdfTool = React.lazy(() => import('./components/tools/SimplePdfTool'));
-const TweetGenerator = React.lazy(() => import('./components/tools/TweetGenerator'));
-const HtmlEntities = React.lazy(() => import('./components/tools/HtmlEntities'));
-
 const Blog = React.lazy(() => import('./components/Blog'));
 const ToolLayout = React.lazy(() => import('./components/ToolLayout'));
 import { Marquee } from './components/Marquee';
