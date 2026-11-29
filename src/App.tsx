@@ -138,8 +138,8 @@ export default function App() {
     window.scrollTo(0, 0);
 
     // Dynamic Title, Description & Social Meta Updates
-    let title = 'PhotoSize | Free Online Photo, Image & Utility Tools';
-    let description = 'Free online photo and image utilities, plus useful PDF, text and developer tools. Simple browser-based tools with no account required.';
+    let title = 'PhotoSize | Free Online Image Tools';
+    let description = 'Free online image compressor, image resizer, image cropper, image converter, bulk image resizer and JPG to PDF tools. No account required.';
     let canonical = 'https://photosize.vercel.app/';
 
     if (activeTool) {
@@ -151,7 +151,7 @@ export default function App() {
       return;
     } else if (currentPage === 'about') {
       title = 'About PhotoSize | PhotoSize';
-      description = 'Learn about PhotoSize, its image, PDF and everyday digital tools, and the project’s focus on simple, useful online workflows.';
+      description = 'Learn about PhotoSize and its free browser-based image tools.';
       canonical = 'https://photosize.vercel.app/about';
     } else if (currentPage === 'contact') {
       title = 'Contact PhotoSize | PhotoSize';
@@ -475,7 +475,7 @@ export default function App() {
         <section className="ps-hero overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
           <img
             src="/photosize-brand-hero.svg"
-            alt="PhotoSize — Photo and PDF tools made simple, with image utilities, PDF tools, and an easy workflow"
+            alt="PhotoSize — Free online image tools made simple"
             width="720"
             height="405"
             loading="eager"
@@ -701,10 +701,7 @@ export default function App() {
             <div>
               <h2 className="font-bold text-slate-900 dark:text-white mb-6">Popular Tools</h2>
               <ul className="space-y-4 text-slate-500 dark:text-slate-400">
-                <li><a href="/tool/case-converter" onClick={(e) => { e.preventDefault(); navigateToTool(TOOLS.find(t => t.id === 'case-converter')!); }} className="hover:text-indigo-600 transition-colors">Case Converter</a></li>
-                <li><a href="/tool/image-placeholder" onClick={(e) => { e.preventDefault(); navigateToTool(TOOLS.find(t => t.id === 'image-placeholder')!); }} className="hover:text-indigo-600 transition-colors">Image Placeholder</a></li>
-                <li><a href="/tool/pdf-metadata" onClick={(e) => { e.preventDefault(); navigateToTool(TOOLS.find(t => t.id === 'pdf-metadata')!); }} className="hover:text-indigo-600 transition-colors">PDF Metadata</a></li>
-                <li><a href="/tool/json-formatter" onClick={(e) => { e.preventDefault(); navigateToTool(TOOLS.find(t => t.id === 'json-formatter')!); }} className="hover:text-indigo-600 transition-colors">JSON Formatter</a></li>
+                {TOOLS.map((tool) => <li key={tool.id}><a href={`/tool/${tool.id}`} onClick={(e) => { e.preventDefault(); navigateToTool(tool); }} className="hover:text-indigo-600 transition-colors">{tool.name}</a></li>)}
               </ul>
             </div>
 
