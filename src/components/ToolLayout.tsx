@@ -14,117 +14,79 @@ interface ToolLayoutProps {
 }
 
 export default function ToolLayout({ children, title, description, toolId, onToolNavigate }: ToolLayoutProps) {
-  const seoContent = TOOLS_SEO_CONTENT[toolId] || ''; 
+  const seoContent = TOOLS_SEO_CONTENT[toolId] || '';
   const faqs = TOOLS_FAQ[toolId] || [];
+  const currentTool = TOOLS.find((tool) => tool.id === toolId);
+  const relatedTools = TOOLS.filter((tool) => tool.category === currentTool?.category && tool.id !== toolId).slice(0, 3);
 
-  const currentTool = TOOLS.find(t => t.id === toolId);
-  const relatedTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId).slice(0, 3);
+  const share = async () => {
+    const shareData = { title, text: description, url: window.location.href };
+    try {
+      if (typeof navigator.share === 'function') {
+        await navigator.share(shareData);
+        return;
+      }
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(shareData.url);
+        alert('Link copied to clipboard!');
+        return;
+      }
+      window.prompt('Copy this link:', shareData.url);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(shareData.url);
+        alert('Link copied to clipboard!');
+      } catch {
+        window.prompt('Copy this link:', shareData.url);
+      }
+    }
+  };
 
   return (
-    <div className="photosize-tool-page space-y-8 md:space-y-10">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div className="lg:col-span-3 space-y-12">
-          
-          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 p-5 sm:p-7">
-                <div>
-                  <h1 className="text-2xl font-bold tracking-tight text-slate-950 text-balance sm:text-3xl">{title} Online Tool & Generator</h1>
-                  <p className="text-slate-500 dark:text-slate-400 mt-2">{description}</p>
-                </div>
-                <button 
-                  onClick={async () => {
-                    const shareData = {
-                      title,
-                      text: description,
-                      url: window.location.href,
-                    };
-
-                    try {
-                      if (typeof navigator.share === 'function') {
-                        await navigator.share(shareData);
-                        return;
-                      }
-
-                      if (navigator.clipboard?.writeText) {
-                        await navigator.clipboard.writeText(shareData.url);
-                        alert('Link copied to clipboard!');
-                        return;
-                      }
-
-                      window.prompt('Copy this link:', shareData.url);
-                    } catch (error) {
-                      // Closing the native share sheet is not an error.
-                      if (error instanceof Error && error.name === 'AbortError') return;
-
-                      try {
-                        await navigator.clipboard.writeText(shareData.url);
-                        alert('Link copied to clipboard!');
-                      } catch {
-                        window.prompt('Copy this link:', shareData.url);
-                      }
-                    }
-                  }}
-                  className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-blue-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
-                >
-                  <Share2 size={18} />
-                  <span className="hidden sm:inline">Share</span>
-                </button>
-              </div>
-            <div className="p-4 sm:p-7">
-              {children}
-            </div>
-          </div>
-
-          {/* Persistent Ad after the main tool UI */}
-          <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
-
-          {/* SEO Content Section - The "Publisher Content" */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8 space-y-6">
-             <div className="prose prose-indigo prose-lg dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-8 seo-content" 
-                  dangerouslySetInnerHTML={{ __html: seoContent }} />
-          </div>
-
-          {/* Reusable FAQ Section */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8">
-            <FAQSection items={faqs} />
-          </div>
-
-          {/* Related Tools Section */}
-          {relatedTools.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm p-10">
-              <h2 className="text-2xl font-black text-[#1A1A3A] dark:text-white mb-8">Related Tools You Might Find Useful</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedTools.map(tool => (
-                  <button
-                    key={tool.id}
-                    onClick={() => onToolNavigate(tool)}
-                    className="p-6 rounded-3xl border border-slate-50 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:border-indigo-100 dark:hover:border-indigo-800 transition-all text-left space-y-3 group"
-                  >
-                    <div className="w-12 h-12 bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-sm group-hover:scale-110 transition-transform">
-                      <tool.icon size={24} />
-                    </div>
-                    <h3 className="font-bold text-[#1A1A3A] dark:text-white">{tool.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{tool.description}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Bottom Ad after content */}
-          <AdUnit slot="3122948107" className="mt-8" />
+    <div className="photosize-tool-page">
+      <header className="ps-tool-intro">
+        <div>
+          <span className="ps-eyebrow">PhotoSize image tool</span>
+          <h1>{title}</h1>
+          <p>{description}</p>
         </div>
+        <button type="button" onClick={share} className="ps-tool-share"><Share2 size={17} /> <span>Share</span></button>
+      </header>
 
-        {/* Sidebar for Large Screens */}
-        <div className="hidden lg:block space-y-6">
-          <div className="sticky top-24 space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-6 shadow-sm">
-              <h3 className="font-bold text-[#1A1A3A] dark:text-white mb-4 text-sm uppercase tracking-wider">Sponsored</h3>
-              <AdUnit slot="2933847101" format="rectangle" />
-            </div>
+      <section className="ps-tool-workspace">{children}</section>
+      <AdUnit slot="8344712956" className="ps-tool-ad" />
+
+      {seoContent && (
+        <section className="ps-tool-seo seo-content">
+          <div className="prose prose-lg max-w-none" dangerouslySetInnerHTML={{ __html: seoContent }} />
+        </section>
+      )}
+
+      {faqs.length > 0 && (
+        <section className="ps-tool-faq">
+          <FAQSection items={faqs} />
+        </section>
+      )}
+
+      {relatedTools.length > 0 && (
+        <section className="ps-related-tools">
+          <div className="ps-section-heading">
+            <div><span className="ps-eyebrow">Keep working</span><h2>Related image tools</h2></div>
           </div>
-        </div>
-      </div>
+          <div className="ps-tool-grid">
+            {relatedTools.map((tool) => (
+              <button key={tool.id} onClick={() => onToolNavigate(tool)} className="ps-tool-card">
+                <span className="ps-tool-icon"><tool.icon size={21} strokeWidth={1.7} /></span>
+                <span className="ps-tool-card-title">{tool.name}</span>
+                <span className="ps-tool-card-description">{tool.description}</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <AdUnit slot="3122948107" className="ps-tool-ad" />
     </div>
   );
 }
