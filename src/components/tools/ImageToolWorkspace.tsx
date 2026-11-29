@@ -135,7 +135,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
   return (
     <main className="ps-workspace">
       <button className="ps-back-button" onClick={onBack}><ArrowLeft size={16} /> All tools</button>
-      <header className="ps-workspace-heading"><span className="ps-eyebrow">PhotoSize image tool</span><h1>{toolInfo[toolId].title}</h1><p>{toolInfo[toolId].description}</p></header>
+      <header className="ps-workspace-heading"><span className="ps-eyebrow">PhotoSize image tool</span><h2>{toolInfo[toolId].title}</h2><p>{toolInfo[toolId].description}</p></header>
       {!file ? (
         <label className="ps-workspace-drop"><ImageIcon size={30} /><strong>Select an image to get started</strong><span>JPG, PNG, WebP and other browser-supported image formats</span><input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
       ) : (
