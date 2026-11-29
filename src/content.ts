@@ -754,6 +754,56 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
       answer: "Entities prevent browsers from interpreting characters as code, protecting your site from layout breaks and XSS vulnerabilities."
     }
   ]
+
+  "resize-to-kb": `
+    <h2>Resize an Image to a Specific KB Size</h2>
+    <p>PhotoSize helps you reduce an image to a target file size for online forms, applications, email attachments and websites. Choose a target such as 20 KB, 50 KB, 100 KB or 200 KB, then process the image in your browser.</p>
+    <h2>How to Resize an Image to KB</h2>
+    <ol><li>Select a JPG, PNG or browser-supported image.</li><li>Choose a target file size in KB.</li><li>Process the image and review the output size.</li><li>Download the result if it meets your requirement.</li></ol>
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>Can every image reach 20 KB?</h3><p>Not always. Complex images or large dimensions may not reach a very small target without substantial quality loss. Try a larger target when needed.</p></div>
+    <div class="faq-item"><h3>Are images uploaded?</h3><p>Image processing runs locally in your browser. The selected image is not sent to PhotoSize servers by this tool.</p></div>
+  `,
+  "image-compressor": `
+    <h2>Compress Images Online</h2>
+    <p>Use the PhotoSize Image Compressor to reduce image file size while controlling output quality. Compression can make images easier to upload, share, store and use on websites.</p>
+    <h2>How to Compress an Image</h2>
+    <ol><li>Select an image from your device.</li><li>Choose the output format and quality level.</li><li>Process the image and compare the resulting file size.</li><li>Download the compressed image.</li></ol>
+    <h2>Supported Output Formats</h2>
+    <p>Choose JPG, PNG or WebP when supported by your browser. JPG is useful for photographs, PNG preserves transparency, and WebP can provide efficient web images.</p>
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>Does compression reduce quality?</h3><p>Lossy formats such as JPG and WebP can trade some visual detail for smaller files. PNG is generally lossless.</p></div>
+    <div class="faq-item"><h3>Are my photos private?</h3><p>Processing takes place in your browser. Your selected image is not uploaded to PhotoSize servers.</p></div>
+  `,
+  "image-resizer": `
+    <h2>Resize Images by Pixels</h2>
+    <p>Change an image's width and height to exact pixel dimensions for websites, forms, profile images, documents and social media. Use the aspect-ratio lock to keep proportions consistent.</p>
+    <h2>How to Resize an Image</h2>
+    <ol><li>Upload an image from your device.</li><li>Enter the required width and height in pixels.</li><li>Keep the aspect ratio locked to avoid stretching, or unlock it for custom dimensions.</li><li>Process and download the resized image.</li></ol>
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>What does image dimension mean?</h3><p>Image dimensions describe the number of pixels across its width and height.</p></div>
+    <div class="faq-item"><h3>Will resizing change file size?</h3><p>Changing pixel dimensions usually changes the output file size, but the final size also depends on the image format and compression settings.</p></div>
+  `,
+  "image-cropper": `
+    <h2>Crop and Rotate Images</h2>
+    <p>Prepare images for profiles, posts, presentations and websites with common aspect-ratio presets. Rotate images left or right before saving the result.</p>
+    <h2>How to Crop an Image</h2>
+    <ol><li>Select an image.</li><li>Choose a crop ratio such as square, 4:3, 16:9 or portrait.</li><li>Rotate the image if required.</li><li>Process the crop and download the result.</li></ol>
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>What is an aspect ratio?</h3><p>An aspect ratio describes the proportional relationship between an image's width and height, such as 1:1 or 16:9.</p></div>
+    <div class="faq-item"><h3>Does cropping upload my image?</h3><p>No. The crop is rendered locally in your browser.</p></div>
+  `,
+  "image-converter": `
+    <h2>Convert Images Between JPG, PNG and WebP</h2>
+    <p>Convert common image formats for compatibility, sharing and web publishing. PhotoSize supports JPG, PNG and WebP output through your browser's image canvas.</p>
+    <h2>How to Convert an Image</h2>
+    <ol><li>Select the image you want to convert.</li><li>Choose JPG, PNG or WebP as the output format.</li><li>Process the image and review the result.</li><li>Download the converted file.</li></ol>
+    <h2>Which Format Should You Choose?</h2>
+    <ul><li><strong>JPG:</strong> A common choice for photographs and smaller files.</li><li><strong>PNG:</strong> Useful when transparency or lossless output is needed.</li><li><strong>WebP:</strong> A modern web format that can offer efficient compression.</li></ul>
+    <h2>Frequently Asked Questions</h2>
+    <div class="faq-item"><h3>Can JPG preserve transparency?</h3><p>No. JPG does not support transparency. Transparent areas are flattened against white when exporting to JPG.</p></div>
+  `,
+
 };
 
 export const STATIC_PAGES_CONTENT = {
