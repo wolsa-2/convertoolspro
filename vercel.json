@@ -53,75 +53,23 @@
       "destination": "/index.html"
     },
     {
-      "source": "/tool/image-placeholder",
+      "source": "/tool/resize-to-kb",
       "destination": "/index.html"
     },
     {
-      "source": "/tool/image-to-base64",
+      "source": "/tool/image-compressor",
       "destination": "/index.html"
     },
     {
-      "source": "/tool/jpg-to-pdf",
+      "source": "/tool/image-resizer",
       "destination": "/index.html"
     },
     {
-      "source": "/tool/merge-pdf",
+      "source": "/tool/image-cropper",
       "destination": "/index.html"
     },
     {
-      "source": "/tool/split-pdf",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/rotate-pdf",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/watermark-pdf",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/pdf-metadata",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/tweet-generator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/character-counter",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/case-converter",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/password-generator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/bionic-reading",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/base64-codec",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/hash-generator",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/json-formatter",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/html-entities",
-      "destination": "/index.html"
-    },
-    {
-      "source": "/tool/qr-generator",
+      "source": "/tool/image-converter",
       "destination": "/index.html"
     }
   ]
