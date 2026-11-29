@@ -77,7 +77,7 @@ test('bulk image resizer accepts multiple files and creates resized downloads', 
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Resize images' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('first-resized.webp');
+  expect(download.suggestedFilename()).toBe('first-resized.png');
 });
 
 test('image converter exports a WebP image', async ({ page }) => {
