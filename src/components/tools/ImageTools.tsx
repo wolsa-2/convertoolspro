@@ -52,6 +52,7 @@ export default function ImageTools({ toolId }: Props) {
   const processImage = (item: LoadedImage): Promise<Blob> => new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
+      const mime = (convert || toolId === 'image-compressor') ? format : item.file.type;
       const targetW = Math.max(1, Math.min(12000, Number(width) || image.naturalWidth));
       const targetH = Math.max(1, Math.min(12000, Number(height) || image.naturalHeight));
       const canvas = document.createElement('canvas');
@@ -63,6 +64,7 @@ export default function ImageTools({ toolId }: Props) {
         if (sw / sh > ratio) { sw = sh * ratio; sx = (image.naturalWidth - sw) / 2; }
         else { sh = sw / ratio; sy = (image.naturalHeight - sh) / 2; }
         canvas.width = targetW; canvas.height = targetH;
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH); }
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
       } else {
         let outW = targetW, outH = targetH;
@@ -72,9 +74,9 @@ export default function ImageTools({ toolId }: Props) {
           outH = Math.max(1, Math.round(image.naturalHeight * scale));
         }
         canvas.width = outW; canvas.height = outH;
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
         ctx.drawImage(image, 0, 0, outW, outH);
       }
-      const mime = (convert || toolId === 'image-compressor') ? format : item.file.type === 'image/png' ? 'image/png' : format;
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
     };
     image.onerror = () => reject(new Error('Could not process image.'));
