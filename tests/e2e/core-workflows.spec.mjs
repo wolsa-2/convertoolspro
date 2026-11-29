@@ -31,16 +31,19 @@ async function createPdfBuffer(pageLabel) {
   return Buffer.from(await pdf.save());
 }
 
-test('image upload converts a PNG into a Base64 data URL', async ({ page }) => {
-  await page.goto('/tool/image-to-base64');
+test('image compressor processes a PNG and downloads WebP output', async ({ page }) => {
+  await page.goto('/tool/image-compressor');
   await page.locator('input[type="file"]').setInputFiles({
     name: 'smoke-image.png',
     mimeType: 'image/png',
     buffer: await createImageBuffer(page, 'image/png'),
   });
 
-  await expect(page.getByText('smoke-image.png')).toBeVisible();
-  await expect(page.locator('textarea[readonly]')).toHaveValue(/^data:image\/png;base64,/);
+  await expect(page.getByText('1 image(s) selected')).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Compress image' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('smoke-image-photosize.webp');
 });
 
 test('JPG upload converts to a downloadable PDF', async ({ page }) => {
@@ -63,46 +66,32 @@ test('JPG upload converts to a downloadable PDF', async ({ page }) => {
   expect(pdfBytes.subarray(0, 5).toString()).toBe('%PDF-');
 });
 
-test('two PDFs merge into a valid two-page PDF', async ({ page }) => {
-  await page.goto('/tool/merge-pdf');
-  await page.locator('input[type="file"]').first().setInputFiles([
-    { name: 'first.pdf', mimeType: 'application/pdf', buffer: await createPdfBuffer('First page') },
-    { name: 'second.pdf', mimeType: 'application/pdf', buffer: await createPdfBuffer('Second page') },
+test('bulk image resizer accepts multiple files and creates resized downloads', async ({ page }) => {
+  await page.goto('/tool/bulk-image-resizer');
+  const image = await createImageBuffer(page, 'image/png');
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: 'first.png', mimeType: 'image/png', buffer: image },
+    { name: 'second.png', mimeType: 'image/png', buffer: image },
   ]);
-
-  await expect(page.getByText('first.pdf')).toBeVisible();
-  await expect(page.getByText('second.pdf')).toBeVisible();
-  await page.getByRole('button', { name: 'Process Now' }).click();
-  await expect(page.getByText('Successfully Processed!')).toBeVisible();
-
+  await expect(page.getByText('2 image(s) selected')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download Result' }).click();
+  await page.getByRole('button', { name: 'Resize images' }).click();
   const download = await downloadPromise;
-
-  expect(download.suggestedFilename()).toBe('merged_photosize.pdf');
-  const filePath = await download.path();
-  expect(filePath).not.toBeNull();
-  const bytes = await readFile(filePath);
-  const merged = await PDFDocument.load(bytes);
-  expect(merged.getPageCount()).toBe(2);
+  expect(download.suggestedFilename()).toBe('first-resized.webp');
 });
 
-test('QR code exports a PNG download', async ({ page }) => {
-  await page.goto('/tool/qr-generator');
-  await page.getByLabel('QR code URL or text').fill('https://example.com/photosize-smoke');
-  const qrCode = page.locator('div.aspect-square > svg');
-  await expect(qrCode).toHaveCount(1);
-  await expect(qrCode).toBeVisible();
-
+test('image converter exports a WebP image', async ({ page }) => {
+  await page.goto('/tool/image-converter');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'convert-me.png',
+    mimeType: 'image/png',
+    buffer: await createImageBuffer(page, 'image/png'),
+  });
+  await expect(page.getByText('1 image(s) selected')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Download PNG' }).click();
+  await page.getByRole('button', { name: 'Convert image' }).click();
   const download = await downloadPromise;
-
-  expect(download.suggestedFilename()).toBe('photosize-qr.png');
-  const filePath = await download.path();
-  expect(filePath).not.toBeNull();
-  const pngBytes = await readFile(filePath);
-  expect(pngBytes.subarray(0, 8)).toEqual(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+  expect(download.suggestedFilename()).toBe('convert-me-photosize.webp');
 });
 
 test('blog article prerender emits its hero image and preload in the built HTML', async () => {
