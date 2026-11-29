@@ -94,6 +94,26 @@ test('image converter exports a WebP image', async ({ page }) => {
   expect(download.suggestedFilename()).toBe('convert-me-photosize.webp');
 });
 
+test('image resizer and cropper create downloadable PNG outputs', async ({ page }) => {
+  const buffer = await createImageBuffer(page, 'image/png');
+  for (const item of [
+    { route: '/tool/image-resizer', button: 'Resize image', name: 'resize-me-photosize.png' },
+    { route: '/tool/image-cropper', button: 'Crop image', name: 'crop-me-photosize.png' },
+  ]) {
+    await page.goto(item.route);
+    await page.locator('input[type="file"]').setInputFiles({
+      name: item.button === 'Crop image' ? 'crop-me.png' : 'resize-me.png',
+      mimeType: 'image/png',
+      buffer,
+    });
+    await expect(page.getByText('1 image(s) selected')).toBeVisible();
+    const downloadPromise = page.waitForEvent('download');
+    await page.getByRole('button', { name: item.button }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe(item.name);
+  }
+});
+
 test('blog article prerender emits its hero image and preload in the built HTML', async () => {
   const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-create-a-strong-random-password', 'index.html');
   const html = await readFile(articlePath, 'utf8');
