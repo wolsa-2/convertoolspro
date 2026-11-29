@@ -133,7 +133,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
   };
 
   return (
-    <main className="ps-workspace">
+    <div className="ps-workspace">
       <button className="ps-back-button" onClick={onBack}><ArrowLeft size={16} /> All tools</button>
       <header className="ps-workspace-heading"><span className="ps-eyebrow">PhotoSize image tool</span><h2>{toolInfo[toolId].title}</h2><p>{toolInfo[toolId].description}</p></header>
       {!file ? (
@@ -156,6 +156,6 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
           </section>
         </div>
       )}
-    </main>
+    </div>
   );
 }
