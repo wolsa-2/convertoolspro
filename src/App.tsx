@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Info, Mail, Shield, FileText, ArrowRight, Moon, Sun, Camera, Image as ImageIcon, ChevronDown, Code } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { cn } from './lib/utils';
-import { STATIC_PAGES_CONTENT } from './content';
 import ToolLayout from './components/ToolLayout';
 import { AdUnit } from './components/AdUnit';
 
@@ -36,6 +35,7 @@ const StructuredData = () => {
 
 // Route and tool components (Lazy Loaded)
 const Blog = React.lazy(() => import('./components/Blog'));
+const StaticLegalPage = React.lazy(() => import('./components/StaticLegalPage'));
 // Keep the shared tool-page shell eager to prevent a large footer layout shift while it loads.
 const CharacterCounter = React.lazy(() => import('./components/tools/CharacterCounter'));
 const PasswordGenerator = React.lazy(() => import('./components/tools/PasswordGenerator'));
@@ -507,26 +507,9 @@ export default function App() {
           </main>
         );
       case 'privacy':
-        return (
-          <div className="max-w-4xl mx-auto space-y-8 py-12">
-            <div className="prose prose-indigo prose-lg max-w-none text-slate-600 leading-relaxed space-y-6" 
-                 dangerouslySetInnerHTML={{ __html: STATIC_PAGES_CONTENT.privacy }} />
-          </div>
-        );
       case 'terms':
-        return (
-          <div className="max-w-4xl mx-auto space-y-8 py-12">
-            <div className="prose prose-indigo prose-lg max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-6" 
-                 dangerouslySetInnerHTML={{ __html: STATIC_PAGES_CONTENT.terms }} />
-          </div>
-        );
       case 'disclaimer':
-        return (
-          <div className="max-w-4xl mx-auto space-y-8 py-12">
-            <div className="prose prose-indigo prose-lg dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-6" 
-                 dangerouslySetInnerHTML={{ __html: STATIC_PAGES_CONTENT.disclaimer }} />
-          </div>
-        );
+        return <StaticLegalPage page={currentPage} />;
       case 'home':
         return renderHome();
       default:
