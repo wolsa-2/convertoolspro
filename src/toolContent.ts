@@ -32,7 +32,6 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
     </div>
   `,
 
-,
  
   "image-compressor": `
     <h2>Compress images online</h2>
