@@ -83,11 +83,11 @@ const toolDirectory = categories.map((category) => {
 const categoryNavigation = '<nav aria-label="Tool categories"><h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="#category-' + slugify(category) + '">' + esc(category) + ' Tools</a></li>').join('') + '</ul></nav>';
 const homeBody = '<section><h1>Free Online Image Resizer, Compressor, Cropper and Converter</h1><p>Use PhotoSize to resize images to a target KB size, compress photos, set exact pixel dimensions, crop and rotate images, or convert JPG, PNG and WebP files. Processing happens locally in your browser.</p>' + categoryNavigation + '<h2>Five free image tools</h2>' + toolDirectory + '<p><a href="/blog">Read practical image guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></section>';
 writeRoute('/', {
-  title: 'PhotoSize | Free Online Photo, Image & Utility Tools',
-  description: 'Free online photo and image utilities, plus useful PDF, text and developer tools. Simple browser-based tools with no account required.'
+  title: 'PhotoSize | Free Online Image Resizer, Compressor & Converter',
+  description: 'Free online image tools to resize images to KB, compress photos, change dimensions, crop, rotate and convert JPG, PNG and WebP files in your browser.'
 }, homeBody, {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'PhotoSize', url: baseUrl,
-  description: 'Browser-based photo, image, PDF, text and utility tools.'
+  description: 'Five browser-based image tools for resizing, compression, cropping, rotation and format conversion.'
 });
 
 for (const tool of tools) {
@@ -137,8 +137,8 @@ const pages = [
   {
     slug: 'about',
     title: 'About PhotoSize',
-    description: 'Learn about PhotoSize, its image, PDF and everyday digital tools, and the project’s focus on simple, useful online workflows.',
-    body: '<article><h1>About PhotoSize</h1><p>PhotoSize brings useful image, PDF and everyday digital tools into one straightforward workspace—so common tasks take fewer steps.</p><h2>Why PhotoSize exists</h2><p>Helpful digital utilities should be easy to find, straightforward to use and accessible without unnecessary complexity. PhotoSize brings common tasks into one consistent place for creators, students, developers and everyday users.</p><h2>Privacy matters</h2><p>We favour browser-based processing wherever a tool supports it. Processing behaviour can vary by tool, so check each tool’s details before using sensitive files or information.</p><h2>Our story</h2><p>PhotoSize began as an independent project to make common digital tasks feel more organised, approachable and less scattered across the web. We continue improving the experience and refining tools based on practical needs and user feedback.</p><h2>The creator</h2><p>PhotoSize was created by Shivam Kumar, with a focus on clean design, intuitive user experiences and practical technical solutions.</p><p><a href="/">Explore PhotoSize tools</a> · <a href="/contact">Share feedback</a></p></article>'
+    description: 'Learn about PhotoSize and its five focused browser-based image tools for resizing, compression, cropping and format conversion.',
+    body: '<article><h1>About PhotoSize</h1><p>PhotoSize focuses on five practical image tools for resizing, compressing, cropping, rotating and converting images directly in your browser.</p><h2>Why PhotoSize exists</h2><p>Helpful digital utilities should be easy to find, straightforward to use and accessible without unnecessary complexity. PhotoSize brings common tasks into one consistent place for creators, students, developers and everyday users.</p><h2>Privacy matters</h2><p>We favour browser-based processing wherever a tool supports it. Processing behaviour can vary by tool, so check each tool’s details before using sensitive files or information.</p><h2>Our story</h2><p>PhotoSize began as an independent project to make common digital tasks feel more organised, approachable and less scattered across the web. We continue improving the experience and refining these image tools based on practical needs and user feedback.</p><h2>The creator</h2><p>PhotoSize was created by Shivam Kumar, with a focus on clean design, intuitive user experiences and practical technical solutions.</p><p><a href="/">Explore PhotoSize tools</a> · <a href="/contact">Share feedback</a></p></article>'
   },
   {
     slug: 'contact',
