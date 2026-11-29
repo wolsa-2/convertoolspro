@@ -84,14 +84,26 @@ export default function ImageToolWorkspace({ toolId, initialFile, onBack }: Prop
       let blob: Blob;
       if (toolId === 'resize-to-kb') {
         const maxBytes = targetKb * 1024;
-        let low = 0.08, high = 0.96, best: Blob | null = null;
-        for (let i = 0; i < 10; i++) {
-          const q = (low + high) / 2;
-          const candidate = await makeBlob(canvas, 'image/jpeg', q);
-          if (candidate.size <= maxBytes) { best = candidate; low = q; } else high = q;
+        let scale = 1;
+        let best: Blob | null = null;
+        for (let pass = 0; pass < 9; pass++) {
+          const scaledWidth = Math.max(1, Math.round(image.naturalWidth * scale));
+          const scaledHeight = Math.max(1, Math.round(image.naturalHeight * scale));
+          canvas.width = scaledWidth; canvas.height = scaledHeight;
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, scaledWidth, scaledHeight);
+          ctx.drawImage(image, 0, 0, scaledWidth, scaledHeight);
+          let low = 0.08, high = 0.96;
+          let passBest: Blob | null = null;
+          for (let i = 0; i < 9; i++) {
+            const q = (low + high) / 2;
+            const candidate = await makeBlob(canvas, 'image/jpeg', q);
+            if (candidate.size <= maxBytes) { passBest = candidate; low = q; } else high = q;
+          }
+          if (passBest) { best = passBest; break; }
+          scale *= 0.82;
         }
-        blob = best || await makeBlob(canvas, 'image/jpeg', 0.08);
-        if (blob.size > maxBytes) throw new Error('This image cannot reach the selected KB target at its current dimensions. Try a larger target.');
+        if (!best) throw new Error('This image cannot reach the selected KB target. Try a larger target size.');
+        blob = best;
       } else {
         blob = await makeBlob(canvas, type, quality / 100);
       }
