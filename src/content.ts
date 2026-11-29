@@ -835,7 +835,7 @@ export const STATIC_PAGES_CONTENT = {
     <p>At PhotoSize, accessible from photosize.vercel.app, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by PhotoSize and how we use it.</p>
     
     <h2>Local Data Processing (Our Privacy Promise)</h2>
-    <p>We take a unique approach to privacy that sets us apart from most online utility platforms. Many tools provided on our website (such as PDF Metadata analysis, Base64 encoding, and Hash generation) are designed to process data locally within your browser. Processing behavior can vary by feature, so review the relevant tool description before using sensitive files, passwords, or information.</p>
+    <p>PhotoSize's five image tools are designed to process selected image files locally in your browser using browser-based image processing. The image-processing workflow does not upload your selected files to PhotoSize servers. Browser support and output behavior can vary by format and device, so review the tool's settings and keep an original copy of important files.</p>
     
     <h2>Google AdSense and Cookies</h2>
     <p>We use Google AdSense to serve advertisements on our website. Google, as a third-party vendor, uses cookies to serve ads on PhotoSize. Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visit to our site or other sites on the Internet.</p>
@@ -863,7 +863,7 @@ export const STATIC_PAGES_CONTENT = {
     
     <h2>License and Use of Tools</h2>
     <p>Unless otherwise stated, PhotoSize and/or its licensors own the intellectual property rights for all material on PhotoSize. All intellectual property rights are reserved. You may access this from PhotoSize for your own personal use subjected to restrictions set in these terms and conditions.</p>
-    <p>Our tools are provided for your personal and professional use. You agree not to use these tools for any illegal or unauthorized purpose. Specifically, the Tweet Generator must only be used for entertainment, educational, and mockup purposes; any use for deception, impersonation, or spreading misinformation is strictly prohibited and may result in a permanent ban from our services.</p>
+    <p>Our five image tools are provided for personal and professional use. You agree not to use them for any illegal or unauthorized purpose. You are responsible for ensuring that you have the right to use the images you process and that your use of any output respects applicable laws, privacy rights and intellectual property rights. Processing results may vary depending on the source image, browser and selected settings.</p>
     
     <h2>User Content</h2>
     <p>In these terms and conditions, "your user content" shall mean material (including without limitation text, images, audio material, video material and audio-visual material) that you submit to this website, for whatever purpose. You grant to PhotoSize a worldwide, irrevocable, non-exclusive, royalty-free license to use, reproduce, adapt, publish, translate and distribute your user content in any existing or future media.</p>
@@ -879,19 +879,19 @@ export const STATIC_PAGES_CONTENT = {
   `,
   about: `
     <h1>About PhotoSize</h1>
-    <p>PhotoSize is a passion project created by <strong>Shivam Kumar</strong>, a dedicated web developer with a vision for a more efficient, centralized, and private internet. In an age where digital tools are scattered across the web and often require intrusive registrations or data tracking, PhotoSize stands as a centralized hub for high-quality, free, and secure utilities.</p>
+    <p>PhotoSize is an independent project created by <strong>Shivam Kumar</strong>. It focuses on five practical image tools that help people resize, compress, crop, rotate and convert images through a simple browser-based workflow.</p>
     
     <h2>Our Mission: Empowering Digital Workflows</h2>
-    <p>Our mission is simple: to provide the global community of developers, designers, and digital professionals with the essential tools they need to succeed in their daily workflows, without compromising their privacy. We believe that utility tools should be accessible to everyone, regardless of their technical background or budget. By consolidating these tools into a single, high-performance platform, we aim to reduce "tab fatigue" and help you stay in your creative flow.</p>
+    <p>Our mission is to make common image tasks accessible to creators, students, professionals and everyday users. PhotoSize brings five focused tools into one consistent interface, without requiring users to install desktop software for routine image adjustments.</p>
     
     <h2>Our Privacy-First Philosophy</h2>
-    <p>What truly sets PhotoSize apart is our commitment to local processing. We leverage modern web technologies like WebAssembly and client-side JavaScript to ensure that your data is handled directly in your browser. Whether you are sanitizing a PDF, generating a secure password, or encoding sensitive strings, you can trust that your information stays with you. We don't want your data—we just want to help you process it.</p>
+    <p>PhotoSize's image workflows use browser-based processing so that selected images can be resized, compressed, cropped and converted on your device. The image tools do not upload selected image files to PhotoSize servers. Other website features, such as analytics, advertising and contact links, may involve third-party services as described in this policy.</p>
     
     <h2>Why We Built This</h2>
     <p>The internet is full of "free" tools that are actually data-harvesting machines. We wanted to build an alternative that is truly free and truly private. PhotoSize is built on the principles of transparency and utility. We follow industry best practices for security and performance, ensuring that every tool on our platform is as robust as it is easy to use.</p>
     
     <h2>The Creator</h2>
-    <p>Shivam Kumar built PhotoSize from the ground up, focusing on clean design, intuitive user experience, and robust technical logic. As a developer himself, Shivam understands the frustrations of modern web development and is committed to expanding the platform with new tools and high-quality content that adds real value to the global community. We are constantly listening to user feedback and adding new features to make PhotoSize the ultimate utility hub.</p>
+    <p>Shivam Kumar built PhotoSize with a focus on clean design, intuitive user experience and practical image workflows. The project continues to improve through iteration and user feedback, with an emphasis on making the five selected tools genuinely useful.</p>
   `,
   disclaimer: `
     <h1>Disclaimer</h1>
