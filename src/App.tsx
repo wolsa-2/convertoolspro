@@ -320,7 +320,7 @@ export default function App() {
       case 'image-resizer':
       case 'image-cropper':
       case 'image-converter':
-        component = <ImageToolWorkspace key={activeTool.id} toolId={activeTool.id as 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter'} initialFile={pendingImage} initialTargetKb={pendingTargetKb} onBack={() => { setPendingImage(null); navigateTo('home'); }} />;
+        component = <ImageToolWorkspace workspaceKey={activeTool.id} toolId={activeTool.id as 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter'} initialFile={pendingImage} initialTargetKb={pendingTargetKb} onBack={() => { setPendingImage(null); navigateTo('home'); }} />;
         break;
       default:
         navigateTo('404');
