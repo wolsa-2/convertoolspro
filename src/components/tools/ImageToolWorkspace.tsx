@@ -150,7 +150,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
             {(toolId === 'image-compressor' || toolId === 'image-converter') && <div className="ps-control"><label>Output format</label><select value={format} onChange={e => setFormat(e.target.value as Format)}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>}
             <div className="ps-local-note"><ShieldCheck size={15} /> Processed locally in your browser.</div>
             {error && <p className="ps-error" role="alert">{error}</p>}
-            <button className="ps-button-primary ps-process-button" disabled={working} onClick={processImage}>{working ? <><LoaderCircle size={17} className="animate-spin" /> Processing…</> : 'Process Image'}</button>
+            <button className="ps-button-primary ps-process-button" disabled={working || !image} onClick={processImage}>{working ? <><LoaderCircle size={17} className="animate-spin" /> Processing…</> : 'Process Image'}</button>
             {resultUrl && <button className="ps-button-secondary ps-download-button" onClick={download}><Download size={17}/> Download Image</button>}
             <button className="ps-replace-button" onClick={() => { setFile(null); setResultUrl(''); }}>Choose another image</button>
           </section>
