@@ -398,8 +398,8 @@ export default function App() {
                   </div>
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <div className="rounded-2xl bg-[#FAF8F5] p-4"><Camera className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Image tools</p><p className="mt-1 text-xs leading-5 text-[#707780]">Resize, convert and prepare images</p></div>
-                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><FileText className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">PDF tools</p><p className="mt-1 text-xs leading-5 text-[#707780]">Handle everyday documents</p></div>
-                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Code className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Developer tools</p><p className="mt-1 text-xs leading-5 text-[#707780]">Quick helpers for digital work</p></div>
+                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><FileText className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Image compression</p><p className="mt-1 text-xs leading-5 text-[#707780]">Reduce file size and balance quality</p></div>
+                    <div className="rounded-2xl bg-[#FAF8F5] p-4"><Code className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Pixel dimensions</p><p className="mt-1 text-xs leading-5 text-[#707780]">Set exact width and height</p></div>
                     <div className="rounded-2xl bg-[#FAF8F5] p-4"><Shield className="text-[#E65C40]" size={22}/><p className="mt-3 font-bold text-[#20242B]">Privacy aware</p><p className="mt-1 text-xs leading-5 text-[#707780]">Processing details made clear</p></div>
                   </div>
                 </div>
@@ -407,9 +407,9 @@ export default function App() {
             </section>
 
             <section className="py-14 sm:py-16">
-              <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-widest text-[#D94F34]">Why PhotoSize exists</p><h2 className="mt-2 text-3xl font-bold tracking-[-.04em] text-[#20242B] sm:text-4xl">Useful tools. Less friction.</h2><p className="mt-4 text-base leading-7 text-[#666D76]">Helpful digital utilities should be easy to find, straightforward to use and accessible without unnecessary complexity.</p></div>
+              <div className="max-w-2xl"><p className="text-xs font-bold uppercase tracking-widest text-[#D94F34]">Why PhotoSize exists</p><h2 className="mt-2 text-3xl font-bold tracking-[-.04em] text-[#20242B] sm:text-4xl">Useful tools. Less friction.</h2><p className="mt-4 text-base leading-7 text-[#666D76]">Image tools should be easy to find, straightforward to use and accessible without unnecessary complexity.</p></div>
               <div className="mt-8 grid gap-4 md:grid-cols-3">
-                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Zap size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Our mission</h3><p className="mt-2 text-sm leading-7 text-[#707780]">Bring practical tools for creators, students, developers and everyday users into one accessible workspace—without making simple tasks feel complicated.</p></article>
+                <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Zap size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Our mission</h3><p className="mt-2 text-sm leading-7 text-[#707780]">Give creators, students and everyday users five reliable image tools in one accessible workspace—without making simple tasks feel complicated.</p></article>
                 <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Shield size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Privacy matters</h3><p className="mt-2 text-sm leading-7 text-[#707780]">We favour browser-based processing wherever a tool supports it. Check each tool's details for its specific processing behaviour before using sensitive files.</p></article>
                 <article className="rounded-[24px] border border-[#E8E2DA] bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-[#FFB09E] hover:shadow-lg"><span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FFF0EB] text-[#D94F34]"><Heart size={22}/></span><h3 className="mt-4 text-lg font-bold text-[#20242B]">Built with purpose</h3><p className="mt-2 text-sm leading-7 text-[#707780]">PhotoSize began as an independent project to make common digital tasks feel more organised, approachable and less scattered across the web.</p></article>
               </div>
@@ -418,7 +418,7 @@ export default function App() {
             <section className="rounded-[28px] border border-[#E8E2DA] bg-white px-6 py-9 sm:px-10 sm:py-12">
               <div className="grid gap-6 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
                 <div><p className="text-xs font-bold uppercase tracking-widest text-[#D94F34]">The story</p><h2 className="mt-2 text-3xl font-bold leading-tight tracking-[-.04em] text-[#20242B] sm:text-4xl">Made to make everyday work feel easier.</h2></div>
-                <div className="space-y-4 text-sm leading-7 text-[#666D76]"><p>Too many everyday tasks require opening a different website, learning a new interface or navigating unnecessary steps. PhotoSize brings those small but frequent jobs into one consistent place.</p><p>We keep improving the experience, refining existing tools and adding practical guides based on what people need. The goal is not to add features for the sake of a longer list—it is to make the tools genuinely useful.</p></div>
+                <div className="space-y-4 text-sm leading-7 text-[#666D76]"><p>Image resizing, compression, cropping and format conversion should not require a different website for every small task. PhotoSize brings these frequent image jobs into one consistent place.</p><p>We keep improving the five image tools and adding practical guides based on what people need. The goal is not to add features for the sake of a longer list—it is to make each tool genuinely useful.</p></div>
               </div>
             </section>
 
@@ -552,14 +552,14 @@ export default function App() {
       {/* Navigation */}
       <nav className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between h-20 items-center">
+          <div className="flex justify-between h-16 items-center">
             <div className="flex items-center gap-3 cursor-pointer" onClick={() => navigateTo('home')}>
               <img
                 src="/photosize-brand-icon.svg"
                 alt="PhotoSize"
-                width="48"
-                height="48"
-                className="h-12 w-12 shrink-0 rounded-2xl shadow-sm ring-1 ring-[#E8E2DA]"
+                width="40"
+                height="40"
+                className="h-10 w-10 shrink-0 rounded-xl shadow-sm ring-1 ring-[#E8E2DA]"
               />
               <span className="text-2xl font-black tracking-tight text-[#20242B] dark:text-white">PhotoSize</span>
             </div>
@@ -572,18 +572,9 @@ export default function App() {
             </div>
             <div className="hidden xl:inline-flex items-center gap-2 rounded-full border border-emerald-100 bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-800"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Local browser processing</div>
 
-            <div className="hidden md:flex items-center gap-6">
-              <button 
-                onClick={() => setIsDarkMode(!isDarkMode)}
-                className="p-2.5 bg-slate-50 dark:bg-slate-800 text-slate-500 dark:text-indigo-400 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition-all shadow-sm"
-              >
-                {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
-              </button>
-              <button onClick={() => navigateTo('home')} className={cn("text-sm font-bold transition-colors", currentPage === 'home' ? "text-indigo-600" : "text-slate-500 hover:text-indigo-600")}>Home</button>
-              <button onClick={() => navigateTo('blog')} className={cn("text-sm font-bold transition-colors", currentPage === 'blog' ? "text-indigo-600" : "text-slate-500 hover:text-indigo-600")}>Blog</button>
-              <button onClick={() => navigateTo('about')} className={cn("text-sm font-bold transition-colors", currentPage === 'about' ? "text-indigo-600" : "text-slate-500 hover:text-indigo-600")}>About</button>
-              <button onClick={() => navigateTo('contact')} className="px-5 py-2.5 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-500 transition-all">
-                Contact Us
+            <div className="hidden md:flex items-center gap-2">
+              <button onClick={() => setIsDarkMode(!isDarkMode)} aria-label={isDarkMode ? "Switch to light mode" : "Switch to dark mode"} className="p-2 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
               </button>
             </div>
 
