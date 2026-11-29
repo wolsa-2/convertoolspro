@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { cn } from './lib/utils';
@@ -393,6 +393,17 @@ export default function App() {
     );
   };
 
+  const PrerenderHandoff = () => {
+  useLayoutEffect(() => {
+    const appRoot = document.getElementById('app-root');
+    const prerender = document.querySelector('[data-seo-prerender="true"]');
+    if (appRoot) appRoot.hidden = false;
+    prerender?.remove();
+  }, []);
+
+  return null;
+};
+
   const renderPage = () => {
     return (
       <Suspense fallback={
@@ -400,6 +411,7 @@ export default function App() {
           <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
         </div>
       }>
+        <PrerenderHandoff />
         {renderPageContent()}
       </Suspense>
     );
