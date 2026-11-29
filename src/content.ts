@@ -804,7 +804,28 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
   ]
 
 
+,
 
+  "resize-to-kb": [
+    { question: "Can every image reach 20 KB?", answer: "Not always. Complex images or large dimensions may need significant quality or dimension reduction. Try a larger target if the image cannot reach the requested size." },
+    { question: "Which format is used for the KB output?", answer: "The current target-size workflow exports a JPEG image." }
+  ],
+  "image-compressor": [
+    { question: "Can I control compression quality?", answer: "Yes. Adjust the quality slider before processing. Lower settings usually produce smaller files." },
+    { question: "Which output formats are available?", answer: "You can export JPG, PNG or WebP when the browser supports the selected format." }
+  ],
+  "image-resizer": [
+    { question: "Can I keep the original proportions?", answer: "Yes. Keep Lock aspect ratio enabled while changing width or height." },
+    { question: "Are dimensions measured in pixels?", answer: "Yes. Enter the required image width and height in pixels." }
+  ],
+  "image-cropper": [
+    { question: "Which crop ratios are available?", answer: "The tool includes free/original, square 1:1, landscape 4:3, wide 16:9 and portrait 3:4 presets." },
+    { question: "Can I rotate an image?", answer: "Yes. Use the rotate-left and rotate-right controls before processing." }
+  ],
+  "image-converter": [
+    { question: "Which image formats can I convert to?", answer: "Choose JPG, PNG or WebP as the output format." },
+    { question: "Will PNG transparency remain when converting to JPG?", answer: "No. JPG does not support transparency, so transparent areas are flattened against white." }
+  ],
 };
 
 export const STATIC_PAGES_CONTENT = {
