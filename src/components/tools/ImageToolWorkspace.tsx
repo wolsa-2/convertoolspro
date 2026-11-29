@@ -34,11 +34,15 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (!file) { setImage(null); return; }
+    if (!file) {
+      setImage(null); setSourceUrl(''); setResultUrl(''); setResultBytes(0); setError('');
+      return;
+    }
+    setImage(null); setResultUrl(''); setResultBytes(0); setError('');
     const url = URL.createObjectURL(file);
     setSourceUrl(url);
     const img = new Image();
-    img.onload = () => { setImage(img); setWidth(img.naturalWidth); setHeight(img.naturalHeight); setResultUrl(''); setError(''); };
+    img.onload = () => { setImage(img); setWidth(img.naturalWidth); setHeight(img.naturalHeight); };
     img.onerror = () => setError('This image could not be opened. Try a JPG, PNG or WebP file.');
     img.src = url;
     return () => URL.revokeObjectURL(url);
@@ -84,6 +88,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, initialTargetK
         const sy = Math.round((rotatedCanvas.height - cropH) * cropY / 100);
         canvas.width = Math.max(1, Math.round(cropW));
         canvas.height = Math.max(1, Math.round(cropH));
+        if (type === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
         ctx.drawImage(rotatedCanvas, sx, sy, cropW, cropH, 0, 0, canvas.width, canvas.height);
       } else {
         canvas.width = outWidth; canvas.height = outHeight;
