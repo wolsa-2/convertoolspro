@@ -17,6 +17,7 @@ const formatExt: Record<Format, string> = { 'image/jpeg': 'jpg', 'image/png': 'p
 export default function ImageToolWorkspace({ toolId, initialFile, onBack }: Props) {
   const [file, setFile] = useState<File | null>(initialFile || null);
   const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [sourceUrl, setSourceUrl] = useState('');
   const [quality, setQuality] = useState(82);
   const [targetKb, setTargetKb] = useState(100);
   const [width, setWidth] = useState(1200);
@@ -33,6 +34,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, onBack }: Prop
   useEffect(() => {
     if (!file) { setImage(null); return; }
     const url = URL.createObjectURL(file);
+    setSourceUrl(url);
     const img = new Image();
     img.onload = () => { setImage(img); setWidth(img.naturalWidth); setHeight(img.naturalHeight); setResultUrl(''); setError(''); };
     img.onerror = () => setError('This image could not be opened. Try a JPG, PNG or WebP file.');
@@ -116,7 +118,7 @@ export default function ImageToolWorkspace({ toolId, initialFile, onBack }: Prop
         <label className="ps-workspace-drop"><ImageIcon size={30} /><strong>Select an image to get started</strong><span>JPG, PNG, WebP and other browser-supported image formats</span><input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
       ) : (
         <div className="ps-editor-grid">
-          <section className="ps-preview-panel"><div className="ps-panel-title">Image preview <span>{file.name}</span></div><div className="ps-preview-stage">{resultUrl ? <img src={resultUrl} alt="Processed preview" /> : image ? <img src={URL.createObjectURL(file)} alt="Original image preview" /> : <LoaderCircle className="animate-spin" />}</div><div className="ps-file-stats"><span>Original: {originalSize} KB</span>{resultUrl && <span>Output: {(resultBytes / 1024).toFixed(1)} KB</span>}</div></section>
+          <section className="ps-preview-panel"><div className="ps-panel-title">Image preview <span>{file.name}</span></div><div className="ps-preview-stage">{resultUrl ? <img src={resultUrl} alt="Processed preview" /> : image && sourceUrl ? <img src={sourceUrl} alt="Original image preview" /> : <LoaderCircle className="animate-spin" />}</div><div className="ps-file-stats"><span>Original: {originalSize} KB</span>{resultUrl && <span>Output: {(resultBytes / 1024).toFixed(1)} KB</span>}</div></section>
           <section className="ps-settings-panel">
             <div className="ps-panel-title">Settings</div>
             {toolId === 'resize-to-kb' && <div className="ps-control"><label>Target file size</label><div className="ps-preset-row">{[20, 50, 100, 200].map(v => <button key={v} className={targetKb === v ? 'is-selected' : ''} onClick={() => setTargetKb(v)}>{v} KB</button>)}</div><input type="number" min="5" max="5000" value={targetKb} onChange={e => setTargetKb(Math.max(5, Number(e.target.value)))} /></div>}
