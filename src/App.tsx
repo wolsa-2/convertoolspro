@@ -648,7 +648,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
-      <main className={currentPage === 'home' && !activeTool ? "w-full" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"}>
+      <main className={currentPage === 'home' && !activeTool ? "ps-home-shell w-full" : "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"}>
         {renderPage()}
       </main>
 
