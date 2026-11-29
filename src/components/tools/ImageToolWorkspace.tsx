@@ -1,0 +1,137 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { ArrowLeft, Download, Image as ImageIcon, LoaderCircle, RotateCcw, RotateCw, ShieldCheck } from 'lucide-react';
+
+type ToolId = 'resize-to-kb' | 'image-compressor' | 'image-resizer' | 'image-cropper' | 'image-converter';
+type Props = { toolId: ToolId; initialFile?: File | null; onBack: () => void };
+type Format = 'image/jpeg' | 'image/png' | 'image/webp';
+
+const toolInfo: Record<ToolId, { title: string; description: string }> = {
+  'resize-to-kb': { title: 'Resize Image to KB', description: 'Target a specific file size while keeping the image as clear as possible.' },
+  'image-compressor': { title: 'Compress Image', description: 'Reduce file size with a quality setting you control.' },
+  'image-resizer': { title: 'Resize Image', description: 'Set exact pixel dimensions and preserve the aspect ratio.' },
+  'image-cropper': { title: 'Crop & Rotate Image', description: 'Adjust the crop ratio and rotate your image before downloading.' },
+  'image-converter': { title: 'Image Converter', description: 'Convert your image to JPG, PNG or WebP.' },
+};
+const formatExt: Record<Format, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+
+export default function ImageToolWorkspace({ toolId, initialFile, onBack }: Props) {
+  const [file, setFile] = useState<File | null>(initialFile || null);
+  const [image, setImage] = useState<HTMLImageElement | null>(null);
+  const [quality, setQuality] = useState(82);
+  const [targetKb, setTargetKb] = useState(100);
+  const [width, setWidth] = useState(1200);
+  const [height, setHeight] = useState(800);
+  const [lockRatio, setLockRatio] = useState(true);
+  const [format, setFormat] = useState<Format>('image/jpeg');
+  const [rotation, setRotation] = useState(0);
+  const [ratio, setRatio] = useState('free');
+  const [resultUrl, setResultUrl] = useState('');
+  const [resultBytes, setResultBytes] = useState(0);
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!file) { setImage(null); return; }
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { setImage(img); setWidth(img.naturalWidth); setHeight(img.naturalHeight); setResultUrl(''); setError(''); };
+    img.onerror = () => setError('This image could not be opened. Try a JPG, PNG or WebP file.');
+    img.src = url;
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+
+  useEffect(() => () => { if (resultUrl) URL.revokeObjectURL(resultUrl); }, [resultUrl]);
+
+  const originalSize = useMemo(() => file ? (file.size / 1024).toFixed(1) : '0', [file]);
+  const outputFormat = toolId === 'image-converter' || toolId === 'image-compressor' ? format : (file?.type === 'image/png' ? 'image/png' : 'image/jpeg') as Format;
+
+  const makeBlob = (canvas: HTMLCanvasElement, type: Format, q: number) => new Promise<Blob>((resolve, reject) => {
+    canvas.toBlob((blob) => blob ? resolve(blob) : reject(new Error('Your browser could not create this image format.')), type, q);
+  });
+
+  const processImage = async () => {
+    if (!image) return;
+    setWorking(true); setError('');
+    try {
+      const type = outputFormat;
+      let outWidth = toolId === 'image-resizer' ? Math.max(1, Math.round(width)) : image.naturalWidth;
+      let outHeight = toolId === 'image-resizer' ? Math.max(1, Math.round(height)) : image.naturalHeight;
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      if (!ctx) throw new Error('Canvas is not available in this browser.');
+
+      if (toolId === 'image-cropper') {
+        let cropW = image.naturalWidth, cropH = image.naturalHeight;
+        if (ratio !== 'free') {
+          const [rw, rh] = ratio.split(':').map(Number);
+          if (cropW / cropH > rw / rh) cropW = cropH * rw / rh;
+          else cropH = cropW * rh / rw;
+        }
+        const swap = Math.abs(rotation % 180) === 90;
+        canvas.width = Math.round(swap ? cropH : cropW);
+        canvas.height = Math.round(swap ? cropW : cropH);
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(rotation * Math.PI / 180);
+        ctx.drawImage(image, -image.naturalWidth / 2, -image.naturalHeight / 2);
+      } else {
+        canvas.width = outWidth; canvas.height = outHeight;
+        if (type === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outWidth, outHeight); }
+        ctx.drawImage(image, 0, 0, outWidth, outHeight);
+      }
+
+      let blob: Blob;
+      if (toolId === 'resize-to-kb') {
+        const maxBytes = targetKb * 1024;
+        let low = 0.08, high = 0.96, best: Blob | null = null;
+        for (let i = 0; i < 10; i++) {
+          const q = (low + high) / 2;
+          const candidate = await makeBlob(canvas, 'image/jpeg', q);
+          if (candidate.size <= maxBytes) { best = candidate; low = q; } else high = q;
+        }
+        blob = best || await makeBlob(canvas, 'image/jpeg', 0.08);
+        if (blob.size > maxBytes) throw new Error('This image cannot reach the selected KB target at its current dimensions. Try a larger target.');
+      } else {
+        blob = await makeBlob(canvas, type, quality / 100);
+      }
+      if (resultUrl) URL.revokeObjectURL(resultUrl);
+      setResultUrl(URL.createObjectURL(blob)); setResultBytes(blob.size);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Something went wrong while processing the image.');
+    } finally { setWorking(false); }
+  };
+
+  const download = () => {
+    if (!resultUrl) return;
+    const anchor = document.createElement('a');
+    anchor.href = resultUrl;
+    anchor.download = (file?.name.replace(/\.[^.]+$/, '') || 'photosize-image') + '-photosize.' + formatExt[outputFormat];
+    document.body.appendChild(anchor); anchor.click(); anchor.remove();
+  };
+
+  return (
+    <main className="ps-workspace">
+      <button className="ps-back-button" onClick={onBack}><ArrowLeft size={16} /> All tools</button>
+      <header className="ps-workspace-heading"><span className="ps-eyebrow">PhotoSize image tool</span><h1>{toolInfo[toolId].title}</h1><p>{toolInfo[toolId].description}</p></header>
+      {!file ? (
+        <label className="ps-workspace-drop"><ImageIcon size={30} /><strong>Select an image to get started</strong><span>JPG, PNG, WebP and other browser-supported image formats</span><input type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] || null)} /></label>
+      ) : (
+        <div className="ps-editor-grid">
+          <section className="ps-preview-panel"><div className="ps-panel-title">Image preview <span>{file.name}</span></div><div className="ps-preview-stage">{resultUrl ? <img src={resultUrl} alt="Processed preview" /> : image ? <img src={URL.createObjectURL(file)} alt="Original image preview" /> : <LoaderCircle className="animate-spin" />}</div><div className="ps-file-stats"><span>Original: {originalSize} KB</span>{resultUrl && <span>Output: {(resultBytes / 1024).toFixed(1)} KB</span>}</div></section>
+          <section className="ps-settings-panel">
+            <div className="ps-panel-title">Settings</div>
+            {toolId === 'resize-to-kb' && <div className="ps-control"><label>Target file size</label><div className="ps-preset-row">{[20, 50, 100, 200].map(v => <button key={v} className={targetKb === v ? 'is-selected' : ''} onClick={() => setTargetKb(v)}>{v} KB</button>)}</div><input type="number" min="5" max="5000" value={targetKb} onChange={e => setTargetKb(Math.max(5, Number(e.target.value)))} /></div>}
+            {toolId === 'image-compressor' && <div className="ps-control"><label>Image quality <strong>{quality}%</strong></label><input type="range" min="10" max="100" value={quality} onChange={e => setQuality(Number(e.target.value))} /><p className="ps-muted">Lower quality usually creates a smaller file.</p></div>}
+            {toolId === 'image-resizer' && <><div className="ps-control"><label>Width (px)</label><input type="number" min="1" max="12000" value={width} onChange={e => { const v = Math.max(1, Number(e.target.value)); setWidth(v); if (lockRatio && image) setHeight(Math.round(v * image.naturalHeight / image.naturalWidth)); }} /></div><div className="ps-control"><label>Height (px)</label><input type="number" min="1" max="12000" value={height} onChange={e => { const v = Math.max(1, Number(e.target.value)); setHeight(v); if (lockRatio && image) setWidth(Math.round(v * image.naturalWidth / image.naturalHeight)); }} /></div><label className="ps-check"><input type="checkbox" checked={lockRatio} onChange={e => setLockRatio(e.target.checked)} /> Lock aspect ratio</label></>}
+            {toolId === 'image-cropper' && <><div className="ps-control"><label>Crop ratio</label><select value={ratio} onChange={e => setRatio(e.target.value)}><option value="free">Original / Free</option><option value="1:1">Square (1:1)</option><option value="4:3">Landscape (4:3)</option><option value="16:9">Wide (16:9)</option><option value="3:4">Portrait (3:4)</option></select></div><div className="ps-rotate-row"><button onClick={() => setRotation(v => v - 90)}><RotateCcw size={16}/> Rotate left</button><button onClick={() => setRotation(v => v + 90)}><RotateCw size={16}/> Rotate right</button></div></>}
+            {(toolId === 'image-compressor' || toolId === 'image-converter') && <div className="ps-control"><label>Output format</label><select value={format} onChange={e => setFormat(e.target.value as Format)}><option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option></select></div>}
+            <div className="ps-local-note"><ShieldCheck size={15} /> Processed locally in your browser.</div>
+            {error && <p className="ps-error" role="alert">{error}</p>}
+            <button className="ps-button-primary ps-process-button" disabled={working} onClick={processImage}>{working ? <><LoaderCircle size={17} className="animate-spin" /> Processing…</> : 'Process Image'}</button>
+            {resultUrl && <button className="ps-button-secondary ps-download-button" onClick={download}><Download size={17}/> Download Image</button>}
+            <button className="ps-replace-button" onClick={() => { setFile(null); setResultUrl(''); }}>Choose another image</button>
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
