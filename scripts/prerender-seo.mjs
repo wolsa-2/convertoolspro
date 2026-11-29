@@ -197,7 +197,23 @@ for (const post of posts) {
   const date = new Date(post.date);
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
-  const articleBody = '<article><header><p>' + esc(post.category) + '</p><h1>' + esc(post.title) + '</h1><p>' + esc(post.excerpt) + '</p><p>By ' + esc(post.author) + ' · <time datetime="' + datePublished + '">' + esc(post.date) + '</time></p><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" width="' + imageDimensions(post.image).width + '" height="' + imageDimensions(post.image).height + '" fetchpriority="high" decoding="async" /></header><div>' + post.content + '</div><footer><p>Topics: ' + post.keywords.map(esc).join(', ') + '</p><p><a href="/blog">Back to all PhotoSize guides</a> · <a href="/">Explore PhotoSize tools</a></p></footer></article>';
+  const toc = [...post.content.matchAll(/<h2[^>]*>(.*?)<\/h2>/gis)].map((match) => match[1].replace(/<[^>]*>/g, '').trim());
+  const tocMarkup = toc.length > 2
+    ? '<nav aria-label="Article contents" class="my-8 rounded-2xl border border-[#EEEAE5] bg-[#FAF8F5] p-5"><p class="mb-3 text-xs font-bold uppercase tracking-widest text-[#6B625A]">In this guide</p><ol class="grid gap-2 sm:grid-cols-2">' +
+      toc.map((heading, index) => '<li class="text-sm text-[#555B63]"><b class="mr-2 text-[#C7432A]">' + String(index + 1).padStart(2, '0') + '</b>' + esc(heading) + '</li>').join('') +
+      '</ol></nav>'
+    : '';
+  const relatedPosts = posts.filter((item) => item.id !== post.id && item.category === post.category).slice(0, 2);
+  const relatedMarkup = relatedPosts.length
+    ? '<section class="mt-12"><h2 class="mb-5 text-2xl font-bold text-[#20242B]">Related guides</h2><div class="grid gap-4 sm:grid-cols-2">' +
+      relatedPosts.map((item) => '<a href="/blog/' + slugify(item.title) + '" class="rounded-2xl border border-[#E8E2DA] bg-white p-5"><b class="text-lg text-[#20242B]">' + esc(item.title) + '</b><p class="mt-2 text-sm leading-6 text-[#626870]">' + esc(item.excerpt) + '</p></a>').join('') +
+      '</div></section>'
+    : '';
+  const articleBody = '<main class="ps-journal mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><div class="mb-7"><a href="/blog" class="inline-flex items-center gap-2 rounded-full border border-[#E8E2DA] bg-white px-4 py-2.5 text-sm font-semibold text-[#555B63]">← All articles</a></div>' +
+    '<article class="overflow-hidden rounded-[30px] border border-[#E8E2DA] bg-white shadow-sm"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" width="' + imageDimensions(post.image).width + '" height="' + imageDimensions(post.image).height + '" class="aspect-[16/7] max-h-[520px] w-full object-cover" loading="eager" fetchpriority="high" decoding="async" />' +
+    '<div class="mx-auto max-w-4xl px-5 py-8 sm:px-10 lg:px-14 lg:py-12"><div class="mb-6 flex flex-wrap gap-4 text-xs font-semibold text-[#626870]"><span class="rounded-full bg-[#FFF0EB] px-3 py-1.5 text-[#B83D26]">' + esc(post.category) + '</span><span>' + esc(post.date) + '</span><span>' + Math.max(1, Math.ceil(post.content.replace(/<[^>]*>/g, ' ').trim().split(/\\s+/).filter(Boolean).length / 200)) + ' min read</span></div>' +
+    '<h1 class="text-3xl font-bold leading-tight tracking-[-.04em] text-[#20242B] sm:text-5xl">' + esc(post.title) + '</h1><p class="mt-6 text-lg leading-8 text-[#666D76]">' + esc(post.excerpt) + '</p><div class="my-7 border-y border-[#EEEAE5] py-4 text-sm text-[#666D76]"><strong class="text-[#20242B]">' + esc(post.author) + '</strong> · PhotoSize Journal</div>' +
+    tocMarkup + '<div class="ps-blog-content">' + post.content + '</div><div class="mt-10 border-t border-[#EEEAE5] pt-6 text-sm text-[#626870]">Filed under <strong class="text-[#20242B]">' + esc(post.category) + '</strong></div></div></article>' + relatedMarkup + '</main>';
   writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
     image, datePublished, dateModified: datePublished, author: { '@type': 'Organization', name: post.author },
