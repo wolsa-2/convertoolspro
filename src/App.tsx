@@ -458,9 +458,23 @@ export default function App() {
           {visibleTools.length ? (
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {visibleTools.map((tool) => (
-                <button key={tool.id} type="button" onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="group flex min-h-44 w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-blue-200 hover:shadow-xl hover:shadow-slate-900/5 focus:outline-none focus:ring-4 focus:ring-blue-100">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white"><img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" /></span>
-                  <span className="min-w-0 flex-1"><span className="block text-base font-bold tracking-tight text-slate-900 transition group-hover:text-blue-700">{tool.name}</span><span className="mt-2 block text-sm leading-6 text-slate-500">{tool.description}</span><span className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-blue-600">Open tool <ArrowRight size={14} className="transition group-hover:translate-x-1" /></span></span>
+                <button
+                  key={tool.id}
+                  type="button"
+                  aria-label={`Open ${tool.name}`}
+                  onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  className="group flex min-h-48 w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-blue-300 hover:shadow-xl hover:shadow-slate-900/10 focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-6"
+                >
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-50 p-1">
+                    <img src={tool.image} alt="" aria-hidden="true" width="56" height="56" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col items-start">
+                    <span className="block text-lg font-bold leading-6 tracking-tight text-slate-900 transition group-hover:text-blue-700 sm:text-xl">{tool.name}</span>
+                    <span className="mt-2 block text-base leading-7 text-slate-700">{tool.description}</span>
+                    <span className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-base font-bold text-white shadow-sm transition group-hover:bg-blue-700 group-hover:shadow-md">
+                      Open tool <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+                    </span>
+                  </span>
                 </button>
               ))}
             </div>
