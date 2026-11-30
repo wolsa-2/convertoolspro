@@ -49,11 +49,6 @@ import { Suspense } from 'react';
 
 type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | '404';
 
-const HOME_SECTION_CARDS = [
-  { label: 'Image tools', category: 'Image' as Category, description: 'Compress, resize, crop and convert images', tone: 'blue' },
-  { label: 'PDF tools', category: 'PDF' as Category, description: 'Turn JPG images into a single PDF', tone: 'rose' },
-];
-
 const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
   let pathname = window.location.pathname;
   while (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
@@ -444,18 +439,6 @@ export default function App() {
               Browse image tools
             </button>
           </div>
-        </section>
-
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-          {HOME_SECTION_CARDS.map((item) => (
-            <button key={item.category} onClick={() => navigateToTools(item.category)} className="group flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg">
-              <span className={cn("flex h-12 w-12 shrink-0 items-center justify-center rounded-xl", item.tone === 'rose' ? "bg-rose-50 text-rose-600" : item.tone === 'violet' ? "bg-violet-50 text-violet-600" : "bg-blue-50 text-blue-600")}>
-                {item.category === 'Image' ? <ImageIcon size={23} /> : item.category === 'PDF' ? <FileText size={23} /> : <Code size={23} />}
-              </span>
-              <span className="min-w-0 flex-1"><span className="block text-sm font-bold text-slate-900">{item.label}</span><span className="mt-1 block text-xs text-slate-500">{item.description}</span></span>
-              <ArrowRight size={17} className="text-slate-400 transition group-hover:translate-x-1 group-hover:text-blue-600" />
-            </button>
-          ))}
         </section>
 
         <section id="all-tools" className="scroll-mt-36 space-y-6">
