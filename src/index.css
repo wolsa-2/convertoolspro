@@ -262,12 +262,12 @@ main .prose blockquote {
 .ps-editorial-theme {
   --ps-primary: #0066cc;
   --ps-primary-hover: #0057b8;
-  --ps-accent: #FF684A;
-  --ps-background: #FAF8F5;
+  --ps-accent: #0066CC;
+  --ps-background: #FAFCFF;
   --ps-surface: #ffffff;
   --ps-text: #20242B;
   --ps-muted: #666D76;
-  --ps-border: #E8E2DA;
+  --ps-border: #E2E8F0;
   background: var(--ps-background) !important;
   color: var(--ps-text) !important;
 }
@@ -437,7 +437,7 @@ main .prose blockquote {
   box-shadow: 0 8px 18px rgb(0 102 204 / 16%) !important;
 }
 .ps-editorial-theme main .prose blockquote {
-  background: #FFF0EB !important;
+  background: #EFF6FF !important;
   border-left: 4px solid #FF684A !important;
 }
 .ps-editorial-theme .faq-item h3::before {
