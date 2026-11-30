@@ -29,8 +29,8 @@ export default function ToolLayout({ children, title, description, toolId, onToo
               <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 p-5 sm:p-7">
                 <div className="flex min-w-0 items-start gap-4">
                   {currentTool && (
-                    <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${currentTool.category === 'PDF' ? 'bg-rose-50 text-rose-600' : 'bg-blue-50 text-blue-600'}`}>
-                      <currentTool.icon size={23} aria-hidden="true" />
+                    <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
+                      <img src={currentTool.image} alt="" aria-hidden="true" width="48" height="48" decoding="async" className="h-full w-full object-contain" />
                     </span>
                   )}
                   <div className="min-w-0">
@@ -109,8 +109,8 @@ export default function ToolLayout({ children, title, description, toolId, onToo
                     onClick={() => onToolNavigate(tool)}
                     className="p-6 rounded-3xl border border-slate-50 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:border-indigo-100 dark:hover:border-indigo-800 transition-all text-left space-y-3 group"
                   >
-                    <div className="w-12 h-12 bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shadow-sm group-hover:scale-110 transition-transform">
-                      <tool.icon size={24} />
+                    <div className="w-12 h-12 overflow-hidden bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                      <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                     </div>
                     <h3 className="font-bold text-[#1A1A3A] dark:text-white">{tool.name}</h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{tool.description}</p>
