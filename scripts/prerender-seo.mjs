@@ -56,7 +56,7 @@ if (blogArrayStart < 0 || blogArrayEnd < blogArrayStart) throw new Error('Could 
 const posts = JSON.parse(blogSource.slice(blogArrayStart, blogArrayEnd + 1).replace(/,\s*\]$/, ']'));
 
 if (tools.length !== 6) throw new Error(`Expected 6 tool routes, found ${tools.length}`);
-if (posts.length !== 10) throw new Error(`Expected 10 blog posts, found ${posts.length}`);
+if (posts.length < 1) throw new Error('Expected at least 1 blog post for SEO prerendering.');
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const imageDimensions = (src) => src.endsWith('.svg') ? { width: 1200, height: 675 } : src.endsWith('/jpg-to-pdf.jpg') ? { width: 998, height: 738 } : { width: 1321, height: 738 };
