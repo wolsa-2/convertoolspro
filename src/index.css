@@ -988,3 +988,29 @@ html.dark #root > .min-h-screen > main a[class*="bg-blue-"],
 html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
   color: #FFFFFF !important;
 }
+
+
+/* Global Button 162 press interaction — preserve each button's existing brand color. */
+button:not(:disabled) {
+  box-shadow:
+    0 -6px 10px rgb(255 255 255 / 22%),
+    0 4px 15px rgb(0 0 0 / 15%);
+  transition: box-shadow .5s ease, transform .5s ease;
+}
+button:not(:disabled):hover {
+  box-shadow: 0 2px 0 rgb(0 0 0 / 15%);
+}
+button:not(:disabled):active {
+  box-shadow:
+    0 0 1px #888,
+    0 1px 0 #fff,
+    0 0 0 #c0c0c0,
+    0 0 30px rgb(68 68 68 / 15%),
+    2px 2px 4px rgb(68 68 68 / 25%),
+    -2px 2px 4px rgb(68 68 68 / 25%),
+    0 0 4px rgb(68 68 68 / 25%);
+  transform: translateY(4px);
+}
+@media (prefers-reduced-motion: reduce) {
+  button:not(:disabled) { transition: none; }
+}
