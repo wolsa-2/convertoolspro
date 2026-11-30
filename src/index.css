@@ -792,7 +792,7 @@ html.dark #root > .min-h-screen > main #all-tools .grid > button *,
 html.dark #root > .min-h-screen > main .faq-item *,
 html.dark #root > .min-h-screen > main .photosize-blog article *,
 html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container * {
-  color: #0F172A;
+  color: #0F172A !important;
 }
 html.dark #root > .min-h-screen > main #all-tools .grid > button .text-blue-600,
 html.dark #root > .min-h-screen > main #all-tools .grid > button .text-blue-700,
