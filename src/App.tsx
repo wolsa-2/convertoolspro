@@ -568,31 +568,38 @@ export default function App() {
       </nav>
 
       <div className="ps-mega-bar sticky top-20 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-1 px-4 py-2 sm:px-6 lg:px-8">
-          {[
-            { id: 'image', label: 'Image Tools', category: 'Image' as Category },
-            { id: 'pdf', label: 'PDF Tools', category: 'PDF' as Category },
-          ].map((group) => {
-            const groupTools = TOOLS.filter((tool) => tool.category === group.category);
-            return (
-              <div key={group.id} className="relative shrink-0">
-                <button type="button" aria-expanded={openMegaMenu === group.id} onClick={() => setOpenMegaMenu(openMegaMenu === group.id ? null : group.id)} className={cn("inline-flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition", openMegaMenu === group.id ? "bg-blue-50 text-blue-700" : "text-slate-600 hover:bg-slate-50 hover:text-blue-700")}>
-                  {group.label}<ChevronDown size={15} className={cn("transition-transform", openMegaMenu === group.id && "rotate-180")} />
-                </button>
-                {openMegaMenu === group.id && (
-                  <div className="absolute left-0 top-full z-50 mt-2 grid w-[min(92vw,560px)] grid-cols-1 gap-1 rounded-2xl border border-slate-200 bg-white p-3 shadow-2xl sm:grid-cols-2">
-                    {groupTools.map((tool) => (
-                      <button key={tool.id} onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="flex items-start gap-3 rounded-xl p-3 text-left transition hover:bg-blue-50">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-white"><img src={tool.image} alt="" aria-hidden="true" width="36" height="36" loading="lazy" decoding="async" className="h-full w-full object-contain" /></span>
-                        <span><span className="block text-sm font-semibold text-slate-800">{tool.name}</span><span className="mt-0.5 block text-xs leading-5 text-slate-500">{tool.description}</span></span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-          <button type="button" onClick={() => navigateToTools('All Tools')} className="ml-auto shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50">View all tools <ArrowRight size={14} className="ml-1 inline" /></button>
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6 lg:px-8">
+          <button
+            type="button"
+            onClick={() => navigateToTools('Image')}
+            className={cn(
+              "inline-flex shrink-0 items-center rounded-lg px-4 py-2.5 text-sm font-semibold transition",
+              activeSection === 'Image' && currentPage === 'home' && !activeTool
+                ? "bg-blue-600 text-white"
+                : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+            )}
+          >
+            Image Tools
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToTools('PDF')}
+            className={cn(
+              "inline-flex shrink-0 items-center rounded-lg px-4 py-2.5 text-sm font-semibold transition",
+              activeSection === 'PDF' && currentPage === 'home' && !activeTool
+                ? "bg-blue-600 text-white"
+                : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
+            )}
+          >
+            PDF Tools
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToTools('All Tools')}
+            className="ml-auto shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
+          >
+            View all tools <ArrowRight size={14} className="ml-1 inline" />
+          </button>
         </div>
       </div>
 
