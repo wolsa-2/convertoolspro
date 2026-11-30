@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Upload, Image as ImageIcon } from 'lucide-react';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -106,15 +107,43 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-6 text-center">
-        <input type="file" accept={accept} multiple={bulk} onChange={e => loadFiles(e.target.files)} className="block w-full text-sm text-slate-600 file:mr-4 file:rounded-lg file:border-0 file:bg-blue-600 file:px-4 file:py-2 file:font-semibold file:text-white hover:file:bg-blue-700" />
-        <p className="mt-2 text-xs text-slate-500">JPG, PNG and WebP. Files are processed in your browser.</p>
+      <div className="rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 sm:p-8 text-center transition-colors hover:border-blue-500 hover:bg-blue-50">
+        <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
+          <Upload size={28} />
+        </div>
+        <h2 className="text-lg font-bold text-slate-900">{bulk ? 'Upload images to resize' : 'Upload an image to get started'}</h2>
+        <p className="mt-1 text-sm text-slate-600">Drag files here or choose them from your device</p>
+        <label className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:bg-blue-700">
+          <ImageIcon size={18} />
+          {bulk ? 'Choose images' : 'Choose image'}
+          <input type="file" accept={accept} multiple={bulk} onChange={e => { loadFiles(e.target.files); e.currentTarget.value = ''; }} className="sr-only" />
+        </label>
+        <p className="mt-4 text-xs text-slate-500">JPG, PNG and WebP · Processed privately in your browser</p>
       </div>
       {images.length > 0 && (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
-          <img src={images[0].url} alt="Selected preview" className="h-20 w-20 rounded-lg object-contain bg-slate-100" />
-          <div className="text-sm"><p className="font-semibold text-slate-800">{images.length} image(s) selected</p><p className="text-slate-500">{images[0].width} × {images[0].height}px</p></div>
-        </div>
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-label="Selected image preview">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+            <div>
+              <p className="font-semibold text-slate-900">{images.length} image{images.length === 1 ? '' : 's'} selected</p>
+              <p className="text-xs text-slate-500">{images[0].width.toLocaleString()} × {images[0].height.toLocaleString()} px · {images[0].file.name}</p>
+            </div>
+            <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Preview</span>
+          </div>
+          <div className="flex min-h-[260px] items-center justify-center bg-slate-100 p-4 sm:min-h-[360px] sm:p-6">
+            <img src={images[0].url} alt={images[0].file.name} className="max-h-[420px] w-full rounded-lg object-contain" />
+          </div>
+          {images.length > 1 && (
+            <div className="flex gap-3 overflow-x-auto border-t border-slate-100 p-3">
+              {images.slice(1).map((image, index) => (
+                <div key={image.url} className="w-20 shrink-0 text-center">
+                  <img src={image.url} alt={image.file.name} className="h-16 w-full rounded-lg bg-slate-100 object-contain" />
+                  <p className="mt-1 truncate text-[10px] text-slate-500">{image.file.name}</p>
+                  <span className="text-[10px] text-slate-400">Image {index + 2}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
       )}
       {(resize || crop) && (
         <div className="grid grid-cols-2 gap-3">
