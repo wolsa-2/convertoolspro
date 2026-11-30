@@ -571,30 +571,6 @@ export default function App() {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6 lg:px-8">
           <button
             type="button"
-            onClick={() => navigateToTools('Image')}
-            className={cn(
-              "inline-flex shrink-0 items-center rounded-lg px-4 py-2.5 text-sm font-semibold transition",
-              activeSection === 'Image' && currentPage === 'home' && !activeTool
-                ? "bg-blue-600 text-white"
-                : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
-            )}
-          >
-            Image Tools
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateToTools('PDF')}
-            className={cn(
-              "inline-flex shrink-0 items-center rounded-lg px-4 py-2.5 text-sm font-semibold transition",
-              activeSection === 'PDF' && currentPage === 'home' && !activeTool
-                ? "bg-blue-600 text-white"
-                : "text-slate-700 hover:bg-blue-50 hover:text-blue-700"
-            )}
-          >
-            PDF Tools
-          </button>
-          <button
-            type="button"
             onClick={() => navigateToTools('All Tools')}
             className="ml-auto shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
           >
