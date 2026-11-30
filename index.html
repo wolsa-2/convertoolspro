@@ -1,13 +1,22 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Google Tag Manager -->
+    <script>
+      (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+      j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+      'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+      })(window,document,'script','dataLayer','GTM-MVJDWCWH');
+    </script>
+    <!-- End Google Tag Manager -->
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#20242B" />
     
-    <!-- Fix Issue 3: Preconnect to CDNs & Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <!-- The app font is loaded directly from the font file declared in index.css. -->
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preload" href="https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2" as="font" type="font/woff2" crossorigin>
     
     <meta name="robots" content="index, follow" />
     <title>PhotoSize | Free Online Photo, Image & Utility Tools</title>
@@ -23,15 +32,6 @@
     <meta name="author" content="PhotoSize Team" />
     <meta name="google-adsense-account" content="ca-pub-1527585635151141">
     <meta name="google-site-verification" content="Up1CF98SN6BzjoBNvo7et1_iN5aQpbbod875brzrsXg" />
-    <!-- Preload Critical Fonts -->
-    <link rel="preload" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap" as="style">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap">
-
-    <!-- Modern Performance Hints -->
-    <link rel="preconnect" href="https://www.youtube.com">
-    <link rel="dns-prefetch" href="https://fonts.googleapis.com">
-    <link rel="dns-prefetch" href="https://www.youtube.com">
-    <link rel="dns-prefetch" href="https://s.ytimg.com">
     
     <!-- AdSense is loaded on demand by AdUnit only when a valid slot is configured. -->
     
@@ -54,9 +54,12 @@
     <meta property="twitter:image" content="https://photosize.vercel.app/og-image.svg" />
   </head>
   <body>
+    <!-- Google Tag Manager (noscript) -->
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-MVJDWCWH"
+    height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <!-- End Google Tag Manager (noscript) -->
     <div id="root"></div>
     <noscript><p>PhotoSize provides browser-based image, PDF, text and utility tools. Enable JavaScript to use the tools.</p></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-

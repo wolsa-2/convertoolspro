@@ -372,7 +372,8 @@ main .prose blockquote {
 .ps-editorial-theme > footer p,
 .ps-editorial-theme > footer li,
 .ps-editorial-theme > footer a,
-.ps-editorial-theme > footer .text-slate-500 {
+.ps-editorial-theme > footer .text-slate-500,
+.ps-editorial-theme > footer .text-slate-600 {
   color: #C8CDD4 !important;
 }
 .ps-editorial-theme > footer a:hover,
@@ -383,7 +384,7 @@ main .prose blockquote {
 .ps-editorial-theme nav button[class*="bg-blue-600"],
 .ps-editorial-theme main button[class*="bg-rose-600"],
 .ps-editorial-theme main button[class*="bg-orange-600"] {
-  background: #FF684A !important;
+  background: #C7432A !important;
   color: #FFFFFF !important;
   box-shadow: 0 8px 20px rgb(255 104 74 / 18%) !important;
 }
@@ -391,7 +392,7 @@ main .prose blockquote {
 .ps-editorial-theme nav button[class*="bg-blue-600"]:hover,
 .ps-editorial-theme main button[class*="bg-rose-600"]:hover,
 .ps-editorial-theme main button[class*="bg-orange-600"]:hover {
-  background: #E9573B !important;
+  background: #B83D26 !important;
 }
 .ps-editorial-theme main a:not([class*="bg-"]) {
   text-underline-offset: 3px;
@@ -402,7 +403,10 @@ main .prose blockquote {
 }
 .ps-editorial-theme main h1 span,
 .ps-editorial-theme main h2 span {
-  color: #FF684A;
+  color: #B83D26;
+}
+.ps-editorial-theme .ps-journal h1 span {
+  color: #B83D26 !important;
 }
 .ps-editorial-theme .photosize-blog article,
 .ps-editorial-theme .faq-item,

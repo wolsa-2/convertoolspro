@@ -7,9 +7,31 @@ const baseUrl = 'https://photosize.vercel.app';
 const indexPath = path.join(dist, 'index.html');
 if (!fs.existsSync(indexPath)) throw new Error('dist/index.html is missing. Run Vite build first.');
 const template = fs.readFileSync(indexPath, 'utf8');
+const manifestPath = path.join(dist, '.vite', 'manifest.json');
+if (!fs.existsSync(manifestPath)) throw new Error('Vite build manifest is missing.');
+const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+
+function blogModulePreloads() {
+  const entryKey = Object.keys(manifest).find((key) => key.endsWith('/components/Blog.tsx'));
+  if (!entryKey) throw new Error('Could not locate Blog.tsx in the Vite build manifest.');
+  const files = new Set();
+  const visited = new Set();
+  const visit = (key) => {
+    if (visited.has(key)) return;
+    visited.add(key);
+    const item = manifest[key];
+    if (!item) throw new Error('Missing manifest entry: ' + key);
+    if (item.file && key !== entryKey && item.file.endsWith('.js')) files.add(item.file);
+    for (const imported of item.imports || []) visit(imported);
+  };
+  visit(entryKey);
+  files.add(manifest[entryKey].file);
+  return [...files].map((file) => '<link rel="modulepreload" href="/' + esc(file) + '" />').join(newline);
+}
 const constants = fs.readFileSync(path.join(root, 'src/constants.ts'), 'utf8');
 const blogSource = fs.readFileSync(path.join(root, 'src/blogData.ts'), 'utf8');
-const contentSource = fs.readFileSync(path.join(root, 'src/content.ts'), 'utf8');
+const contentSource = fs.readFileSync(path.join(root, 'src/toolContent.ts'), 'utf8');
+const staticContentSource = fs.readFileSync(path.join(root, 'src/content.ts'), 'utf8');
 
 function parseTemplateMap(source, exportName) {
   const declaration = 'export const ' + exportName;
@@ -24,7 +46,7 @@ function parseTemplateMap(source, exportName) {
 }
 
 const toolSeoContent = parseTemplateMap(contentSource, 'TOOLS_SEO_CONTENT');
-const staticPageContent = parseTemplateMap(contentSource, 'STATIC_PAGES_CONTENT');
+const staticPageContent = parseTemplateMap(staticContentSource, 'STATIC_PAGES_CONTENT');
 
 const tools = [...constants.matchAll(/\{ id: '([^']+)', name: '([^']+)', description: '([^']+)', category: '([^']+)'/g)]
   .map((m) => ({ id: m[1], name: m[2], description: m[3], category: m[4] }));
@@ -33,10 +55,11 @@ const blogArrayEnd = blogSource.lastIndexOf('];');
 if (blogArrayStart < 0 || blogArrayEnd < blogArrayStart) throw new Error('Could not locate BLOG_POSTS array.');
 const posts = JSON.parse(blogSource.slice(blogArrayStart, blogArrayEnd + 1).replace(/,\s*\]$/, ']'));
 
-if (tools.length !== 18) throw new Error(`Expected 18 tool routes, found ${tools.length}`);
+if (tools.length !== 6) throw new Error(`Expected 6 tool routes, found ${tools.length}`);
 if (posts.length !== 10) throw new Error(`Expected 10 blog posts, found ${posts.length}`);
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const imageDimensions = (src) => src.endsWith('.svg') ? { width: 1200, height: 675 } : src.endsWith('/jpg-to-pdf.jpg') ? { width: 998, height: 738 } : { width: 1321, height: 738 };
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
@@ -68,6 +91,17 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="twitter:description"', { property: 'twitter:description', content: meta.description });
   html = setMeta(html, 'property="twitter:image"', { property: 'twitter:image', content: image });
   html = setCanonical(html, url);
+  const alternateTag = '<link rel="alternate" hreflang="x-default" href="' + esc(url) + '" />';
+  const alternateMatcher = new RegExp('<link[^>]*rel="alternate"[^>]*hreflang="x-default"[^>]*>', 'i');
+  html = alternateMatcher.test(html) ? html.replace(alternateMatcher, alternateTag) : html.replace('</head>', '  ' + alternateTag + newline + '</head>');
+  html = setMeta(html, 'property="twitter:url"', { property: 'twitter:url', content: url });
+  if (route === '/blog' || route.startsWith('/blog/')) {
+    html = html.replace('</head>', '  ' + blogModulePreloads() + newline + '</head>');
+  }
+  if (meta.preloadImage) {
+    const preload = '<link rel="preload" as="image" href="' + esc(meta.preloadImage) + '" fetchpriority="high" />';
+    html = html.replace('</head>', '  ' + preload + newline + '</head>');
+  }
   html = html.replace('<div id="root"></div>', '<div id="root"><main data-seo-prerender="true">' + body + '</main></div>');
   html = html.replace('</head>', '  <script type="application/ld+json">' + jsonLd(schema) + '</script>' + newline + '</head>');
   const output = route === '/' ? indexPath : path.join(dist, route.substring(1), 'index.html');
@@ -81,13 +115,14 @@ const toolDirectory = categories.map((category) => {
   return '<section><h2 id="category-' + slugify(category) + '">' + esc(category) + ' Tools</h2><ul>' + categoryTools.map((tool) => '<li><a href="/tool/' + esc(tool.id) + '">' + esc(tool.name) + '</a> — ' + esc(tool.description) + '</li>').join('') + '</ul></section>';
 }).join(newline);
 const categoryNavigation = '<nav aria-label="Tool categories"><h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="#category-' + slugify(category) + '">' + esc(category) + ' Tools</a></li>').join('') + '</ul></nav>';
-const homeBody = '<section><h1>Free Online Photo, Image, PDF and Utility Tools</h1><p>Use PhotoSize for practical browser-based image, PDF, text and developer utilities. Explore the available tools by category and open any tool directly.</p>' + categoryNavigation + '<h2>All PhotoSize Tools</h2>' + toolDirectory + '<p><a href="/blog">Read practical guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></section>';
+const homeBody = '<section><h1>Free Online Image Tools</h1><p>Use PhotoSize for free browser-based image compression, resizing, cropping, conversion and JPG to PDF. Explore six focused image tools.</p>' + categoryNavigation + '<h2>All PhotoSize Tools</h2>' + toolDirectory + '<p><a href="/blog">Read practical guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></section>';
 writeRoute('/', {
-  title: 'PhotoSize | Free Online Photo, Image & Utility Tools',
-  description: 'Free online photo and image utilities, plus useful PDF, text and developer tools. Simple browser-based tools with no account required.'
+  title: 'PhotoSize | Free Online Image Tools',
+  description: 'Free online image compressor, image resizer, image cropper, image converter, bulk image resizer and JPG to PDF tools. No account required.',
+  preloadImage: '/photosize-brand-hero.svg'
 }, homeBody, {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'PhotoSize', url: baseUrl,
-  description: 'Browser-based photo, image, PDF, text and utility tools.'
+  description: 'Free browser-based image tools for compression, resizing, cropping, conversion and JPG to PDF.'
 });
 
 for (const tool of tools) {
@@ -108,11 +143,48 @@ for (const tool of tools) {
 }
 
 const blogDescription = 'Practical guides for image resizing, photo formats, image optimization, PDF workflows, privacy and useful online tools.';
-const articleCards = posts.map((post) => {
+const blogCategories = ['All', ...new Set(posts.map((post) => post.category))];
+const blogCategoryMarkup = blogCategories.map((category, index) =>
+  '<span aria-current="' + (index === 0 ? 'true' : 'false') + '" class="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold ' +
+  (index === 0 ? 'bg-[#20242B] text-white' : 'border border-[#E5E1DB] bg-white text-[#666D76]') + '">' + esc(category) + '</span>'
+).join('');
+const blogCardMarkup = (post) => {
   const route = '/blog/' + slugify(post.title);
-  return '<article><a href="' + route + '"><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" loading="lazy" /><h2>' + esc(post.title) + '</h2></a><p>' + esc(post.excerpt) + '</p><p><strong>' + esc(post.category) + '</strong></p><a href="' + route + '">Read the full guide</a></article>';
-}).join(newline);
-const blogBody = '<section><h1>PhotoSize Journal: Image, PDF and Digital Workflow Guides</h1><p>' + esc(blogDescription) + '</p><p>' + posts.length + ' practical guides from the PhotoSize Team.</p></section><section><h2>All guides</h2>' + articleCards + '</section><p><a href="/">Explore all PhotoSize tools</a></p>';
+  const dimensions = imageDimensions(post.image);
+  return '<article class="group flex flex-col overflow-hidden rounded-[24px] border border-[#E8E2DA] bg-white">' +
+    '<a href="' + route + '" class="relative block aspect-[16/9] overflow-hidden bg-[#EEEAE5]" aria-label="Read ' + esc(post.title) + '">' +
+    '<img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" width="' + dimensions.width + '" height="' + dimensions.height + '" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" />' +
+    '</a><div class="flex flex-1 flex-col p-5"><div class="flex items-center justify-between gap-2 text-[11px] font-bold uppercase text-[#626870]">' +
+    '<span class="rounded-full bg-[#FFF0EB] px-2.5 py-1.5 text-[#B83D26]">' + esc(post.category) + '</span>' +
+    '<span>' + Math.max(1, Math.ceil(post.content.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length / 200)) + ' min</span></div><h3 class="mt-4 text-lg font-bold leading-snug text-[#20242B]">' + esc(post.title) + '</h3>' +
+    '<p class="mt-3 flex-1 text-sm leading-6 text-[#626870]">' + esc(post.excerpt) + '</p>' +
+    '<a href="' + route + '" class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-[#B83D26]">Read guide</a></div></article>';
+};
+const featuredPost = posts[0];
+const featuredDimensions = imageDimensions(featuredPost.image);
+const blogBody = '<main class="ps-journal mx-auto max-w-7xl space-y-10 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">' +
+  '<section class="relative isolate overflow-hidden rounded-[30px] border border-[#E8E2DA] bg-[#FAF8F5] px-6 py-10 sm:px-10 lg:px-14 lg:py-16"><div class="max-w-3xl">' +
+  '<div class="mb-5 inline-flex items-center gap-2 rounded-full border border-[#E8E2DA] bg-white px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest text-[#5B626B]">PhotoSize Journal</div>' +
+  '<h1 class="text-4xl font-bold leading-[1.04] tracking-[-.05em] text-[#20242B] sm:text-5xl lg:text-6xl">Make more of your<br/><span class="text-[#B83D26]">digital workflow.</span></h1>' +
+  '<p class="mt-5 max-w-2xl text-base leading-7 text-[#666D76] sm:text-lg">Straightforward guides for working with images, PDFs and everyday digital files. Learn the right format, improve quality and get more from simple tools.</p>' +
+  '<div class="mt-7 flex flex-wrap gap-3 text-xs font-semibold text-[#626870]"><span class="rounded-full bg-[#20242B] px-3 py-1.5 text-white">' + posts.length + ' guides</span><span>Practical how-tos</span><span>Clear explanations</span></div></div></section>' +
+  '<section class="space-y-5"><div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-[#B83D26]">Browse the library</p>' +
+  '<h2 class="mt-1 text-2xl font-bold text-[#20242B] sm:text-3xl">Find your next useful read</h2></div>' +
+  '<div class="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-[#E5E1DB] bg-white px-4 text-sm text-[#A0A5AC] md:max-w-sm">Search guides and topics...</div></div>' +
+  '<div class="flex gap-2 overflow-x-auto pb-2" aria-label="Filter by category">' + blogCategoryMarkup + '</div></section>' +
+  '<section class="grid overflow-hidden rounded-[28px] border border-[#E8E2DA] bg-white shadow-sm lg:grid-cols-2">' +
+  '<div class="relative aspect-[16/9] overflow-hidden bg-[#EEEAE5]"><img src="' + esc(featuredPost.image) + '" alt="' + esc(featuredPost.title) + '" width="' + featuredDimensions.width + '" height="' + featuredDimensions.height + '" loading="eager" fetchpriority="high" decoding="async" class="absolute inset-0 h-full w-full object-cover" /></div>' +
+  '<div class="flex flex-col justify-center p-6 sm:p-10"><span class="text-xs font-bold uppercase tracking-wider text-[#B83D26]">Featured guide · ' + esc(featuredPost.category) + '</span>' +
+  '<h2 class="mt-4 text-2xl font-bold leading-tight text-[#20242B] sm:text-3xl">' + esc(featuredPost.title) + '</h2>' +
+  '<p class="mt-4 text-sm leading-7 text-[#6B727B]">' + esc(featuredPost.excerpt) + '</p>' +
+  '<a href="/blog/' + slugify(featuredPost.title) + '" class="mt-6 inline-flex min-h-11 w-fit items-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white">Read featured guide</a></div></section>' +
+  '<section><div class="mb-5 flex items-end justify-between"><div><p class="text-xs font-bold uppercase tracking-widest text-[#626870]">The library</p>' +
+  '<h2 class="mt-1 text-2xl font-bold text-[#20242B]">Explore all guides</h2></div><span class="text-sm text-[#626870]">' + posts.length + ' articles</span></div>' +
+  '<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">' + posts.map(blogCardMarkup).join('') + '</div></section>' +
+  '<section class="rounded-[24px] bg-[#20242B] px-6 py-8 text-white sm:px-9"><p class="text-xs font-bold uppercase tracking-widest text-[#FF9A83]">Explore PhotoSize</p>' +
+  '<div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-xl font-bold sm:text-2xl">Put the guides into practice.</h2>' +
+  '<p class="mt-2 text-sm text-white/65">Open the free tools and work with your images and files in one place.</p></div>' +
+  '<a href="/" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white">Explore tools</a></div></section></main>';
 writeRoute('/blog', { title: 'PhotoSize Journal | Image, PDF & Digital Workflow Guides', description: blogDescription }, blogBody, {
   '@context': 'https://schema.org', '@type': 'Blog', name: 'PhotoSize Journal', description: blogDescription,
   url: baseUrl + '/blog', blogPost: posts.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: baseUrl + '/blog/' + slugify(post.title) }))
@@ -125,8 +197,24 @@ for (const post of posts) {
   const date = new Date(post.date);
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
-  const articleBody = '<article><header><p>' + esc(post.category) + '</p><h1>' + esc(post.title) + '</h1><p>' + esc(post.excerpt) + '</p><p>By ' + esc(post.author) + ' · <time datetime="' + datePublished + '">' + esc(post.date) + '</time></p><img src="' + esc(post.image) + '" alt="' + esc(post.title) + '" /></header><div>' + post.content + '</div><footer><p>Topics: ' + post.keywords.map(esc).join(', ') + '</p><p><a href="/blog">Back to all PhotoSize guides</a> · <a href="/">Explore PhotoSize tools</a></p></footer></article>';
-  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article' }, articleBody, {
+  const toc = [...post.content.matchAll(/<h2[^>]*>(.*?)<\/h2>/gis)].map((match) => match[1].replace(/<[^>]*>/g, '').trim());
+  const tocMarkup = toc.length > 2
+    ? '<nav aria-label="Article contents" class="my-8 rounded-2xl border border-[#EEEAE5] bg-[#FAF8F5] p-5"><p class="mb-3 text-xs font-bold uppercase tracking-widest text-[#6B625A]">In this guide</p><ol class="grid gap-2 sm:grid-cols-2">' +
+      toc.map((heading, index) => '<li class="text-sm text-[#555B63]"><b class="mr-2 text-[#C7432A]">' + String(index + 1).padStart(2, '0') + '</b>' + esc(heading) + '</li>').join('') +
+      '</ol></nav>'
+    : '';
+  const relatedPosts = posts.filter((item) => item.id !== post.id && item.category === post.category).slice(0, 2);
+  const relatedMarkup = relatedPosts.length
+    ? '<section class="mt-12"><h2 class="mb-5 text-2xl font-bold text-[#20242B]">Related guides</h2><div class="grid gap-4 sm:grid-cols-2">' +
+      relatedPosts.map((item) => '<a href="/blog/' + slugify(item.title) + '" class="rounded-2xl border border-[#E8E2DA] bg-white p-5"><b class="text-lg text-[#20242B]">' + esc(item.title) + '</b><p class="mt-2 text-sm leading-6 text-[#626870]">' + esc(item.excerpt) + '</p></a>').join('') +
+      '</div></section>'
+    : '';
+  const articleBody = '<main class="ps-journal mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8"><div class="mb-7"><a href="/blog" class="inline-flex items-center gap-2 rounded-full border border-[#E8E2DA] bg-white px-4 py-2.5 text-sm font-semibold text-[#555B63]">← All articles</a></div>' +
+    '<article class="overflow-hidden rounded-[30px] border border-[#E8E2DA] bg-white shadow-sm"><img src="' + esc(post.image === '/blog/strong-password-generator.jpg' ? '/blog/strong-password-guide.svg' : post.image) + '" alt="' + esc(post.title) + '" width="' + imageDimensions(post.image).width + '" height="' + imageDimensions(post.image).height + '" class="aspect-[16/7] max-h-[520px] w-full object-cover" loading="eager" fetchpriority="high" decoding="async" />' +
+    '<div class="mx-auto max-w-4xl px-5 py-8 sm:px-10 lg:px-14 lg:py-12"><div class="mb-6 flex flex-wrap gap-4 text-xs font-semibold text-[#626870]"><span class="rounded-full bg-[#FFF0EB] px-3 py-1.5 text-[#B83D26]">' + esc(post.category) + '</span><span>' + esc(post.date) + '</span><span>' + Math.max(1, Math.ceil(post.content.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length / 200)) + ' min read</span></div>' +
+    '<h1 class="text-3xl font-bold leading-tight tracking-[-.04em] text-[#20242B] sm:text-5xl">' + esc(post.title) + '</h1><p class="mt-6 text-lg leading-8 text-[#666D76]">' + esc(post.excerpt) + '</p><div class="my-7 border-y border-[#EEEAE5] py-4 text-sm text-[#666D76]"><strong class="text-[#20242B]">' + esc(post.author) + '</strong> · PhotoSize Journal</div>' +
+    tocMarkup + '<div class="ps-blog-content">' + post.content + '</div><div class="mt-10 border-t border-[#EEEAE5] pt-6 text-sm text-[#626870]">Filed under <strong class="text-[#20242B]">' + esc(post.category) + '</strong></div></div></article>' + relatedMarkup + '</main>';
+  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image === '/blog/strong-password-generator.jpg' ? '/blog/strong-password-guide.svg' : post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
     image, datePublished, dateModified: datePublished, author: { '@type': 'Organization', name: post.author },
     publisher: { '@type': 'Organization', name: 'PhotoSize' }, articleSection: post.category, keywords: post.keywords,
