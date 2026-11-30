@@ -712,3 +712,21 @@ main .prose blockquote {
     border-color: #334155 !important;
   }
 }
+
+
+/* Screenshot-inspired light SaaS homepage refresh */
+.photosize-reference-hero {
+  background: linear-gradient(180deg, #fafafa 0%, #ffffff 100%) !important;
+  border-color: #f0f0f2 !important;
+  box-shadow: none !important;
+}
+.photosize-gradient-text {
+  background: linear-gradient(100deg, #a5b4c7 0%, #64748b 48%, #334155 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (max-width: 640px) {
+  .photosize-reference-hero { border-radius: 22px !important; }
+  .photosize-reference-hero h1 { letter-spacing: -.05em; }
+}
