@@ -954,3 +954,37 @@ html.dark #root > .min-h-screen > footer a,
 html.dark #root > .min-h-screen > footer li {
   color: #CBD5E1 !important;
 }
+
+
+/* Final typography pass: use rich midnight ink instead of flat pure black.
+   Keep secondary copy dark enough to read on the Ice Blue / white surfaces. */
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main h5,
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main .text-black,
+html.dark #root > .min-h-screen > main .text-slate-950,
+html.dark #root > .min-h-screen > main .text-slate-900,
+html.dark #root > .min-h-screen > main .text-slate-800 {
+  color: #0B1220 !important;
+}
+html.dark #root > .min-h-screen > main .text-slate-700,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-gray-700,
+html.dark #root > .min-h-screen > main .text-gray-600,
+html.dark #root > .min-h-screen > main .text-gray-500 {
+  color: #334155 !important;
+}
+/* Keep intentional white text on saturated action controls and dark navigation. */
+html.dark #root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
+  color: #FFFFFF !important;
+}
