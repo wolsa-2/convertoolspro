@@ -712,3 +712,142 @@ main .prose blockquote {
     border-color: #334155 !important;
   }
 }
+
+
+/* FINAL OVERRIDE — consistent Sapphire / Royal / Cyan contrast across every route.
+   Main canvas stays Deep Sapphire; content cards use Soft Ice Blue with dark readable text. */
+:root.dark {
+  color-scheme: dark;
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-background: #0F172A;
+  --ps-surface: #1E293B;
+  --ps-text: #F8FAFC;
+  --ps-muted: #CBD5E1;
+  --ps-border: #334155;
+}
+html.dark,
+html.dark body,
+html.dark #root,
+html.dark #root > .min-h-screen,
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > .ps-editorial-theme {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > nav,
+html.dark #root > .min-h-screen .ps-mega-bar {
+  background: rgb(15 23 42 / 96%) !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #root > .min-h-screen > nav *,
+html.dark #root > .min-h-screen .ps-mega-bar button {
+  color: #F8FAFC;
+}
+html.dark #root > .min-h-screen > nav a:hover,
+html.dark #root > .min-h-screen > nav button:hover,
+html.dark #root > .min-h-screen .ps-mega-bar button:hover,
+html.dark #root > .min-h-screen .ps-mega-bar button[aria-expanded="true"] {
+  color: #06B6D4 !important;
+}
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main .text-slate-900,
+html.dark #root > .min-h-screen > main .text-slate-800,
+html.dark #root > .min-h-screen > main .text-slate-950,
+html.dark #root > .min-h-screen > main .text-\[\#20242B\] {
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-700,
+html.dark #root > .min-h-screen > main .prose,
+html.dark #root > .min-h-screen > main .seo-content {
+  color: #CBD5E1 !important;
+}
+
+/* Pale content surfaces always use dark ink: prevents white-on-white text. */
+html.dark #root > .min-h-screen > main .ps-hero .bg-white,
+html.dark #root > .min-h-screen > main #all-tools .grid > button,
+html.dark #root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #root > .min-h-screen > main .faq-item,
+html.dark #root > .min-h-screen > main .photosize-blog article,
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-white,
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+  background: #F0F5FA !important;
+  border-color: #D7E3F0 !important;
+  color: #0F172A !important;
+}
+html.dark #root > .min-h-screen > main #all-tools .grid > button *,
+html.dark #root > .min-h-screen > main .faq-item *,
+html.dark #root > .min-h-screen > main .photosize-blog article *,
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container * {
+  color: #0F172A;
+}
+html.dark #root > .min-h-screen > main #all-tools .grid > button .text-blue-600,
+html.dark #root > .min-h-screen > main #all-tools .grid > button .text-blue-700,
+html.dark #root > .min-h-screen > main .photosize-blog article a,
+html.dark #root > .min-h-screen > main .photosize-tool-page a {
+  color: #2563EB !important;
+}
+html.dark #root > .min-h-screen > main #all-tools input,
+html.dark #root > .min-h-screen > main .photosize-tool-page input,
+html.dark #root > .min-h-screen > main .photosize-tool-page textarea,
+html.dark #root > .min-h-screen > main .photosize-tool-page select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+html.dark #root > .min-h-screen > main input::placeholder,
+html.dark #root > .min-h-screen > main textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Royal blue actions, cyan active states, coral only for small attention accents. */
+html.dark #root button[class*="bg-blue-600"],
+html.dark #root button[class*="bg-indigo-600"],
+html.dark #root .ps-hero button.bg-blue-600 {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+html.dark #root button[class*="bg-blue-600"]:hover,
+html.dark #root button[class*="bg-indigo-600"]:hover {
+  background: #1D4ED8 !important;
+}
+html.dark #root a.text-blue-600,
+html.dark #root a.text-indigo-600,
+html.dark #root .text-cyan-600,
+html.dark #root .text-cyan-500 {
+  color: #06B6D4 !important;
+}
+html.dark #root > .min-h-screen > footer {
+  background: #0B1220 !important;
+  color: #CBD5E1 !important;
+  border-color: #334155 !important;
+}
+html.dark #root > .min-h-screen > footer h2,
+html.dark #root > .min-h-screen > footer h4 {
+  color: #FFFFFF !important;
+}
+html.dark #root > .min-h-screen > footer p,
+html.dark #root > .min-h-screen > footer a,
+html.dark #root > .min-h-screen > footer li {
+  color: #CBD5E1 !important;
+}
+html.dark #root > .min-h-screen > footer a:hover {
+  color: #06B6D4 !important;
+}
+html.dark #root #mobile-navigation {
+  background: #0F172A !important;
+  border-color: #334155 !important;
+}
