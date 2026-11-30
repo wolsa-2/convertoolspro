@@ -851,3 +851,106 @@ html.dark #root #mobile-navigation {
   background: #0F172A !important;
   border-color: #334155 !important;
 }
+
+
+/* Contrast-first content surfaces: dark text always sits on light canvas/cards;
+   white text is reserved for dark navigation, footer and primary buttons. */
+html.dark body,
+html.dark #root,
+html.dark #root > .min-h-screen {
+  background: #F0F5FA !important;
+  color: #0F172A !important;
+}
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > .ps-editorial-theme,
+html.dark #root > .min-h-screen > .ps-editorial-theme > main {
+  background: #F0F5FA !important;
+  color: #0F172A !important;
+}
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main span:not(.bg-blue-600 *):not(.bg-indigo-600 *) {
+  color: #0F172A;
+}
+html.dark #root > .min-h-screen > main .text-slate-400,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-700 {
+  color: #475569 !important;
+}
+html.dark #root > .min-h-screen > main .ps-hero,
+html.dark #root > .min-h-screen > main #all-tools .grid > button,
+html.dark #root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #root > .min-h-screen > main .photosize-blog article,
+html.dark #root > .min-h-screen > main .faq-item,
+html.dark #root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #D7E3F0 !important;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 7%) !important;
+}
+html.dark #root > .min-h-screen > main .ps-hero h1,
+html.dark #root > .min-h-screen > main .ps-hero h2,
+html.dark #root > .min-h-screen > main #all-tools h2,
+html.dark #root > .min-h-screen > main #all-tools h3,
+html.dark #root > .min-h-screen > main .photosize-tool-page h1,
+html.dark #root > .min-h-screen > main .photosize-tool-page h2,
+html.dark #root > .min-h-screen > main .photosize-tool-page h3,
+html.dark #root > .min-h-screen > main .photosize-blog h1,
+html.dark #root > .min-h-screen > main .faq-item h3,
+html.dark #root > .min-h-screen > main .prose h1,
+html.dark #root > .min-h-screen > main .prose h2,
+html.dark #root > .min-h-screen > main .prose h3 {
+  color: #0F172A !important;
+}
+html.dark #root > .min-h-screen > main .ps-hero p,
+html.dark #root > .min-h-screen > main #all-tools p,
+html.dark #root > .min-h-screen > main .photosize-tool-page p,
+html.dark #root > .min-h-screen > main .photosize-blog p,
+html.dark #root > .min-h-screen > main .faq-item p,
+html.dark #root > .min-h-screen > main .prose,
+html.dark #root > .min-h-screen > main .seo-content {
+  color: #334155 !important;
+}
+html.dark #root > .min-h-screen > main a:not([class*="bg-"]) {
+  color: #1D4ED8 !important;
+}
+html.dark #root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+html.dark #root > .min-h-screen > main input,
+html.dark #root > .min-h-screen > main textarea,
+html.dark #root > .min-h-screen > main select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+html.dark #root > .min-h-screen > nav,
+html.dark #root > .min-h-screen .ps-mega-bar,
+html.dark #root > .min-h-screen > footer {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+}
+html.dark #root > .min-h-screen > nav *,
+html.dark #root > .min-h-screen .ps-mega-bar *,
+html.dark #root > .min-h-screen > footer h2,
+html.dark #root > .min-h-screen > footer h3,
+html.dark #root > .min-h-screen > footer h4 {
+  color: #FFFFFF;
+}
+html.dark #root > .min-h-screen > footer p,
+html.dark #root > .min-h-screen > footer a,
+html.dark #root > .min-h-screen > footer li {
+  color: #CBD5E1 !important;
+}
