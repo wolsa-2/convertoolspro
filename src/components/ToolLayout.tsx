@@ -21,9 +21,9 @@ export default function ToolLayout({ children, title, description, toolId, onToo
   const relatedTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId).slice(0, 3);
 
   return (
-    <div className="photosize-tool-page space-y-8 md:space-y-10">
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-        <div className="lg:col-span-3 space-y-12">
+    <div className="photosize-tool-page space-y-6 md:space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="lg:col-span-3 space-y-6">
           
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 p-5 sm:p-7">
