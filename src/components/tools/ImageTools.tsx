@@ -107,7 +107,7 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div className="rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 sm:p-8 text-center transition-colors hover:border-blue-500 hover:bg-blue-50">
+      <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); loadFiles(e.dataTransfer.files); }} className="rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 sm:p-8 text-center transition-colors hover:border-blue-500 hover:bg-blue-50">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
