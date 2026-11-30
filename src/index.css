@@ -458,3 +458,257 @@ main .prose blockquote {
   .ps-editorial-theme > footer { border-top-width: 3px !important; }
   .ps-editorial-theme .photosize-tool-page .tool-container { border-radius: 16px !important; }
 }
+
+
+/* Premium Royal & Tech palette — Tailwind CSS v4 tokens */
+@theme {
+  --color-sapphire-dark: #0F172A;
+  --color-sapphire: #1E293B;
+  --color-royal: #2563EB;
+  --color-cybercyan: #06B6D4;
+  --color-iceblue: #F0F5FA;
+  --color-coral: #F97316;
+}
+
+:root {
+  --ps-sapphire-dark: #0F172A;
+  --ps-sapphire: #1E293B;
+  --ps-royal: #2563EB;
+  --ps-royal-hover: #1D4ED8;
+  --ps-cybercyan: #06B6D4;
+  --ps-iceblue: #F0F5FA;
+  --ps-coral: #F97316;
+  --ps-white: #FFFFFF;
+}
+
+/* Dark mode is the default visual system; the existing toggle can still switch to light. */
+.dark {
+  color-scheme: dark;
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-background: #0F172A;
+  --ps-surface: #1E293B;
+  --ps-text: #F8FAFC;
+  --ps-muted: #CBD5E1;
+  --ps-border: #334155;
+  --ps-accent-soft: rgb(6 182 212 / 12%);
+}
+.dark body,
+.dark #root,
+.dark #root > .min-h-screen {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+.dark #root > .min-h-screen > nav,
+.dark #root > .min-h-screen .ps-mega-bar {
+  background: rgb(15 23 42 / 92%) !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+  backdrop-filter: saturate(150%) blur(18px);
+}
+.dark #root > .min-h-screen > nav .text-2xl,
+.dark #root > .min-h-screen > nav .text-\[\#20242B\],
+.dark #root > .min-h-screen > nav .text-slate-800,
+.dark #root > .min-h-screen > nav .text-slate-700,
+.dark #root > .min-h-screen > nav .text-slate-600,
+.dark .ps-mega-bar button {
+  color: #F8FAFC !important;
+}
+.dark .ps-mega-bar button:hover,
+.dark .ps-mega-bar button[aria-expanded="true"] {
+  color: #06B6D4 !important;
+  background: rgb(6 182 212 / 12%) !important;
+}
+.dark #root > .min-h-screen > main { color: #F8FAFC; }
+.dark .ps-hero,
+.dark #all-tools .grid > button,
+.dark #all-tools > div:nth-of-type(3),
+.dark .photosize-tool-page .bg-white,
+.dark .photosize-tool-page .bg-slate-50,
+.dark .photosize-tool-page .bg-slate-50\/80,
+.dark .photosize-tool-page .tool-container,
+.dark .photosize-blog article,
+.dark .faq-item,
+.dark .ps-editorial-theme main section > div[class*="rounded"],
+.dark .ps-editorial-theme main .prose > div {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 10px 30px rgb(2 6 23 / 18%) !important;
+}
+.dark .ps-hero h1,
+.dark #all-tools h2,
+.dark #all-tools h3,
+.dark #all-tools .text-slate-950,
+.dark #all-tools .text-slate-900,
+.dark #all-tools .text-slate-800,
+.dark .photosize-tool-page h1,
+.dark .photosize-tool-page h2,
+.dark .photosize-tool-page h3,
+.dark .photosize-blog h1,
+.dark .faq-item h3,
+.dark main .prose h1,
+.dark main .prose h2,
+.dark main .prose h3,
+.dark .ps-editorial-theme main h1,
+.dark .ps-editorial-theme main h2,
+.dark .ps-editorial-theme main h3 {
+  color: #F8FAFC !important;
+}
+.dark .ps-hero p,
+.dark #all-tools p,
+.dark #all-tools .text-slate-500,
+.dark #all-tools .text-slate-600,
+.dark .photosize-tool-page p,
+.dark .photosize-blog p,
+.dark .faq-item p,
+.dark main .prose,
+.dark main .seo-content {
+  color: #CBD5E1 !important;
+}
+.dark .ps-hero .bg-white,
+.dark .ps-hero .bg-blue-50\/70,
+.dark #all-tools input,
+.dark .photosize-tool-page input,
+.dark .photosize-tool-page textarea,
+.dark .photosize-tool-page select,
+.dark .photosize-tool-page .bg-slate-100 {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #475569 !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder { color: #94A3B8 !important; }
+.dark #all-tools .grid > button:hover,
+.dark .faq-item:hover {
+  border-color: #06B6D4 !important;
+  background: #243449 !important;
+}
+.dark .ps-hero .bg-blue-600,
+.dark #root .bg-blue-600,
+.dark #root .bg-indigo-600,
+.dark #root button[class*="bg-indigo-600"],
+.dark #root button[class*="bg-blue-600"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+.dark #root button[class*="bg-indigo-600"]:hover,
+.dark #root button[class*="bg-blue-600"]:hover,
+.dark #root .hover\:bg-blue-700:hover,
+.dark #root .hover\:bg-indigo-700:hover {
+  background: #1D4ED8 !important;
+}
+.dark #root a.text-blue-600,
+.dark #root a.text-indigo-600,
+.dark #root .text-blue-600,
+.dark #root .text-indigo-600,
+.dark #root .text-blue-700,
+.dark #root .text-indigo-700,
+.dark #root .ps-hero h1 span {
+  color: #06B6D4 !important;
+}
+.dark #root .border-blue-200,
+.dark #root .border-indigo-200,
+.dark #root .border-blue-100,
+.dark #root .border-indigo-100 {
+  border-color: rgb(6 182 212 / 45%) !important;
+}
+.dark #root .bg-blue-50,
+.dark #root .bg-indigo-50,
+.dark #root .bg-blue-100,
+.dark #root .bg-indigo-100 {
+  background: rgb(6 182 212 / 12%) !important;
+  color: #67E8F9 !important;
+}
+.dark #root .text-slate-400 { color: #94A3B8 !important; }
+.dark #root .text-slate-500,
+.dark #root .text-slate-600 { color: #CBD5E1 !important; }
+.dark #root .text-slate-700,
+.dark #root .text-slate-800,
+.dark #root .text-slate-900,
+.dark #root .text-slate-950 { color: #F8FAFC !important; }
+.dark #root .border-slate-100,
+.dark #root .border-slate-200,
+.dark #root .border-slate-300 { border-color: #334155 !important; }
+.dark #root .bg-slate-50,
+.dark #root .bg-slate-100,
+.dark #root .bg-gray-50,
+.dark #root .bg-gray-100 { background: #1E293B !important; }
+.dark #root .bg-white { background-color: #1E293B !important; }
+.dark #root .ps-editorial-theme {
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-accent-soft: rgb(6 182 212 / 12%);
+  --ps-background: #0F172A;
+  --ps-surface: #1E293B;
+  --ps-text: #F8FAFC;
+  --ps-muted: #CBD5E1;
+  --ps-border: #334155;
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+.dark .ps-editorial-theme > footer,
+.dark #root > .min-h-screen > footer {
+  background: #0B1220 !important;
+  color: #CBD5E1 !important;
+  border-color: #334155 !important;
+}
+.dark .ps-editorial-theme > footer h2,
+.dark .ps-editorial-theme > footer h4,
+.dark #root > .min-h-screen > footer h2,
+.dark #root > .min-h-screen > footer h4 {
+  color: #FFFFFF !important;
+}
+.dark .ps-editorial-theme > footer a,
+.dark #root > .min-h-screen > footer a { color: #CBD5E1 !important; }
+.dark .ps-editorial-theme > footer a:hover,
+.dark #root > .min-h-screen > footer a:hover { color: #06B6D4 !important; }
+.dark .ps-editorial-theme .photosize-tool-page .tool-container {
+  background: #1E293B !important;
+  border-color: #06B6D4 !important;
+}
+.dark .ps-editorial-theme main .prose blockquote {
+  background: rgb(6 182 212 / 10%) !important;
+  border-left-color: #06B6D4 !important;
+}
+.dark #root .text-rose-500,
+.dark #root .text-rose-600,
+.dark #root .text-orange-500,
+.dark #root .text-orange-600 { color: #F97316 !important; }
+.dark #root .bg-rose-50,
+.dark #root .bg-orange-50,
+.dark #root .bg-rose-100,
+.dark #root .bg-orange-100 {
+  background: rgb(249 115 22 / 13%) !important;
+  color: #FDBA74 !important;
+}
+.dark #root .border-rose-200,
+.dark #root .border-orange-200 { border-color: rgb(249 115 22 / 48%) !important; }
+.dark #root button[class*="bg-orange-"],
+.dark #root button[class*="bg-rose-"] {
+  background: #F97316 !important;
+  color: #FFFFFF !important;
+}
+.dark #root button[class*="bg-orange-"]:hover,
+.dark #root button[class*="bg-rose-"]:hover { background: #EA580C !important; }
+.dark #root .ps-editorial-theme .text-\[\#20242B\] { color: #F8FAFC !important; }
+.dark #root .ps-editorial-theme .ring-\[\#E8E2DA\] { --tw-ring-color: #475569 !important; }
+.dark #root .ps-mega-bar > div > div > div > div {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+}
+.dark #root > .min-h-screen > footer { border-top-color: #334155 !important; }
+.dark #root .shadow-blue-600\/20,
+.dark #root .shadow-indigo-100 { --tw-shadow-color: rgb(37 99 235 / 20%) !important; }
+.dark :focus-visible { outline-color: rgb(6 182 212 / 65%) !important; }
+
+@media (max-width: 767px) {
+  .dark #root > .min-h-screen > nav { background: rgb(15 23 42 / 96%) !important; }
+  .dark #root > .min-h-screen > div[id="mobile-navigation"] {
+    background: #0F172A !important;
+    border-color: #334155 !important;
+  }
+}
