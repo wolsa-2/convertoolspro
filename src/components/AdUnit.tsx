@@ -128,6 +128,10 @@ export const AdUnit: React.FC<AdUnitProps> = ({
 
   if (adsDisabled) return null;
 
+  // Keep preview deployments free of fake ad placeholders. Real AdSense units
+  // still render in production when a valid numeric slot is configured.
+  if (!isProduction) return null;
+
   if (isProduction && !validSlot) {
     // Do not send a placeholder label or an invalid slot to Google in production.
     return null;
