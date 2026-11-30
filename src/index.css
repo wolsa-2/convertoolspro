@@ -712,3 +712,187 @@ main .prose blockquote {
     border-color: #334155 !important;
   }
 }
+
+
+/* PhotoSize unified Premium Royal & Tech palette — global route override.
+   This final layer intentionally supersedes the older mixed light/editorial rules above. */
+:root {
+  --ps-sapphire: #0F172A;
+  --ps-royal: #2563EB;
+  --ps-cyan: #06B6D4;
+  --ps-ice: #F0F5FA;
+  --ps-coral: #F97316;
+  --ps-white: #FFFFFF;
+}
+html.dark { color-scheme: dark; background: var(--ps-sapphire) !important; }
+html.dark body,
+html.dark #root,
+html.dark #root > .min-h-screen {
+  background: var(--ps-sapphire) !important;
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > nav,
+html.dark #root > .min-h-screen > nav .ps-mega-bar,
+html.dark .ps-mega-bar {
+  background: rgb(15 23 42 / 96%) !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #root > .min-h-screen > nav a,
+html.dark #root > .min-h-screen > nav button,
+html.dark .ps-mega-bar button { color: #E2E8F0 !important; }
+html.dark #root > .min-h-screen > nav a:hover,
+html.dark #root > .min-h-screen > nav button:hover,
+html.dark .ps-mega-bar button:hover { color: var(--ps-cyan) !important; }
+html.dark #root > .min-h-screen > main { background: transparent !important; color: #F8FAFC !important; }
+html.dark #root > .min-h-screen > footer {
+  background: #0B1220 !important;
+  color: #CBD5E1 !important;
+  border-color: #334155 !important;
+}
+html.dark #root > .min-h-screen > footer h2,
+html.dark #root > .min-h-screen > footer h4,
+html.dark #root > .min-h-screen > footer .text-slate-900,
+html.dark #root > .min-h-screen > footer .text-\[\#20242B\] { color: #FFFFFF !important; }
+html.dark #root > .min-h-screen > footer a:hover,
+html.dark #root > .min-h-screen > footer button:hover { color: var(--ps-cyan) !important; }
+
+/* Home hero, directory and cards */
+html.dark .ps-hero,
+html.dark #all-tools .grid > button,
+html.dark #all-tools > div:nth-of-type(3),
+html.dark .photosize-tool-page > div > div > div,
+html.dark .photosize-tool-page .bg-white,
+html.dark .photosize-tool-page .bg-slate-50,
+html.dark .photosize-tool-page .bg-slate-50\/80,
+html.dark .photosize-tool-page .tool-container,
+html.dark .photosize-tool-page .faq-item,
+html.dark .photosize-blog article,
+html.dark .faq-item,
+html.dark main .prose > div,
+html.dark main section > div[class*="rounded"] {
+  background: var(--ps-ice) !important;
+  color: #0F172A !important;
+  border-color: #C9D9E8 !important;
+  box-shadow: 0 10px 28px rgb(2 6 23 / 18%) !important;
+}
+html.dark .ps-hero h1,
+html.dark .ps-hero h2,
+html.dark #all-tools h1,
+html.dark #all-tools h2,
+html.dark #all-tools h3,
+html.dark .photosize-tool-page h1,
+html.dark .photosize-tool-page h2,
+html.dark .photosize-tool-page h3,
+html.dark .photosize-blog h1,
+html.dark .photosize-blog h2,
+html.dark .photosize-blog h3,
+html.dark .faq-item h3,
+html.dark main .prose h1,
+html.dark main .prose h2,
+html.dark main .prose h3 { color: #0F172A !important; }
+html.dark .ps-hero p,
+html.dark #all-tools p,
+html.dark .photosize-tool-page p,
+html.dark .photosize-blog p,
+html.dark .faq-item p,
+html.dark main .prose,
+html.dark main .seo-content { color: #334155 !important; }
+html.dark #all-tools input,
+html.dark .photosize-tool-page input,
+html.dark .photosize-tool-page textarea,
+html.dark .photosize-tool-page select,
+html.dark .ps-journal input {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder { color: #64748B !important; }
+html.dark #all-tools .grid > button:hover,
+html.dark .faq-item:hover,
+html.dark .photosize-blog article:hover { border-color: var(--ps-cyan) !important; }
+
+/* Blog listing and article pages: override the component's legacy hard-coded coral/cream classes. */
+html.dark .ps-journal { background: transparent !important; color: #F8FAFC !important; }
+html.dark .ps-journal [class*="text-[#20242B]"],
+html.dark .ps-journal [class*="text-[#20242B]"] *,
+html.dark .ps-journal [class*="text-[#20242B]"] strong { color: #0F172A !important; }
+html.dark .ps-journal [class*="text-[#666D76]"],
+html.dark .ps-journal [class*="text-[#626870]"],
+html.dark .ps-journal [class*="text-[#6B727B]"],
+html.dark .ps-journal [class*="text-[#555B63]"] { color: #334155 !important; }
+html.dark .ps-journal [class*="bg-[#FAF8F5]"],
+html.dark .ps-journal [class*="bg-[#20242B]"],
+html.dark .ps-journal [class*="bg-[#C7432A]"] { background: var(--ps-ice) !important; color: #0F172A !important; }
+html.dark .ps-journal [class*="bg-[#FFF0EB]"] { background: rgb(6 182 212 / 14%) !important; }
+html.dark .ps-journal [class*="border-[#E8E2DA]"],
+html.dark .ps-journal [class*="border-[#E5E1DB]"],
+html.dark .ps-journal [class*="border-[#EEEAE5]"] { border-color: #C9D9E8 !important; }
+html.dark .ps-journal [class*="text-[#B83D26]"],
+html.dark .ps-journal [class*="text-[#C7432A]"],
+html.dark .ps-journal [class*="text-[#FF9A83]"] { color: var(--ps-royal) !important; }
+html.dark .ps-journal button[class*="bg-[#C7432A]"],
+html.dark .ps-journal a[class*="bg-[#C7432A]"] {
+  background: var(--ps-royal) !important;
+  color: #FFFFFF !important;
+}
+html.dark .ps-journal button[class*="bg-[#20242B]"] { background: var(--ps-royal) !important; color: #FFFFFF !important; }
+html.dark .ps-journal .ps-blog-content { color: #334155 !important; }
+html.dark .ps-journal .ps-blog-content h2,
+html.dark .ps-journal .ps-blog-content h3,
+html.dark .ps-journal .ps-blog-content strong { color: #0F172A !important; }
+html.dark .ps-journal .ps-blog-content a { color: var(--ps-royal) !important; }
+html.dark .ps-journal .ps-blog-content blockquote {
+  background: #E0F2FE !important;
+  border-left-color: var(--ps-cyan) !important;
+}
+
+/* Legal, about and contact content */
+html.dark main .prose,
+html.dark main .seo-content { color: #CBD5E1 !important; }
+html.dark main .prose h1,
+html.dark main .prose h2,
+html.dark main .prose h3,
+html.dark main .seo-content h1,
+html.dark main .seo-content h2,
+html.dark main .seo-content h3,
+html.dark main .seo-content strong { color: #F8FAFC !important; }
+html.dark main .prose a,
+html.dark main .seo-content a { color: var(--ps-cyan) !important; }
+html.dark main .prose blockquote { background: #1E293B !important; border-left-color: var(--ps-cyan) !important; }
+html.dark .photosize-tool-page .tool-container { background: var(--ps-ice) !important; border-color: #C9D9E8 !important; }
+html.dark .photosize-tool-page .tool-container h1,
+html.dark .photosize-tool-page .tool-container h2,
+html.dark .photosize-tool-page .tool-container h3 { color: #0F172A !important; }
+
+/* Brand actions, links and status accents */
+html.dark #root button[class*="bg-blue-600"],
+html.dark #root button[class*="bg-indigo-600"],
+html.dark #root a[class*="bg-blue-600"],
+html.dark #root a[class*="bg-indigo-600"],
+html.dark .ps-journal button[class*="bg-[#C7432A]"],
+html.dark .ps-journal a[class*="bg-[#C7432A]"] {
+  background: var(--ps-royal) !important;
+  color: #FFFFFF !important;
+}
+html.dark #root .text-blue-600,
+html.dark #root .text-indigo-600,
+html.dark #root .text-blue-700,
+html.dark #root .text-indigo-700,
+html.dark #root a:not([class*="bg-"]) { color: var(--ps-cyan); }
+html.dark #root .text-orange-500,
+html.dark #root .text-orange-600,
+html.dark #root .text-rose-500,
+html.dark #root .text-rose-600 { color: var(--ps-coral) !important; }
+html.dark #root .bg-orange-50,
+html.dark #root .bg-rose-50 { background: rgb(249 115 22 / 14%) !important; }
+html.dark #root .border-slate-100,
+html.dark #root .border-slate-200,
+html.dark #root .border-slate-300 { border-color: #334155 !important; }
+
+@media (max-width: 767px) {
+  html.dark #root > .min-h-screen > nav { background: rgb(15 23 42 / 98%) !important; }
+  html.dark #root > .min-h-screen > div[id="mobile-navigation"] { background: #0F172A !important; border-color: #334155 !important; }
+  html.dark .ps-journal { padding-top: 1.5rem !important; }
+}
