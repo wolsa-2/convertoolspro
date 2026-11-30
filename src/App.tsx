@@ -97,7 +97,7 @@ export default function App() {
   const [openMegaMenu, setOpenMegaMenu] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('theme') !== 'light';
+    return false; // PhotoSize now opens in the light reference design by default.
   });
   const [showCookieConsent, setShowCookieConsent] = useState(() => {
     const savedConsent = localStorage.getItem('cookie-consent');
@@ -425,24 +425,36 @@ export default function App() {
   const renderHome = () => {
     return (
       <div className="space-y-12 pb-12">
-        <section className="ps-hero overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/photosize-brand-hero.svg"
-            alt="PhotoSize — Free online image tools made simple"
-            width="720"
-            height="405"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="block h-auto w-full"
-          />
-          <div className="flex flex-col justify-center gap-3 bg-white px-5 py-5 sm:flex-row">
-            <button onClick={() => navigateToTools('All Tools')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700">
-              Explore all tools <ArrowRight size={17} />
-            </button>
-            <button onClick={() => navigateToTools('Image')} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50">
-              Browse image tools
-            </button>
+        <section className="ps-hero photosize-reference-hero overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
+          <div className="mx-auto max-w-4xl px-5 pb-10 pt-12 text-center sm:px-8 sm:pb-14 sm:pt-16">
+            <p className="mb-5 inline-flex items-center rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[.14em] text-slate-500 shadow-sm">
+              Six practical tools · No account required
+            </p>
+            <h1 className="mx-auto max-w-4xl text-4xl font-extrabold leading-[1.08] tracking-[-.055em] text-slate-950 sm:text-5xl md:text-6xl">
+              Free image tools with <span className="photosize-gradient-text">pro-grade simplicity.</span>
+            </h1>
+            <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-500 sm:text-lg">
+              Compress, resize, crop and convert images, or turn JPG files into PDF — with simple browser-based workflows.
+            </p>
+            <div className="mx-auto mt-9 max-w-3xl rounded-[1.75rem] border border-dashed border-slate-300 bg-white px-5 py-8 shadow-[0_16px_45px_rgba(15,23,42,.06)] sm:px-10 sm:py-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-slate-100 bg-slate-50 text-slate-700">
+                <ImageIcon size={27} strokeWidth={1.7} />
+              </div>
+              <h2 className="mt-5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">Choose an image tool to get started</h2>
+              <p className="mt-2 text-sm leading-6 text-slate-500">Select the workflow you need. Your selected tool will guide you through adding and processing files.</p>
+              <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+                <button onClick={() => navigateToTools('Image')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-slate-950 px-7 py-3 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition hover:-translate-y-0.5 hover:bg-slate-800">
+                  Browse image tools <ArrowRight size={16} />
+                </button>
+                <button onClick={() => navigateToTools('All Tools')} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-7 py-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50">
+                  View all 6 tools
+                </button>
+              </div>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-medium text-slate-500">
+                <span className="inline-flex items-center gap-1.5"><Shield size={14} className="text-emerald-600" /> Privacy-conscious workflows</span>
+                <span className="inline-flex items-center gap-1.5"><Zap size={14} className="text-amber-500" /> Simple, quick exports</span>
+              </div>
+            </div>
           </div>
         </section>
 
