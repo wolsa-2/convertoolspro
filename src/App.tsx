@@ -440,9 +440,7 @@ export default function App() {
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Choose a tool</h2>
-              <p className="mt-1 text-sm text-slate-500">Find the right tool for your task.</p>
             </div>
-            <span className="text-xs font-medium text-slate-500" aria-live="polite">{visibleTools.length} {visibleTools.length === 1 ? 'tool' : 'tools'} available</span>
           </div>
 
           {visibleTools.length ? (
