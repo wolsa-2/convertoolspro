@@ -82,8 +82,8 @@ export default function JpgToPdf() {
           preview,
           name: file.name,
           size: (file.size / 1024).toFixed(2) + ' KB',
-          width: 0,
-          height: 0,
+          width: bitmap.width,
+          height: bitmap.height,
         });
       }
       totalImageBytesRef.current = acceptedBytes;
