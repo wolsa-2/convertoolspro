@@ -428,10 +428,10 @@ export default function App() {
     return (
       <div className="space-y-8 pb-10">
         <section className="mx-auto max-w-4xl space-y-3 text-center">
-          <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">Free online image tools</span>
-          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Simple tools for your images</h1>
+          <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</span>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">The Right Size. Every Time.</h1>
           <p className="mx-auto max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Resize, compress, crop and convert images online. Choose a tool and get started in your browser.
+            Resize, compress, crop and convert images with simple tools designed to get the job done.
           </p>
 
         </section>
