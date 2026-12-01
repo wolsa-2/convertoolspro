@@ -582,18 +582,18 @@ export default function ImageTools({ toolId }: Props) {
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
+              <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
-              <input type="number" min="1" max="2400" value={dpi} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
           </div>
           <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
@@ -602,7 +602,7 @@ export default function ImageTools({ toolId }: Props) {
       )}
       {(toolId === 'image-compressor' || convert) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <label className="space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} onChange={e => setFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
+          <label className="space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
           <label className="space-y-1 text-sm font-medium text-slate-700">Quality: {Math.round(quality * 100)}%<input type="range" min="0.2" max="1" step="0.05" value={quality} disabled={busy || loadingFiles} onChange={e => setQuality(Number(e.target.value))} className="w-full" /></label>
         </div>
       )}
