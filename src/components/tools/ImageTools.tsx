@@ -3,6 +3,7 @@ import { Upload, Image as ImageIcon } from 'lucide-react';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
+type DimensionUnit = 'px' | 'cm' | 'in';
 
 const labels: Record<string, string> = {
   'image-compressor': 'Compress image',
@@ -12,6 +13,21 @@ const labels: Record<string, string> = {
   'bulk-image-resizer': 'Resize images',
 };
 
+const toPixels = (value: number, unit: DimensionUnit, dpi: number) => {
+  if (unit === 'in') return value * dpi;
+  if (unit === 'cm') return (value / 2.54) * dpi;
+  return value;
+};
+
+const fromPixels = (pixels: number, unit: DimensionUnit, dpi: number) => {
+  if (unit === 'in') return pixels / dpi;
+  if (unit === 'cm') return (pixels / dpi) * 2.54;
+  return pixels;
+};
+
+const displayDimension = (pixels: number, unit: DimensionUnit, dpi: number) =>
+  unit === 'px' ? String(Math.round(pixels)) : fromPixels(pixels, unit, dpi).toFixed(2);
+
 export default function ImageTools({ toolId }: Props) {
   const bulk = toolId === 'bulk-image-resizer';
   const crop = toolId === 'image-cropper';
@@ -20,6 +36,8 @@ export default function ImageTools({ toolId }: Props) {
   const [images, setImages] = useState<LoadedImage[]>([]);
   const [width, setWidth] = useState('1200');
   const [height, setHeight] = useState('1200');
+  const [unit, setUnit] = useState<DimensionUnit>('px');
+  const [dpi, setDpi] = useState('300');
   const [quality, setQuality] = useState(0.82);
   const [format, setFormat] = useState('image/webp');
   const [keepRatio, setKeepRatio] = useState(true);
@@ -27,6 +45,44 @@ export default function ImageTools({ toolId }: Props) {
   const [message, setMessage] = useState('');
 
   const accept = useMemo(() => 'image/jpeg,image/png,image/webp', []);
+  const safeDpi = Math.max(1, Math.min(2400, Number(dpi) || 300));
+
+  const changeUnit = (nextUnit: DimensionUnit) => {
+    const widthPx = toPixels(Number(width) || 1, unit, safeDpi);
+    const heightPx = toPixels(Number(height) || 1, unit, safeDpi);
+    setUnit(nextUnit);
+    setWidth(displayDimension(widthPx, nextUnit, safeDpi));
+    setHeight(displayDimension(heightPx, nextUnit, safeDpi));
+  };
+
+  const changeDpi = (nextDpi: string) => {
+    const parsed = Math.max(1, Math.min(2400, Number(nextDpi) || 300));
+    const widthPx = toPixels(Number(width) || 1, unit, safeDpi);
+    const heightPx = toPixels(Number(height) || 1, unit, safeDpi);
+    setDpi(nextDpi);
+    if (unit !== 'px') {
+      setWidth(displayDimension(widthPx, unit, parsed));
+      setHeight(displayDimension(heightPx, unit, parsed));
+    }
+  };
+
+  const updateDimension = (dimension: 'width' | 'height', value: string) => {
+    if (dimension === 'width') {
+      setWidth(value);
+      if (keepRatio && images[0] && Number(value) > 0) {
+        const px = toPixels(Number(value), unit, safeDpi);
+        const pairedPx = px * images[0].height / images[0].width;
+        setHeight(displayDimension(pairedPx, unit, safeDpi));
+      }
+    } else {
+      setHeight(value);
+      if (keepRatio && images[0] && Number(value) > 0) {
+        const px = toPixels(Number(value), unit, safeDpi);
+        const pairedPx = px * images[0].width / images[0].height;
+        setWidth(displayDimension(pairedPx, unit, safeDpi));
+      }
+    }
+  };
 
   const loadFiles = (files: FileList | null) => {
     if (!files) return;
@@ -43,8 +99,8 @@ export default function ImageTools({ toolId }: Props) {
         return next;
       });
       if (next[0]) {
-        setWidth(String(next[0].width));
-        setHeight(String(next[0].height));
+        setWidth(displayDimension(next[0].width, unit, safeDpi));
+        setHeight(displayDimension(next[0].height, unit, safeDpi));
       }
       setMessage(next.length ? next.length + ' image(s) ready.' : 'Please select a supported image.');
     }).catch(() => setMessage('One or more images could not be opened.'));
@@ -54,8 +110,8 @@ export default function ImageTools({ toolId }: Props) {
     const image = new Image();
     image.onload = () => {
       const mime = (convert || toolId === 'image-compressor') ? format : item.file.type;
-      const targetW = Math.max(1, Math.min(12000, Number(width) || image.naturalWidth));
-      const targetH = Math.max(1, Math.min(12000, Number(height) || image.naturalHeight));
+      const targetW = Math.max(1, Math.min(12000, Math.round(toPixels(Number(width) || image.naturalWidth, unit, safeDpi))));
+      const targetH = Math.max(1, Math.min(12000, Math.round(toPixels(Number(height) || image.naturalHeight, unit, safeDpi))));
       const canvas = document.createElement('canvas');
       const ctx = canvas.getContext('2d');
       if (!ctx) return reject(new Error('Canvas is not available in this browser.'));
@@ -91,7 +147,7 @@ export default function ImageTools({ toolId }: Props) {
       for (let i = 0; i < images.length; i++) {
         const blob = await processImage(images[i]);
         const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
-        const name = images[i].file.name.replace(/\.[^.]+$/, '');
+        const name = images[i].file.name.replace(/\\.[^.]+$/, '');
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -146,11 +202,30 @@ export default function ImageTools({ toolId }: Props) {
         </section>
       )}
       {(resize || crop) && (
-        <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1 text-sm font-medium text-slate-700">Width (px)<input type="number" min="1" max="12000" value={width} onChange={e => setWidth(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" /></label>
-          <label className="space-y-1 text-sm font-medium text-slate-700">Height (px)<input type="number" min="1" max="12000" value={height} onChange={e => setHeight(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" /></label>
-          {resize && <label className="col-span-2 flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={keepRatio} onChange={e => setKeepRatio(e.target.checked)} /> Keep aspect ratio (fit within dimensions)</label>}
-          {crop && <p className="col-span-2 text-xs text-slate-500">The crop is centred and uses the width/height ratio entered above.</p>}
+        <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+            </label>
+            <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 text-sm font-medium text-slate-700">Measurement unit
+              <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3">
+                <option value="px">Pixels (PX)</option>
+                <option value="cm">Centimetres (CM)</option>
+                <option value="in">Inches (IN)</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
+              <input type="number" min="1" max="2400" value={dpi} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+            </label>
+          </div>
+          {resize && <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={keepRatio} onChange={e => setKeepRatio(e.target.checked)} /> Keep aspect ratio</label>}
+          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">Physical dimensions are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px.</p>}
+          {crop && <p className="text-xs text-slate-500">The crop is centred and uses the width/height ratio entered above.</p>}
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
