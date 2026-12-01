@@ -491,6 +491,16 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <section aria-labelledby="photosize-signoff-title" className="mx-auto max-w-4xl border-t border-[#EAEAEA] px-4 py-14 text-center dark:border-slate-800 sm:py-16">
+          <p className="text-[10px] font-semibold uppercase tracking-[.22em] text-[#86868B] dark:text-slate-400">MADE FOR EVERYDAY USE</p>
+          <h2 id="photosize-signoff-title" className="mt-3 text-3xl font-semibold tracking-[-.045em] text-[#1D1D1F] dark:text-white sm:text-4xl">Images. Simplified.</h2>
+          <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-[#86868B] dark:text-slate-400 sm:text-base">Everything you need to work with images. Nothing you don't.</p>
+          <button type="button" onClick={() => navigateToTools()} className="mt-6 inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-[#0066CC] transition-colors hover:bg-[#F2F7FC] focus:outline-none focus:ring-4 focus:ring-blue-100 active:scale-[.98] dark:hover:bg-slate-900 dark:focus:ring-blue-900">
+            Explore tools <ArrowRight size={16} aria-hidden="true" />
+          </button>
+          <p className="mt-10 text-[11px] font-medium tracking-wide text-[#A1A1A6] dark:text-slate-500">PhotoSize</p>
+        </section>
       </div>
     );
   };
