@@ -129,14 +129,16 @@ export default function ToolLayout({ children, title, description, toolId, onToo
         </div>
 
         {/* Sidebar for Large Screens */}
-        {adsAllowed && <div className="hidden lg:block space-y-6">
-          <div className="sticky top-24 space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-6 shadow-sm">
-              <h3 className="font-bold text-[#1A1A3A] dark:text-white mb-4 text-sm uppercase tracking-wider">Sponsored</h3>
-              <AdUnit slot="2933847101" format="rectangle" />
+        {adsAllowed && (
+          <div className="hidden lg:block space-y-6">
+            <div className="sticky top-24 space-y-6">
+              <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-6 shadow-sm">
+                <h3 className="font-bold text-[#1A1A3A] dark:text-white mb-4 text-sm uppercase tracking-wider">Sponsored</h3>
+                <AdUnit slot="2933847101" format="rectangle" />
+              </div>
             </div>
-          </div>}
-        </div>
+          </div>
+        )}
       </div>
     </div>
   );
