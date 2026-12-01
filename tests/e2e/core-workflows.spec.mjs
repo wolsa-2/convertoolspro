@@ -39,7 +39,7 @@ test('image compressor processes a PNG and downloads WebP output', async ({ page
     buffer: await createImageBuffer(page, 'image/png'),
   });
 
-  await expect(page.getByText('1 image(s) selected')).toBeVisible();
+  await expect(page.getByText('1 image selected')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Compress image' }).click();
   const download = await downloadPromise;
@@ -73,7 +73,7 @@ test('bulk image resizer accepts multiple files and creates resized downloads', 
     { name: 'first.png', mimeType: 'image/png', buffer: image },
     { name: 'second.png', mimeType: 'image/png', buffer: image },
   ]);
-  await expect(page.getByText('2 image(s) selected')).toBeVisible();
+  await expect(page.getByText('2 images selected')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Resize images' }).click();
   const download = await downloadPromise;
@@ -92,7 +92,7 @@ test('image converter exports a WebP image', async ({ page }) => {
     mimeType: 'image/png',
     buffer: await createImageBuffer(page, 'image/png'),
   });
-  await expect(page.getByText('1 image(s) selected')).toBeVisible();
+  await expect(page.getByText('1 image selected')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Convert image' }).click();
   const download = await downloadPromise;
@@ -111,7 +111,7 @@ test('image resizer and cropper create downloadable PNG outputs', async ({ page 
       mimeType: 'image/png',
       buffer,
     });
-    await expect(page.getByText('1 image(s) selected')).toBeVisible();
+    await expect(page.getByText('1 image selected')).toBeVisible();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: item.button }).click();
     const download = await downloadPromise;
@@ -120,10 +120,10 @@ test('image resizer and cropper create downloadable PNG outputs', async ({ page 
 });
 
 test('blog article prerender emits its hero image and preload in the built HTML', async () => {
-  const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-create-a-strong-random-password', 'index.html');
+  const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-convert-jpg-to-pdf-a-step-by-step-guide', 'index.html');
   const html = await readFile(articlePath, 'utf8');
 
-  expect(html).toContain('<title>How to Create a Strong Random Password | PhotoSize Journal</title>');
+  expect(html).toContain('<title>How to Convert JPG to PDF: A Step-by-Step Guide | PhotoSize Journal</title>');
   expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
   expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-guide\.svg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
@@ -135,7 +135,7 @@ test('blog routes preload the lazy Blog module without adding it to non-blog rou
   const blogKey = Object.keys(manifest).find((key) => key.endsWith('/components/Blog.tsx'));
   expect(blogKey).toBeTruthy();
   const blogFile = '/' + manifest[blogKey].file;
-  const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-create-a-strong-random-password', 'index.html');
+  const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-convert-jpg-to-pdf-a-step-by-step-guide', 'index.html');
   const articleHtml = await readFile(articlePath, 'utf8');
   expect(articleHtml).toContain('<link rel="modulepreload" href="' + blogFile + '" />');
 
@@ -154,20 +154,20 @@ test('prerendered article remains visible while the lazy Blog module loads', asy
     await route.continue();
   });
 
-  await page.goto('/blog/how-to-create-a-strong-random-password/', { waitUntil: 'commit' });
-  await expect(page.locator('[data-seo-prerender="true"] h1')).toContainText('How to Create a Strong Random Password');
+  await page.goto('/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide/', { waitUntil: 'commit' });
+  await expect(page.locator('[data-seo-prerender="true"] h1')).toContainText('How to Convert JPG to PDF: A Step-by-Step Guide');
   await expect(page.locator('[data-seo-prerender="true"]')).toBeVisible();
 
   await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
-  await expect(page.locator('#app-root h1')).toContainText('How to Create a Strong Random Password');
+  await expect(page.locator('#app-root h1')).toContainText('How to Convert JPG to PDF: A Step-by-Step Guide');
 });
 
 test('direct article navigation requests its hero image from the prerendered document', async ({ page }) => {
-  const heroUrl = new URL('/blog/strong-password-guide.svg', 'http://127.0.0.1:4173').href;
+  const heroUrl = new URL('/blog/jpg-to-pdf-guide.svg', 'http://127.0.0.1:4173').href;
   const heroRequestPromise = page.waitForRequest((request) =>
     request.url() === heroUrl && request.resourceType() === 'image'
   );
-  const articleResponse = await page.goto('/blog/how-to-create-a-strong-random-password/', {
+  const articleResponse = await page.goto('/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide/', {
     waitUntil: 'domcontentloaded',
   });
 
@@ -182,7 +182,7 @@ test('direct article navigation requests its hero image from the prerendered doc
   expect(heroResponse).not.toBeNull();
   expect(heroResponse.ok()).toBeTruthy();
 
-  await expect(page.locator('h1')).toContainText('How to Create a Strong Random Password');
+  await expect(page.locator('h1')).toContainText('How to Convert JPG to PDF: A Step-by-Step Guide');
   const resourceTiming = await page.evaluate((url) => {
     const entry = performance.getEntriesByName(url, 'resource').at(-1);
     return entry ? {
@@ -202,7 +202,7 @@ test('all prerendered blog articles preload their matching hero image', async ()
   const entries = await readdir(blogRoot, { withFileTypes: true });
   const articleDirectories = entries.filter((entry) => entry.isDirectory());
 
-  expect(articleDirectories).toHaveLength(10);
+  expect(articleDirectories).toHaveLength(2);
 
   for (const directory of articleDirectories) {
     const htmlPath = path.join(blogRoot, directory.name, 'index.html');
@@ -239,7 +239,7 @@ test('prerendered routes keep canonical, hreflang, Twitter URL and image preload
   const root = path.join(process.cwd(), 'dist');
   const cases = [
     { file: 'tool/jpg-to-pdf/index.html', route: '/tool/jpg-to-pdf' },
-    { file: 'blog/how-to-create-a-strong-random-password/index.html', route: '/blog/how-to-create-a-strong-random-password' },
+    { file: 'blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide/index.html', route: '/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide' },
     { file: 'privacy/index.html', route: '/privacy' },
   ];
 
@@ -250,7 +250,7 @@ test('prerendered routes keep canonical, hreflang, Twitter URL and image preload
     expect(html).toContain('<link rel="alternate" hreflang="x-default" href="' + expectedUrl + '" />');
     expect(html).toContain('<meta property="twitter:url" content="' + expectedUrl + '" />');
 
-    if (item.route !== '/blog/how-to-create-a-strong-random-password') {
+    if (item.route !== '/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide') {
       expect(html).not.toContain('href="/photosize-brand-hero.svg"');
     }
   }
