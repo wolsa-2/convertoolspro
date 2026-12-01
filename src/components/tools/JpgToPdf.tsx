@@ -5,6 +5,7 @@ const MAX_JPG_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_JPG_TOTAL_BYTES = 100 * 1024 * 1024;
 const MAX_JPG_IMAGE_PIXELS = 40_000_000;
 const MAX_JPG_TOTAL_PIXELS = 100_000_000;
+const MAX_JPG_COUNT = 100;
 
 interface ImageFile {
   id: string;
@@ -33,9 +34,10 @@ export default function JpgToPdf() {
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || isConverting) return;
-    const selectedFiles = Array.from(files);
+    const selectedFiles = Array.from(files).slice(0, MAX_JPG_COUNT);
+    if (files.length > MAX_JPG_COUNT) setMessage('A maximum of 100 images can be added to one PDF. Extra files were skipped.');
     const validFiles = selectedFiles.filter(file =>
-      (file.type === 'image/jpeg' || file.type === 'image/jpg' || /\\.jpe?g$/i.test(file.name)) &&
+      (file.type === 'image/jpeg' || file.type === 'image/jpg' || /\.jpe?g$/i.test(file.name)) &&
       file.size > 0 && file.size <= MAX_JPG_FILE_BYTES
     );
     if (validFiles.length !== selectedFiles.length) {
