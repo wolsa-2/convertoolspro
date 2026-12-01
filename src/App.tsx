@@ -235,7 +235,7 @@ export default function App() {
   }, [currentPage, activeTool]);
 
   const acceptCookies = () => {
-    localStorage.setItem('cookie-consent', 'accepted');
+    writeStorage('cookie-consent', 'accepted');
     window.location.reload();
   };
 
