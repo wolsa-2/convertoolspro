@@ -127,8 +127,8 @@ test('blog article prerender emits its hero image and preload in the built HTML'
   const html = await readFile(articlePath, 'utf8');
 
   expect(html).toContain('<title>How to Convert JPG to PDF: A Step-by-Step Guide | PhotoSize Journal</title>');
-  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
-  expect(html).toMatch(/<img[^>]*src="\/blog\/strong-password-guide\.svg"[^>]*>/i);
+  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/jpg-to-pdf-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(html).toMatch(/<img[^>]*src="\/blog\/jpg-to-pdf-guide\.svg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
 });
 
@@ -177,7 +177,7 @@ test('direct article navigation requests its hero image from the prerendered doc
   expect(articleResponse).not.toBeNull();
   expect(articleResponse.ok()).toBeTruthy();
   const documentHtml = await articleResponse.text();
-  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog\/strong-password-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog\/jpg-to-pdf-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
   expect(documentHtml).toContain('data-seo-prerender="true"');
 
   const heroRequest = await heroRequestPromise;
