@@ -44,7 +44,7 @@ test('image compressor processes a PNG and downloads WebP output', async ({ page
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Compress image' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('smoke-image-photosize.webp');
+  expect(download.suggestedFilename()).toBe('smoke-image-compressed.webp');
 });
 
 test('JPG upload converts to a downloadable PDF', async ({ page }) => {
@@ -98,7 +98,7 @@ test('image converter exports a WebP image', async ({ page }) => {
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Convert image' }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe('convert-me-photosize.webp');
+  expect(download.suggestedFilename()).toBe('convert-me-converted.webp');
 });
 
 test('image resizer and cropper create downloadable PNG outputs', async ({ page }) => {
