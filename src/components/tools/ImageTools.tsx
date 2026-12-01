@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Upload, Image as ImageIcon, Lock, Unlock } from 'lucide-react';
+import { Upload, Image as ImageIcon, Lock, Unlock, Trash2 } from 'lucide-react';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -249,6 +249,22 @@ export default function ImageTools({ toolId }: Props) {
     }
   };
 
+  const removeImage = (url: string) => {
+    if (busy || loadingFiles) return;
+    const removed = images.find(item => item.url === url);
+    const remaining = images.filter(item => item.url !== url);
+    if (removed) URL.revokeObjectURL(removed.url);
+    setImages(remaining);
+    imagesRef.current = remaining;
+    if (remaining[0]) {
+      setWidth(displayDimension(remaining[0].width, unit, safeDpi));
+      setHeight(displayDimension(remaining[0].height, unit, safeDpi));
+    } else {
+      setMessage('No images selected. Choose a file to continue.');
+    }
+    setCropRect({ x: 10, y: 10, w: 80, h: 80 });
+  };
+
   const clearImages = () => {
     if (busy || loadingFiles) return;
     imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
@@ -407,7 +423,7 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 sm:min-h-[270px] sm:p-8">
+      <div role="button" tabIndex={0} aria-label={bulk ? 'Choose multiple images to resize' : 'Choose an image to process'} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !loadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 sm:min-h-[270px] sm:p-8">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
@@ -427,7 +443,7 @@ export default function ImageTools({ toolId }: Props) {
               <p className="font-semibold text-slate-900">{images.length} image{images.length === 1 ? '' : 's'} selected</p>
               <p className="text-xs text-slate-500">{images[0].width.toLocaleString()} × {images[0].height.toLocaleString()} px · {images[0].file.name}</p>
             </div>
-            <div className="flex items-center gap-2"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Preview</span><button type="button" onClick={clearImages} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 disabled:opacity-50">Clear images</button></div>
+            <div className="flex items-center gap-2"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Preview</span><button type="button" onClick={() => removeImage(images[0].url)} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 disabled:opacity-50">Remove selected</button><button type="button" onClick={clearImages} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 disabled:opacity-50">Clear images</button></div>
           </div>
           <div className="flex min-h-[260px] items-center justify-center bg-slate-100 p-4 sm:min-h-[360px] sm:p-6">
             {crop ? (
@@ -463,11 +479,14 @@ export default function ImageTools({ toolId }: Props) {
                           if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
                           event.preventDefault();
                           const step = event.shiftKey ? 5 : 1;
-                          setCropRect(rect => ({
-                            ...rect,
-                            x: Math.max(0, Math.min(100 - rect.w, rect.x + (event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0))),
-                            y: Math.max(0, Math.min(100 - rect.h, rect.y + (event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0))),
-                          }));
+                          setCropRect(rect => {
+                            let { x, y, w, h } = rect;
+                            if (handle.includes('w')) { const change = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0; x = Math.max(0, Math.min(x + w - 2, x + change)); w = rect.x + rect.w - x; }
+                            if (handle.includes('e')) { const change = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0; w = Math.max(2, Math.min(100 - x, w + change)); }
+                            if (handle.includes('n')) { const change = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0; y = Math.max(0, Math.min(y + h - 2, y + change)); h = rect.y + rect.h - y; }
+                            if (handle.includes('s')) { const change = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0; h = Math.max(2, Math.min(100 - y, h + change)); }
+                            return { x, y, w, h };
+                          });
                         }}
                         className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white p-0 shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
                         style={{ cursor: handle + '-resize' }}
@@ -491,6 +510,7 @@ export default function ImageTools({ toolId }: Props) {
                   <img src={image.url} alt={image.file.name} className="h-16 w-full rounded-lg bg-slate-100 object-contain" />
                   <p className="mt-1 truncate text-[10px] text-slate-500">{image.file.name}</p>
                   <span className="text-[10px] text-slate-400">Image {index + 2}</span>
+                  <button type="button" disabled={busy || loadingFiles} onClick={() => removeImage(image.url)} className="mt-1 inline-flex items-center gap-1 rounded-md px-2 py-1 text-[10px] font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-50"><Trash2 size={11} /> Remove</button>
                 </div>
               ))}
             </div>
