@@ -19,6 +19,10 @@ export default function ToolLayout({ children, title, description, toolId, onToo
 
   const currentTool = TOOLS.find(t => t.id === toolId);
   const relatedTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId).slice(0, 3);
+  const adsAllowed = (() => {
+    try { return import.meta.env.PROD && import.meta.env.VITE_DISABLE_ADS !== 'true' && localStorage.getItem('cookie-consent') === 'accepted'; }
+    catch { return false; }
+  })();
 
   return (
     <div className="photosize-tool-page space-y-6 md:space-y-8">
@@ -26,7 +30,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
         <div className="lg:col-span-3 space-y-6">
           
           <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-              <div className="flex items-center justify-between gap-4 border-b border-slate-100 bg-slate-50/80 p-5 sm:p-7">
+              <div className="flex flex-col gap-4 border-b border-slate-100 bg-slate-50/80 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-7">
                 <div className="flex min-w-0 items-start gap-4">
                   {currentTool && (
                     <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white">
@@ -125,13 +129,13 @@ export default function ToolLayout({ children, title, description, toolId, onToo
         </div>
 
         {/* Sidebar for Large Screens */}
-        <div className="hidden lg:block space-y-6">
+        {adsAllowed && <div className="hidden lg:block space-y-6">
           <div className="sticky top-24 space-y-6">
             <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 p-6 shadow-sm">
               <h3 className="font-bold text-[#1A1A3A] dark:text-white mb-4 text-sm uppercase tracking-wider">Sponsored</h3>
               <AdUnit slot="2933847101" format="rectangle" />
             </div>
-          </div>
+          </div>}
         </div>
       </div>
     </div>
