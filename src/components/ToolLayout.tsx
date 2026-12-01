@@ -103,7 +103,6 @@ export default function ToolLayout({ children, title, description, toolId, onToo
                       <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                     </div>
                     <h3 className="font-bold text-[#1A1A3A] dark:text-white">{tool.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{tool.description}</p>
                   </button>
                 ))}
               </div>
