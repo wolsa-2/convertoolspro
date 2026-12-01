@@ -4,7 +4,7 @@ import { Upload, Trash2, FileImage, Download, MoveUp, MoveDown, Plus } from 'luc
 const MAX_JPG_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_JPG_TOTAL_BYTES = 100 * 1024 * 1024;
 const MAX_JPG_IMAGE_PIXELS = 40_000_000;
-const MAX_JPG_TOTAL_PIXELS = 100_000_000;
+const MAX_JPG_TOTAL_PIXELS = 60_000_000;
 const MAX_JPG_COUNT = 100;
 
 interface ImageFile {
@@ -73,7 +73,7 @@ export default function JpgToPdf() {
         }
         totalPixels += pixels;
         if (totalPixels > MAX_JPG_TOTAL_PIXELS) {
-          throw new Error('This selection exceeds the 100-megapixel total processing limit. Please choose a smaller batch.');
+          throw new Error('This selection exceeds the 60-megapixel total processing limit. Please choose a smaller batch.');
         }
         const preview = URL.createObjectURL(file);
         createdPreviewUrls.push(preview);
