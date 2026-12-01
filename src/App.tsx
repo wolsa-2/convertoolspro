@@ -463,7 +463,7 @@ export default function App() {
             <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">{visibleTools.length} tools</span>
           </div>
           {visibleTools.length ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 sm:gap-4">
+            <div className="grid grid-cols-1 gap-3 p-5 md:grid-cols-3 sm:gap-4 sm:p-7">
               {visibleTools.map((tool) => (
                 <button
                   key={tool.id}
