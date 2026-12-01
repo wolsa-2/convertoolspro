@@ -571,18 +571,6 @@ export default function App() {
         </div>
       </nav>
 
-      <div className="ps-mega-bar sticky top-20 z-40 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2 sm:px-6 lg:px-8">
-          <button
-            type="button"
-            onClick={() => navigateToTools('All Tools')}
-            className="ml-auto shrink-0 rounded-lg px-4 py-2.5 text-sm font-semibold text-blue-700 hover:bg-blue-50"
-          >
-            View all tools <ArrowRight size={14} className="ml-1 inline" />
-          </button>
-        </div>
-      </div>
-
       {/* Mobile Menu */}
       {isMenuOpen && (
           <div id="mobile-navigation" className="md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-6 space-y-4 shadow-xl fixed top-20 left-0 right-0 z-40">
