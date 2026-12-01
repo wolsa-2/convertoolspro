@@ -71,6 +71,10 @@ export const AdUnit: React.FC<AdUnitProps> = ({
   const isProduction = import.meta.env.PROD;
   const clientId = import.meta.env.VITE_ADSENSE_CLIENT_ID || 'ca-pub-1527585635151141';
   const validSlot = /^\d+$/.test(slot);
+  const hasOptionalConsent = (() => {
+    try { return localStorage.getItem('cookie-consent') === 'accepted'; }
+    catch { return false; }
+  })();
 
   useEffect(() => {
     const adElement = adRef.current;
@@ -126,7 +130,7 @@ export const AdUnit: React.FC<AdUnitProps> = ({
     };
   }, [adsDisabled, clientId, isProduction, validSlot]);
 
-  if (adsDisabled) return null;
+  if (adsDisabled || (isProduction && !hasOptionalConsent)) return null;
 
   if (isProduction && !validSlot) {
     // Do not send a placeholder label or an invalid slot to Google in production.
