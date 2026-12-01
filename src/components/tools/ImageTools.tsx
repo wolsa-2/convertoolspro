@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { Upload, Image as ImageIcon, Lock, Unlock } from 'lucide-react';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
 type DimensionUnit = 'px' | 'cm' | 'in';
+type CropRect = { x: number; y: number; w: number; h: number };
+type CropDrag = { mode: 'move' | 'draw' | 'resize'; handle?: string; startX: number; startY: number; startRect: CropRect };
 
 const labels: Record<string, string> = {
   'image-compressor': 'Compress image',
@@ -44,6 +46,8 @@ export default function ImageTools({ toolId }: Props) {
   const [keepRatio, setKeepRatio] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [cropRect, setCropRect] = useState<CropRect>({ x: 10, y: 10, w: 80, h: 80 });
+  const cropDrag = useRef<CropDrag | null>(null);
 
   const accept = useMemo(() => 'image/jpeg,image/png,image/webp', []);
   const safeDpi = Math.max(1, Math.min(2400, Number(dpi) || 300));
@@ -107,6 +111,53 @@ export default function ImageTools({ toolId }: Props) {
     }).catch(() => setMessage('One or more images could not be opened.'));
   };
 
+  const cropPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (!images[0]) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+    const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+    const handle = (event.target as HTMLElement).closest<HTMLElement>('[data-crop-handle]')?.dataset.cropHandle;
+    const inside = x >= cropRect.x && x <= cropRect.x + cropRect.w && y >= cropRect.y && y <= cropRect.y + cropRect.h;
+    cropDrag.current = {
+      mode: handle ? 'resize' : inside ? 'move' : 'draw',
+      handle,
+      startX: x,
+      startY: y,
+      startRect: cropRect,
+    };
+    event.currentTarget.setPointerCapture(event.pointerId);
+    if (!handle && !inside) setCropRect({ x, y, w: 0.1, h: 0.1 });
+    event.preventDefault();
+  };
+
+  const cropPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const drag = cropDrag.current;
+    if (!drag) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
+    const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
+    const dx = x - drag.startX;
+    const dy = y - drag.startY;
+    const r = drag.startRect;
+    if (drag.mode === 'move') {
+      setCropRect({ ...r, x: Math.max(0, Math.min(100 - r.w, r.x + dx)), y: Math.max(0, Math.min(100 - r.h, r.y + dy)) });
+      return;
+    }
+    if (drag.mode === 'draw') {
+      const left = Math.min(drag.startX, x), top = Math.min(drag.startY, y);
+      setCropRect({ x: left, y: top, w: Math.max(0.1, Math.abs(dx)), h: Math.max(0.1, Math.abs(dy)) });
+      return;
+    }
+    let left = r.x, top = r.y, right = r.x + r.w, bottom = r.y + r.h;
+    if (drag.handle?.includes('w')) left = Math.max(0, Math.min(right - 2, r.x + dx));
+    if (drag.handle?.includes('e')) right = Math.min(100, Math.max(left + 2, r.x + r.w + dx));
+    if (drag.handle?.includes('n')) top = Math.max(0, Math.min(bottom - 2, r.y + dy));
+    if (drag.handle?.includes('s')) bottom = Math.min(100, Math.max(top + 2, r.y + r.h + dy));
+    setCropRect({ x: left, y: top, w: right - left, h: bottom - top });
+  };
+
+  const cropPointerUp = () => { cropDrag.current = null; };
+
   const processImage = (item: LoadedImage): Promise<Blob> => new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
@@ -117,10 +168,10 @@ export default function ImageTools({ toolId }: Props) {
       const ctx = canvas.getContext('2d');
       if (!ctx) return reject(new Error('Canvas is not available in this browser.'));
       if (crop) {
-        const ratio = targetW / targetH;
-        let sx = 0, sy = 0, sw = image.naturalWidth, sh = image.naturalHeight;
-        if (sw / sh > ratio) { sw = sh * ratio; sx = (image.naturalWidth - sw) / 2; }
-        else { sh = sw / ratio; sy = (image.naturalHeight - sh) / 2; }
+        const sx = image.naturalWidth * (cropRect.x / 100);
+        const sy = image.naturalHeight * (cropRect.y / 100);
+        const sw = image.naturalWidth * (cropRect.w / 100);
+        const sh = image.naturalHeight * (cropRect.h / 100);
         canvas.width = targetW; canvas.height = targetH;
         if (mime === 'image/jpeg' || background !== 'transparent') { ctx.fillStyle = background === 'black' ? '#000000' : '#ffffff'; ctx.fillRect(0, 0, targetW, targetH); }
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
@@ -187,7 +238,46 @@ export default function ImageTools({ toolId }: Props) {
             <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Preview</span>
           </div>
           <div className="flex min-h-[260px] items-center justify-center bg-slate-100 p-4 sm:min-h-[360px] sm:p-6">
-            <img src={images[0].url} alt={images[0].file.name} className="max-h-[420px] w-full rounded-lg object-contain" />
+            {crop ? (
+              <div className="w-full">
+                <div
+                  className="relative mx-auto w-fit max-w-full select-none overflow-visible touch-none"
+                  style={{ maxHeight: 420 }}
+                  onPointerDown={cropPointerDown}
+                  onPointerMove={cropPointerMove}
+                  onPointerUp={cropPointerUp}
+                  onPointerCancel={cropPointerUp}
+                  onLostPointerCapture={cropPointerUp}
+                >
+                  <img
+                    src={images[0].url}
+                    alt={images[0].file.name}
+                    draggable={false}
+                    className="pointer-events-none block max-h-[420px] max-w-full rounded-lg object-contain"
+                  />
+                  <div
+                    className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.48)]"
+                    style={{ left: cropRect.x + '%', top: cropRect.y + '%', width: cropRect.w + '%', height: cropRect.h + '%', cursor: 'move' }}
+                    aria-label="Selected crop area. Drag inside to move; drag handles to resize."
+                  >
+                    {['nw','n','ne','e','se','s','sw','w'].map(handle => (
+                      <span
+                        key={handle}
+                        data-crop-handle={handle}
+                        className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
+                        style={{ cursor: handle + '-resize' }}
+                      />
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+                  <span>Drag inside to move · Drag handles to resize · Touch supported</span>
+                  <button type="button" onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50">Reset crop</button>
+                </div>
+              </div>
+            ) : (
+              <img src={images[0].url} alt={images[0].file.name} className="max-h-[420px] w-full rounded-lg object-contain" />
+            )}
           </div>
           {images.length > 1 && (
             <div className="flex gap-3 overflow-x-auto border-t border-slate-100 p-3">
@@ -279,7 +369,7 @@ export default function ImageTools({ toolId }: Props) {
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
           </div>
-          <p className="text-xs text-slate-500">The crop is centred and uses the width/height ratio entered above.</p>
+          <p className="text-xs text-slate-500">Use your finger or mouse to draw and move the crop area. Drag the corner or edge handles to adjust it. Width and height below control the exported output size.</p>
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
