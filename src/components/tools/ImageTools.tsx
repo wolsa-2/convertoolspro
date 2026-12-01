@@ -393,7 +393,7 @@ export default function ImageTools({ toolId }: Props) {
         const blob = await processImage(images[i]);
         const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
         const original = images[i].file.name.replace(/\.[^.]+$/, '');
-        const suffix = bulk ? '-resized' : crop ? '-cropped' : convert ? '-converted' : '-compressed';
+        const suffix = bulk || resize ? '-resized' : crop ? '-cropped' : convert ? '-converted' : '-compressed';
         const baseName = original + suffix;
         const duplicateCount = usedNames.get(baseName.toLowerCase()) || 0;
         usedNames.set(baseName.toLowerCase(), duplicateCount + 1);
