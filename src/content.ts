@@ -1,7 +1,7 @@
 export const STATIC_PAGES_CONTENT = {
   privacy: `
     <h1>Privacy Policy</h1>
-    <p>Last Updated: March 7, 2026</p>
+    <p>Last Updated: December 1, 2026</p>
     <p>At PhotoSize, accessible from photosize.vercel.app, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by PhotoSize and how we use it.</p>
     
     <h2>Local Data Processing (Our Privacy Promise)</h2>
@@ -9,7 +9,7 @@ export const STATIC_PAGES_CONTENT = {
     
     <h2>Google AdSense and Cookies</h2>
     <p>We use Google AdSense to serve advertisements on our website. Google, as a third-party vendor, uses cookies to serve ads on PhotoSize. Google's use of advertising cookies enables it and its partners to serve ads to our users based on their visit to our site or other sites on the Internet.</p>
-    <p>Users may choose to decline the use of personalized advertising by visiting Google's Ad Settings. For more information on how Google uses data, please visit <a href="https://policies.google.com/technologies/ads">Google's Advertising Policies</a>. We do not use these cookies for any purpose other than serving relevant advertisements to our users.</p>
+    <p>Optional analytics and advertising scripts are enabled only after a visitor selects “Accept All” in the PhotoSize consent notice. Selecting “Reject Optional” prevents PhotoSize from loading these optional scripts in that browser session. Essential site functionality may still use local browser storage to remember preferences and consent choices. You can reopen Cookie Settings from the site footer to review your choice. Google and other third-party providers may use cookies or similar technologies according to their own policies. For details, see <a href="https://policies.google.com/technologies/ads">Google's Advertising Policies</a> and <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>. The PhotoSize consent notice is a basic preference control and should not be treated as a substitute for any certified consent platform required in a particular region.</p>
     
     <h2>Log Files and Analytics</h2>
     <p>PhotoSize follows a standard procedure of using log files. These files log visitors when they visit websites. The information collected by log files includes internet protocol (IP) addresses, browser type, Internet Service Provider (ISP), date and time stamp, referring/exit pages, and possibly the number of clicks. These are not linked to any information that is personally identifiable. The purpose of the information is for analyzing trends, administering the site, tracking users' movement on the website, and gathering demographic information.</p>
@@ -21,7 +21,7 @@ export const STATIC_PAGES_CONTENT = {
     <p>Another part of our priority is adding protection for children while using the internet. We encourage parents and guardians to observe, participate in, and/or monitor and guide their online activity. PhotoSize does not knowingly collect any Personal Identifiable Information from children under the age of 13.</p>
 
     <h2>Consent</h2>
-    <p>By using our website, you hereby consent to our Privacy Policy and agree to its terms.</p>
+    <p>This Privacy Policy explains how PhotoSize handles information when you use the website. Optional analytics and advertising technologies are controlled separately through the Cookie Settings notice; you may reject optional technologies and continue using the tools. Your use of the website remains subject to the Terms of Service.</p>
   `,
   terms: `
     <h1>Terms of Service</h1>
@@ -33,10 +33,10 @@ export const STATIC_PAGES_CONTENT = {
     
     <h2>License and Use of Tools</h2>
     <p>Unless otherwise stated, PhotoSize and/or its licensors own the intellectual property rights for all material on PhotoSize. All intellectual property rights are reserved. You may access this from PhotoSize for your own personal use subjected to restrictions set in these terms and conditions.</p>
-    <p>Our tools are provided for your personal and professional use. You agree not to use these tools for any illegal or unauthorized purpose. Specifically, the Tweet Generator must only be used for entertainment, educational, and mockup purposes; any use for deception, impersonation, or spreading misinformation is strictly prohibited and may result in a permanent ban from our services.</p>
+    <p>Our tools are provided for your personal and professional use. You agree not to use these tools for any illegal or unauthorized purpose. You must not misuse the website, attempt to disrupt its operation, bypass reasonable usage limits, or use the tools in a way that violates applicable law or another person's rights.</p>
     
     <h2>User Content</h2>
-    <p>In these terms and conditions, "your user content" shall mean material (including without limitation text, images, audio material, video material and audio-visual material) that you submit to this website, for whatever purpose. You grant to PhotoSize a worldwide, irrevocable, non-exclusive, royalty-free license to use, reproduce, adapt, publish, translate and distribute your user content in any existing or future media.</p>
+    <p>In these terms and conditions, "your user content" shall mean material (including without limitation text, images, audio material, video material and audio-visual material) that you submit to this website, for whatever purpose. You retain any rights you hold in files and content that you select for processing. PhotoSize does not claim ownership of those files. The image and JPG-to-PDF tools described on this site process selected files locally in your browser; the files are not intentionally uploaded to PhotoSize servers by those tools. You are responsible for ensuring that you have the rights and permissions needed to use the files you process.</p>
     
     <h2>Disclaimer of Warranties</h2>
     <p>All the materials and tools on PhotoSize are provided "as is". PhotoSize makes no warranties, may it be expressed or implied, therefore negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
@@ -45,7 +45,7 @@ export const STATIC_PAGES_CONTENT = {
     <p>In no event shall PhotoSize or its suppliers be liable for any damages (including, without limitation, damages for loss of data or profit, or due to business interruption) arising out of the use or inability to use the tools on PhotoSize, even if PhotoSize or an authorized representative has been notified orally or in writing of the possibility of such damage.</p>
     
     <h2>Governing Law</h2>
-    <p>Any claim related to PhotoSize's Website shall be governed by the laws of our home jurisdiction without regards to its conflict of law provisions.</p>
+    <p>These terms are subject to applicable laws. Nothing in these terms is intended to exclude consumer rights or protections that cannot lawfully be excluded in the jurisdiction where a visitor lives.</p>
   `,
   about: `
     <h1>About PhotoSize</h1>
@@ -65,7 +65,7 @@ export const STATIC_PAGES_CONTENT = {
   `,
   disclaimer: `
     <h1>Disclaimer</h1>
-    <p>Last Updated: March 7, 2026</p>
+    <p>Last Updated: December 1, 2026</p>
     <p>The information and tools provided by PhotoSize are for general informational and utility purposes only. All information on the site is provided in good faith, however, we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information or tool on the site.</p>
     
     <h2>No Professional Advice</h2>
