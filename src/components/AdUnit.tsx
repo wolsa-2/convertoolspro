@@ -82,7 +82,7 @@ export const AdUnit: React.FC<AdUnitProps> = ({
       !isProduction ||
       adsDisabled ||
       !validSlot ||
-      localStorage.getItem('cookie-consent') !== 'accepted' ||
+      (() => { try { return localStorage.getItem('cookie-consent') !== 'accepted'; } catch { return true; } })() ||
       initialized.current ||
       !adElement
     ) {
