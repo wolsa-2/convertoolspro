@@ -9,7 +9,7 @@ export default function StaticInfoPage({ page, onNavigate }: StaticInfoPageProps
   switch (page) {
       case 'about':
         return (
-          <main className="bg-[#F0F5FA] text-[#0F172A]">
+          <div className="bg-[#F0F5FA] text-[#0F172A]">
             <section className="relative isolate overflow-hidden rounded-[30px] border border-[#D7E3F0] bg-[#F0F5FA] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
               <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#2563EB]/10 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#2563EB]/[0.07] blur-3xl" />
@@ -31,7 +31,7 @@ export default function StaticInfoPage({ page, onNavigate }: StaticInfoPageProps
                   <div className="mt-5 grid grid-cols-2 gap-3">
                     <div className="rounded-2xl bg-[#F0F5FA] p-4"><Camera className="text-[#1D4ED8]" size={22}/><p className="mt-3 font-bold text-[#0F172A]">Image tools</p><p className="mt-1 text-xs leading-5 text-[#475569]">Resize, convert and prepare images</p></div>
                     <div className="rounded-2xl bg-[#F0F5FA] p-4"><FileText className="text-[#1D4ED8]" size={22}/><p className="mt-3 font-bold text-[#0F172A]">PDF tools</p><p className="mt-1 text-xs leading-5 text-[#475569]">Handle everyday documents</p></div>
-                    <div className="rounded-2xl bg-[#F0F5FA] p-4"><Code className="text-[#1D4ED8]" size={22}/><p className="mt-3 font-bold text-[#0F172A]">Developer tools</p><p className="mt-1 text-xs leading-5 text-[#475569]">Quick helpers for digital work</p></div>
+                    <div className="rounded-2xl bg-[#F0F5FA] p-4"><Code className="text-[#1D4ED8]" size={22}/><p className="mt-3 font-bold text-[#0F172A]">Batch tools</p><p className="mt-1 text-xs leading-5 text-[#475569]">Resize multiple images in one workflow</p></div>
                     <div className="rounded-2xl bg-[#F0F5FA] p-4"><Shield className="text-[#1D4ED8]" size={22}/><p className="mt-3 font-bold text-[#0F172A]">Privacy aware</p><p className="mt-1 text-xs leading-5 text-[#475569]">Processing details made clear</p></div>
                   </div>
                 </div>
@@ -63,11 +63,11 @@ export default function StaticInfoPage({ page, onNavigate }: StaticInfoPageProps
               </div>
               <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-[24px] border border-[#D7E3F0] bg-[#F0F5FA] p-6 sm:flex-row sm:items-center"><div><h3 className="text-lg font-bold text-[#0F172A]">Have an idea or feedback?</h3><p className="mt-1 text-sm text-[#475569]">Tell us what would make PhotoSize more useful.</p></div><button onClick={() => onNavigate('contact')} className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1D4ED8]">Contact us <ArrowRight size={16}/></button></div>
             </section>
-          </main>
+          </div>
         );
       case 'contact':
         return (
-          <main className="mx-auto max-w-7xl px-5 py-8 text-[#0F172A] sm:px-8 sm:py-12">
+          <div className="mx-auto max-w-7xl px-5 py-8 text-[#0F172A] sm:px-8 sm:py-12">
             <section className="relative isolate overflow-hidden rounded-[30px] border border-[#D7E3F0] bg-[#F0F5FA] px-6 py-12 sm:px-10 lg:px-14 lg:py-16">
               <div className="pointer-events-none absolute -right-20 -top-24 -z-10 h-80 w-80 rounded-full bg-[#2563EB]/10 blur-3xl" />
               <div className="pointer-events-none absolute -bottom-28 left-1/3 -z-10 h-72 w-72 rounded-full bg-[#2563EB]/[0.07] blur-3xl" />
@@ -102,7 +102,7 @@ export default function StaticInfoPage({ page, onNavigate }: StaticInfoPageProps
                 <a href="mailto:b605649@gmail.com" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#E95B3F]">Send feedback <ArrowRight size={16}/></a>
               </div>
             </section>
-          </main>
+          </div>
         );
       default:
         return null;
