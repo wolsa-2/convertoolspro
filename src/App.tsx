@@ -477,7 +477,6 @@ export default function App() {
                   </span>
                   <span className="flex min-w-0 flex-1 flex-col items-start">
                     <span className="block text-lg font-bold leading-6 tracking-tight text-slate-900 transition group-hover:text-blue-700 sm:text-xl">{tool.name}</span>
-                    <span className="mt-2 block text-base leading-7 text-slate-700">{tool.description}</span>
                     <span className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-base font-bold text-white shadow-sm transition group-hover:bg-blue-700 group-hover:shadow-md">
                       Open tool <ArrowRight size={18} className="transition group-hover:translate-x-1" />
                     </span>
