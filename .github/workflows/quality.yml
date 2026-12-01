@@ -8,6 +8,7 @@ on:
       - fix/**
       - redesign/**
       - performance/**
+      - photosize/**
   pull_request:
     branches:
       - main
