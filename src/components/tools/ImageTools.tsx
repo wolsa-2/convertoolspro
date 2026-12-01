@@ -10,9 +10,10 @@ type OutputFile = { name: string; blob: Blob };
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 40_000_000;
-const MAX_BATCH_PIXELS = 100_000_000;
+const MAX_BATCH_PIXELS = 50_000_000;
 const MAX_OUTPUT_PIXELS = 40_000_000;
 const MAX_OUTPUT_DIMENSION = 12000;
+const MAX_BATCH_FILES = 100;
 
 const crc32 = (bytes: Uint8Array) => {
   let crc = 0xffffffff;
@@ -179,7 +180,8 @@ export default function ImageTools({ toolId }: Props) {
 
   const loadFiles = async (files: FileList | null) => {
     if (!files || busy || loadingFiles) return;
-    const selected = Array.from(files);
+    const selected = Array.from(files).slice(0, bulk ? MAX_BATCH_FILES : 1);
+    if (files.length > (bulk ? MAX_BATCH_FILES : 1)) setMessage('A maximum of ' + (bulk ? MAX_BATCH_FILES : 1) + ' file(s) can be processed at once. Extra files were skipped.');
     const supported = selected.filter(file =>
       ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
       /\.(jpe?g|png|webp)$/i.test(file.name)
@@ -228,7 +230,7 @@ export default function ImageTools({ toolId }: Props) {
       })));
       const totalPixels = next.reduce((sum, item) => sum + item.width * item.height, 0);
       if (bulk && totalPixels > MAX_BATCH_PIXELS) {
-        throw new Error('This batch contains too many image pixels for safe processing. Please select a smaller batch.');
+        throw new Error('This batch exceeds the 50-megapixel total limit for safe processing. Please select a smaller batch.');
       }
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
@@ -551,7 +553,7 @@ export default function ImageTools({ toolId }: Props) {
             </div>
           </div>
 
-          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. DPI metadata is not embedded in exported files.</p>}
+          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
         </section>
       )}
       {crop && (
