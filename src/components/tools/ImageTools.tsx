@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Upload, Image as ImageIcon } from 'lucide-react';
+import { Upload, Image as ImageIcon, Lock, Unlock } from 'lucide-react';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -38,8 +38,8 @@ export default function ImageTools({ toolId }: Props) {
   const [height, setHeight] = useState('1200');
   const [unit, setUnit] = useState<DimensionUnit>('px');
   const [dpi, setDpi] = useState('300');
-  const [quality, setQuality] = useState(0.82);
-  const [format, setFormat] = useState('image/webp');
+  const [quality, setQuality] = useState(0.9);
+  const [format, setFormat] = useState('image/jpeg');
   const [background, setBackground] = useState<'transparent' | 'white' | 'black'>('white');
   const [keepRatio, setKeepRatio] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -202,15 +202,70 @@ export default function ImageTools({ toolId }: Props) {
           )}
         </section>
       )}
-      {(resize || crop) && (
+      {resize && (
+        <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-label="Resize settings">
+          <div className="border-t border-dashed border-slate-300 pt-4 text-center">
+            <h2 className="text-lg font-bold tracking-tight text-slate-900">Choose new size and format</h2>
+          </div>
+
+          <label className="block space-y-1.5 text-sm font-semibold text-slate-700">
+            Measurement Unit
+            <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+              <option value="px">Pixels (PX)</option>
+              <option value="cm">Centimetres (CM)</option>
+              <option value="in">Inches (IN)</option>
+            </select>
+          </label>
+
+          <div className="grid grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2.5 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+            </label>
+            <button type="button" onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
+              {keepRatio ? <Lock size={16} /> : <Unlock size={16} />}
+            </button>
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Height
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2.5 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+            </label>
+          </div>
+
+          <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Resolution
+            <span className="relative block">
+              <input type="number" min="1" max="2400" value={dpi} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 px-3 py-2.5 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">DPI</span>
+            </span>
+          </label>
+
+          <div className="grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
+              <select value={format} onChange={e => setFormat(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
+                <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
+              </select>
+            </label>
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Quality
+              <span className="relative block">
+                <input type="number" min="1" max="100" value={Math.round(quality * 100)} onChange={e => setQuality(Math.max(0.01, Math.min(1, (Number(e.target.value) || 1) / 100)))} className="w-full rounded-md border border-slate-200 px-2 py-2.5 pr-7 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+                <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
+              </span>
+            </label>
+            <div className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">
+              Background
+              <div className="flex h-[42px] items-center gap-2">
+                <button type="button" onClick={() => setBackground('white')} aria-label="White background" aria-pressed={background === 'white'} className={`h-7 w-7 rounded-full border-2 bg-white ${background === 'white' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
+                <button type="button" onClick={() => setBackground('black')} aria-label="Black background" aria-pressed={background === 'black'} className={`h-7 w-7 rounded-full border-2 bg-black ${background === 'black' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
+              </div>
+              <button type="button" onClick={() => setBackground('transparent')} className={`text-xs font-medium ${background === 'transparent' ? 'text-blue-700' : 'text-slate-500 hover:text-blue-600'}`}>Transparent</button>
+            </div>
+          </div>
+
+          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px.</p>}
+        </section>
+      )}
+      {crop && (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
           <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3">
-                <option value="px">Pixels (PX)</option>
-                <option value="cm">Centimetres (CM)</option>
-                <option value="in">Inches (IN)</option>
-              </select>
+              <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
               <input type="number" min="1" max="2400" value={dpi} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
@@ -224,19 +279,16 @@ export default function ImageTools({ toolId }: Props) {
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
           </div>
-          {resize && <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={keepRatio} onChange={e => setKeepRatio(e.target.checked)} /> Keep aspect ratio</label>}
-          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">Physical dimensions are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px.</p>}
-          {crop && <p className="text-xs text-slate-500">The crop is centred and uses the width/height ratio entered above.</p>}
+          <p className="text-xs text-slate-500">The crop is centred and uses the width/height ratio entered above.</p>
         </div>
       )}
-      {(toolId === 'image-compressor' || convert || resize) && (
+      {(toolId === 'image-compressor' || convert) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} onChange={e => setFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
           <label className="space-y-1 text-sm font-medium text-slate-700">Quality: {Math.round(quality * 100)}%<input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))} className="w-full" /></label>
-          {resize && <label className="space-y-1 text-sm font-medium text-slate-700">Background for transparent areas<select value={background} onChange={e => setBackground(e.target.value as 'transparent' | 'white' | 'black')} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="white">White</option><option value="black">Black</option><option value="transparent">Transparent (PNG/WebP)</option></select></label>}
         </div>
       )}
-      <button type="button" disabled={busy || !images.length} onClick={run} className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : labels[toolId] || 'Process image'}</button>
+      <button type="button" disabled={busy || !images.length} onClick={run} className="mx-auto block rounded-lg bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : labels[toolId] || 'Process image'}</button>
       {message && <p role="status" className="text-sm text-slate-600">{message}</p>}
       <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; JPG and WebP quality settings may reduce visual detail. DPI is used to convert CM/inch dimensions into pixels; exported DPI metadata is not currently written.</p>
     </div>
