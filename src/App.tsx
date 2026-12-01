@@ -463,25 +463,31 @@ export default function App() {
           ) : null}
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white px-4 py-7 shadow-sm sm:px-6 sm:py-8 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-6 text-center">
-            <h2 className="text-lg font-semibold tracking-tight text-slate-900 dark:text-white">How PhotoSize works</h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">Three simple steps to get your result.</p>
+        <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#DCEBFA] bg-gradient-to-br from-[#EAF5FF] via-[#F6F3FF] to-[#FFF8EC] px-5 py-9 shadow-[0_12px_35px_rgba(31,76,125,0.08)] sm:px-8 sm:py-11 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-blue-200/30 blur-3xl dark:bg-blue-500/10" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-violet-200/30 blur-3xl dark:bg-violet-500/10" />
+          <div className="relative mb-8 text-center sm:mb-10">
+            <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-white/75 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#0066CC] shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300">Quick and simple</span>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl dark:text-white">How PhotoSize Works</h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600 sm:text-base dark:text-slate-300">Three simple steps to get your result.</p>
           </div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
-            <div className="relative flex min-h-[116px] items-center gap-4 rounded-2xl border border-slate-200 bg-[#F3F4F6] p-4 shadow-[0_3px_8px_rgba(0,0,0,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_16px_rgba(0,0,0,0.14)] sm:min-h-[172px] sm:flex-col sm:justify-center sm:gap-3 sm:text-center dark:border-slate-700 dark:bg-slate-800">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#0066CC] shadow-sm dark:bg-slate-700"><MousePointerClick size={25} strokeWidth={2} /></span>
-              <div><span className="text-[11px] font-bold tracking-widest text-[#0066CC]">01</span><h3 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">Choose a tool</h3><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Select the image tool you need.</p></div>
-              <ArrowRight size={18} className="ml-auto shrink-0 text-slate-400 sm:absolute sm:-right-3 sm:top-1/2 sm:z-10 sm:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-full sm:bg-white sm:p-0.5 sm:text-slate-500 dark:sm:bg-slate-900" />
+          <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-white/90 bg-white/90 p-5 shadow-[0_8px_22px_rgba(35,73,116,0.09)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
+              <span className="absolute right-4 top-4 text-xs font-extrabold tracking-[.16em] text-[#8BBBEA] dark:text-blue-300">01</span>
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E5F2FF] to-[#F0EAFF] text-[#0066CC] shadow-inner transition-transform duration-200 group-hover:scale-105 dark:from-slate-700 dark:to-slate-700 dark:text-blue-300"><MousePointerClick size={31} strokeWidth={1.8} /></span>
+              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#1D1D1F] dark:text-white">Choose a tool</h3><p className="mt-1.5 text-sm leading-5 text-slate-500 dark:text-slate-300">Select the image tool you need.</p></div>
+              <ArrowRight size={19} aria-hidden="true" className="ml-auto shrink-0 text-[#8BBBEA] sm:absolute sm:-right-3 sm:top-1/2 sm:z-10 sm:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-full sm:bg-white sm:p-0.5 dark:sm:bg-slate-700" />
             </div>
-            <div className="relative flex min-h-[116px] items-center gap-4 rounded-2xl border border-slate-200 bg-[#F3F4F6] p-4 shadow-[0_3px_8px_rgba(0,0,0,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_16px_rgba(0,0,0,0.14)] sm:min-h-[172px] sm:flex-col sm:justify-center sm:gap-3 sm:text-center dark:border-slate-700 dark:bg-slate-800">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#0066CC] shadow-sm dark:bg-slate-700"><ImagePlus size={25} strokeWidth={2} /></span>
-              <div><span className="text-[11px] font-bold tracking-widest text-[#0066CC]">02</span><h3 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">Add your image</h3><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Upload your file and adjust the options.</p></div>
-              <ArrowRight size={18} className="ml-auto shrink-0 text-slate-400 sm:absolute sm:-right-3 sm:top-1/2 sm:z-10 sm:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-full sm:bg-white sm:p-0.5 sm:text-slate-500 dark:sm:bg-slate-900" />
+            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-white/90 bg-white/90 p-5 shadow-[0_8px_22px_rgba(35,73,116,0.09)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
+              <span className="absolute right-4 top-4 text-xs font-extrabold tracking-[.16em] text-[#8BBBEA] dark:text-blue-300">02</span>
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E5F2FF] to-[#F0EAFF] text-[#0066CC] shadow-inner transition-transform duration-200 group-hover:scale-105 dark:from-slate-700 dark:to-slate-700 dark:text-blue-300"><ImagePlus size={31} strokeWidth={1.8} /></span>
+              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#1D1D1F] dark:text-white">Add your image</h3><p className="mt-1.5 text-sm leading-5 text-slate-500 dark:text-slate-300">Upload your file and adjust the options.</p></div>
+              <ArrowRight size={19} aria-hidden="true" className="ml-auto shrink-0 text-[#8BBBEA] sm:absolute sm:-right-3 sm:top-1/2 sm:z-10 sm:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-full sm:bg-white sm:p-0.5 dark:sm:bg-slate-700" />
             </div>
-            <div className="flex min-h-[116px] items-center gap-4 rounded-2xl border border-slate-200 bg-[#F3F4F6] p-4 shadow-[0_3px_8px_rgba(0,0,0,0.10)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_7px_16px_rgba(0,0,0,0.14)] sm:min-h-[172px] sm:flex-col sm:justify-center sm:gap-3 sm:text-center dark:border-slate-700 dark:bg-slate-800">
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#0066CC] shadow-sm dark:bg-slate-700"><Download size={25} strokeWidth={2} /></span>
-              <div><span className="text-[11px] font-bold tracking-widest text-[#0066CC]">03</span><h3 className="mt-0.5 text-sm font-semibold text-slate-900 dark:text-white">Get your result</h3><p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">Process and download your finished file.</p></div>
+            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-white/90 bg-white/90 p-5 shadow-[0_8px_22px_rgba(35,73,116,0.09)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
+              <span className="absolute right-4 top-4 text-xs font-extrabold tracking-[.16em] text-[#8BBBEA] dark:text-blue-300">03</span>
+              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E5F2FF] to-[#F0EAFF] text-[#0066CC] shadow-inner transition-transform duration-200 group-hover:scale-105 dark:from-slate-700 dark:to-slate-700 dark:text-blue-300"><Download size={31} strokeWidth={1.8} /></span>
+              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#1D1D1F] dark:text-white">Get your result</h3><p className="mt-1.5 text-sm leading-5 text-slate-500 dark:text-slate-300">Process and download your finished file.</p></div>
             </div>
           </div>
         </section>
