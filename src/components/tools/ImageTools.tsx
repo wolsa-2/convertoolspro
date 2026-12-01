@@ -205,14 +205,6 @@ export default function ImageTools({ toolId }: Props) {
       {(resize || crop) && (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
-            </label>
-            <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
-            </label>
-          </div>
-          <div className="grid grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Measurement unit
               <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3">
                 <option value="px">Pixels (PX)</option>
@@ -222,6 +214,14 @@ export default function ImageTools({ toolId }: Props) {
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
               <input type="number" min="1" max="2400" value={dpi} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+            </label>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+            </label>
+            <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
           </div>
           {resize && <label className="flex items-center gap-2 text-sm text-slate-700"><input type="checkbox" checked={keepRatio} onChange={e => setKeepRatio(e.target.checked)} /> Keep aspect ratio</label>}
