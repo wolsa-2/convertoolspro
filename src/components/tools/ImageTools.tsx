@@ -150,10 +150,10 @@ export default function ImageTools({ toolId }: Props) {
   };
 
   const changeDpi = (nextDpi: string) => {
-    const parsed = Math.max(1, Math.min(2400, Number(nextDpi) || 300));
+    const parsed = Math.max(1, Math.min(2400, Math.round(Number(nextDpi) || 300)));
     const widthPx = toPixels(Number(width) || 1, unit, safeDpi);
     const heightPx = toPixels(Number(height) || 1, unit, safeDpi);
-    setDpi(nextDpi);
+    setDpi(String(parsed));
     if (unit !== 'px') {
       setWidth(displayDimension(widthPx, unit, parsed));
       setHeight(displayDimension(heightPx, unit, parsed));
