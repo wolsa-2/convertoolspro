@@ -90,14 +90,14 @@ export default function ToolLayout({ children, title, description, toolId, onToo
 
           {/* Related Tools Section */}
           {relatedTools.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-7">
-              <h2 className="text-2xl font-black text-[#1A1A3A] dark:text-white mb-5 sm:mb-6">Related Tools You Might Find Useful</h2>
+            <div className="rounded-3xl border-2 border-[#4B5563] bg-[#F3F4F6] p-5 shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] sm:p-7">
+              <h2 className="mb-5 text-2xl font-black text-[#1A1A3A] sm:mb-6">Related Tools You Might Find Useful</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 {relatedTools.map(tool => (
                   <button
                     key={tool.id}
                     onClick={() => onToolNavigate(tool)}
-                    className="p-4 sm:p-5 rounded-2xl border border-slate-50 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:border-indigo-100 dark:hover:border-indigo-800 transition-all text-left space-y-3 group"
+                    className="group space-y-3 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
                   >
                     <div className="w-12 h-12 overflow-hidden bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                       <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
