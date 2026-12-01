@@ -119,7 +119,7 @@ export default function ImageTools({ toolId }: Props) {
   const [dpi, setDpi] = useState('300');
   const [quality, setQuality] = useState(0.9);
   const [format, setFormat] = useState('image/jpeg');
-  const [background, setBackground] = useState<'transparent' | 'white' | 'black'>('white');
+  const [background, setBackground] = useState<'transparent' | 'white' | 'black'>('transparent');
   const [keepRatio, setKeepRatio] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadingFiles, setLoadingFiles] = useState(false);
@@ -606,7 +606,7 @@ export default function ImageTools({ toolId }: Props) {
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
-      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; JPG and WebP quality settings may reduce visual detail. DPI is used to convert CM/inch dimensions into pixels; exported DPI metadata is not currently written.</p>
+      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless and PNG/WebP preserve transparency by default; JPG uses a white background. JPG and WebP quality settings may reduce visual detail. DPI is used to convert CM/inch dimensions into pixels; exported DPI metadata is not currently written.</p>
     </div>
   );
 }
