@@ -121,7 +121,6 @@ export default function ImageTools({ toolId }: Props) {
   const [dpi, setDpi] = useState('300');
   const [quality, setQuality] = useState(0.9);
   const [format, setFormat] = useState('image/jpeg');
-  const [background, setBackground] = useState<'transparent' | 'white' | 'black'>('transparent');
   const [keepRatio, setKeepRatio] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadingFiles, setLoadingFiles] = useState(false);
@@ -355,7 +354,7 @@ export default function ImageTools({ toolId }: Props) {
           else outH = Math.max(1, Math.round(outW / cropAspect));
         }
         canvas.width = outW; canvas.height = outH;
-        if (mime === 'image/jpeg' || background !== 'transparent') { ctx.fillStyle = background === 'black' ? '#000000' : '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
       } else {
         let outW = targetW, outH = targetH;
@@ -365,7 +364,7 @@ export default function ImageTools({ toolId }: Props) {
           outH = Math.max(1, Math.round(image.naturalHeight * scale));
         }
         canvas.width = outW; canvas.height = outH;
-        if (mime === 'image/jpeg' || background !== 'transparent') { ctx.fillStyle = background === 'black' ? '#000000' : '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
         ctx.drawImage(image, 0, 0, outW, outH);
       }
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
@@ -566,13 +565,6 @@ export default function ImageTools({ toolId }: Props) {
               </span>
             </label>
             <div className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">
-              Background
-              <div className="flex h-[42px] items-center gap-2">
-                <button type="button" disabled={busy || loadingFiles} onClick={() => setBackground('white')} aria-label="White background" aria-pressed={background === 'white'} className={`h-7 w-7 rounded-full border-2 bg-white ${background === 'white' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
-                <button type="button" disabled={busy || loadingFiles} onClick={() => setBackground('black')} aria-label="Black background" aria-pressed={background === 'black'} className={`h-7 w-7 rounded-full border-2 bg-black ${background === 'black' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
-              </div>
-              <button type="button" disabled={busy || loadingFiles} onClick={() => setBackground('transparent')} className={`text-xs font-medium ${background === 'transparent' ? 'text-blue-700' : 'text-slate-500 hover:text-blue-600'}`}>Transparent</button>
-            </div>
           </div>
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
