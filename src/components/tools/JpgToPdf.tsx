@@ -3,6 +3,8 @@ import { Upload, Trash2, FileImage, Download, MoveUp, MoveDown, Plus } from 'luc
 
 const MAX_JPG_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_JPG_TOTAL_BYTES = 100 * 1024 * 1024;
+const MAX_JPG_IMAGE_PIXELS = 40_000_000;
+const MAX_JPG_TOTAL_PIXELS = 100_000_000;
 
 interface ImageFile {
   id: string;
@@ -10,12 +12,16 @@ interface ImageFile {
   preview: string;
   name: string;
   size: string;
+  width: number;
+  height: number;
 }
 
 export default function JpgToPdf() {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
+  const [message, setMessage] = useState('');
+  const [progress, setProgress] = useState('');
   const previewUrlsRef = useRef<Set<string>>(new Set());
   const totalImageBytesRef = useRef(0);
   const conversionLockRef = useRef(false);
@@ -26,54 +32,71 @@ export default function JpgToPdf() {
   }, []);
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files) return;
+    if (!files || isConverting) return;
     const selectedFiles = Array.from(files);
     const validFiles = selectedFiles.filter(file =>
-      file.type === 'image/jpeg' ||
-      file.type === 'image/jpg' ||
-      /\.jpe?g$/i.test(file.name)
+      (file.type === 'image/jpeg' || file.type === 'image/jpg' || /\\.jpe?g$/i.test(file.name)) &&
+      file.size > 0 && file.size <= MAX_JPG_FILE_BYTES
     );
     if (validFiles.length !== selectedFiles.length) {
-      alert('Only JPG/JPEG images are supported. Unsupported files were skipped.');
+      setMessage('Only valid JPG/JPEG images up to 25 MB each are accepted. Unsupported or oversized files were skipped.');
     }
-    const sizeValidFiles = validFiles.filter(file => file.size <= MAX_JPG_FILE_BYTES);
-    if (sizeValidFiles.length !== validFiles.length) {
-      alert('Images larger than 25 MB were skipped.');
-    }
-    const acceptedFiles: File[] = [];
     let acceptedBytes = totalImageBytesRef.current;
-    for (const file of sizeValidFiles) {
+    const acceptedFiles: File[] = [];
+    for (const file of validFiles) {
       if (acceptedBytes + file.size > MAX_JPG_TOTAL_BYTES) continue;
       acceptedFiles.push(file);
       acceptedBytes += file.size;
     }
-    if (acceptedFiles.length !== sizeValidFiles.length) {
-      alert('The total JPG image size cannot exceed 100 MB. Some images were skipped.');
+    if (acceptedFiles.length !== validFiles.length) {
+      setMessage('The total selected JPG size cannot exceed 100 MB. Some images were skipped.');
     }
-    if (acceptedFiles.length === 0) return;
+    if (!acceptedFiles.length) {
+      if (!selectedFiles.length) setMessage('Choose JPG images to get started.');
+      else if (!validFiles.length) setMessage('No supported JPG images were selected.');
+      return;
+    }
 
     const createdPreviewUrls: string[] = [];
     try {
-      const loadedImages = acceptedFiles.map(file => {
+      setProgress('Checking image dimensions…');
+      let totalPixels = images.reduce((total, image) => total + image.width * image.height, 0);
+      const loadedImages: ImageFile[] = [];
+      for (const file of acceptedFiles) {
+        const bitmap = await createImageBitmap(file);
+        const pixels = bitmap.width * bitmap.height;
+        bitmap.close();
+        if (!pixels || pixels > MAX_JPG_IMAGE_PIXELS) {
+          throw new Error(file.name + ' exceeds the 40-megapixel per-image limit.');
+        }
+        totalPixels += pixels;
+        if (totalPixels > MAX_JPG_TOTAL_PIXELS) {
+          throw new Error('This selection exceeds the 100-megapixel total processing limit. Please choose a smaller batch.');
+        }
         const preview = URL.createObjectURL(file);
         createdPreviewUrls.push(preview);
         previewUrlsRef.current.add(preview);
-        return {
+        loadedImages.push({
           id: `${file.name}-${file.lastModified}-${crypto.randomUUID?.() || Date.now().toString(36)}`,
           file,
           preview,
           name: file.name,
           size: (file.size / 1024).toFixed(2) + ' KB',
-        };
-      });
-      totalImageBytesRef.current += acceptedFiles.reduce((total, file) => total + file.size, 0);
+          width: 0,
+          height: 0,
+        });
+      }
+      totalImageBytesRef.current = acceptedBytes;
       setImages(prev => [...prev, ...loadedImages]);
+      setMessage(loadedImages.length + ' JPG image(s) added. You can reorder or remove them before conversion.');
     } catch (error) {
       createdPreviewUrls.forEach(url => {
         URL.revokeObjectURL(url);
         previewUrlsRef.current.delete(url);
       });
-      alert(error instanceof Error ? error.message : 'One or more images could not be read.');
+      setMessage(error instanceof Error ? error.message : 'One or more images could not be read.');
+    } finally {
+      setProgress('');
     }
   };
 
@@ -94,6 +117,18 @@ export default function JpgToPdf() {
     setImages(prev => prev.filter(img => img.id !== id));
   };
 
+  const clearAll = () => {
+    if (isConverting) return;
+    images.forEach(image => {
+      URL.revokeObjectURL(image.preview);
+      previewUrlsRef.current.delete(image.preview);
+    });
+    setImages([]);
+    totalImageBytesRef.current = 0;
+    setMessage('All selected images cleared.');
+    setProgress('');
+  };
+
   const moveImage = (index: number, direction: 'up' | 'down') => {
     const newImages = [...images];
     const newIndex = direction === 'up' ? index - 1 : index + 1;
@@ -107,14 +142,16 @@ export default function JpgToPdf() {
     if (images.length === 0 || conversionLockRef.current) return;
     conversionLockRef.current = true;
     setIsConverting(true);
+    setMessage('');
+    setProgress('Preparing PDF…');
 
     try {
-      // Load the PDF engine only when the user starts conversion.
       const { jsPDF } = await import('jspdf');
-      const pdf = new jsPDF();
-      
+      let pdf: InstanceType<typeof jsPDF> | null = null;
+
       for (let i = 0; i < images.length; i++) {
         const img = images[i];
+        setProgress('Adding page ' + (i + 1) + ' of ' + images.length + '…');
         const tempImg = new Image();
         await new Promise<void>((resolve, reject) => {
           const releaseTempImage = () => {
@@ -125,6 +162,12 @@ export default function JpgToPdf() {
 
           tempImg.onload = () => {
             try {
+              const orientation = tempImg.naturalWidth >= tempImg.naturalHeight ? 'landscape' : 'portrait';
+              if (!pdf) {
+                pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4', compress: true });
+              } else {
+                pdf.addPage('a4', orientation);
+              }
               const imgProps = pdf.getImageProperties(tempImg);
               const pageWidth = pdf.internal.pageSize.getWidth();
               const pageHeight = pdf.internal.pageSize.getHeight();
@@ -133,10 +176,7 @@ export default function JpgToPdf() {
               const drawHeight = imgProps.height * scale;
               const x = (pageWidth - drawWidth) / 2;
               const y = (pageHeight - drawHeight) / 2;
-
-              if (i > 0) pdf.addPage();
-              pdf.addImage(tempImg, 'JPEG', x, y, drawWidth, drawHeight);
-              // Release decoded image resources on both success and failure.
+              pdf.addImage(tempImg, 'JPEG', x, y, drawWidth, drawHeight, undefined, 'FAST');
               releaseTempImage();
               resolve();
             } catch (error) {
@@ -157,20 +197,22 @@ export default function JpgToPdf() {
         });
       }
 
-      pdf.save('converted-images.pdf');
+      pdf?.save('converted-images.pdf');
+      setMessage(images.length + ' page(s) converted. Your PDF download has started.');
     } catch (error) {
       console.error('PDF conversion failed:', error);
-      alert(error instanceof Error ? error.message : 'Failed to convert images to PDF. Please try again.');
+      setMessage(error instanceof Error ? error.message : 'Failed to convert images to PDF. Please try again.');
     } finally {
       conversionLockRef.current = false;
       setIsConverting(false);
+      setProgress('');
     }
   };
 
   return (
     <div className="space-y-8">
       <div
-        onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
+        onDragOver={(e) => { e.preventDefault(); if (!isConverting) setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
         className={`flex flex-col items-center justify-center py-12 bg-slate-50 rounded-3xl border-2 border-dashed transition-all ${
@@ -181,8 +223,8 @@ export default function JpgToPdf() {
           <Upload size={32} />
         </div>
         <h2 className="text-lg font-bold text-slate-900">Upload JPG Images</h2>
-        <p className="text-slate-500 mt-1 mb-6 text-sm text-center">
-          Drag and drop multiple JPG files here, or click to select.
+        <p className="text-slate-500 mt-1 mb-3 text-sm text-center">
+          Drag and drop multiple JPG files here, or click to select. Maximum 25 MB per file, 100 MB total and 40 megapixels per image.
         </p>
         <label className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-500 transition-all cursor-pointer flex items-center gap-2">
           <Plus size={18} />
@@ -190,13 +232,15 @@ export default function JpgToPdf() {
           <input
             type="file"
             className="hidden"
-            accept="image/jpeg, image/jpg"
+            accept="image/jpeg,.jpg,.jpeg"
             multiple
             disabled={isConverting}
-            onChange={(e) => { handleFiles(e.target.files); e.currentTarget.value = ''; }}
+            onChange={(e) => { void handleFiles(e.target.files); e.currentTarget.value = ''; }}
           />
         </label>
       </div>
+
+      {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
 
       {images.length > 0 && (
         <div className="space-y-6">
@@ -205,6 +249,8 @@ export default function JpgToPdf() {
               <FileImage size={20} className="text-indigo-600" />
               Selected Images ({images.length})
             </h4>
+            <div className="flex flex-wrap items-center gap-2">
+            <button type="button" onClick={clearAll} disabled={isConverting} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 disabled:opacity-50">Clear all</button>
             <button
               onClick={convertToPdf}
               disabled={isConverting}
@@ -215,6 +261,7 @@ export default function JpgToPdf() {
               <Download size={18} />
               {isConverting ? 'Converting...' : 'Convert to PDF'}
             </button>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -224,7 +271,7 @@ export default function JpgToPdf() {
                 className="p-4 bg-white rounded-2xl border border-slate-100 shadow-sm hover:shadow-md transition-shadow group"
               >
                 <div className="aspect-[4/3] rounded-xl overflow-hidden bg-slate-50 mb-4 relative">
-                  <img src={img.preview} alt={img.name} className="w-full h-full object-cover" />
+                  <img src={img.preview} alt={img.name} className="w-full h-full object-contain" />
                   <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button
                       onClick={() => moveImage(index, 'up')}
