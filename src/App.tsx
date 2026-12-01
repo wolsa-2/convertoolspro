@@ -470,7 +470,7 @@ export default function App() {
                   type="button"
                   aria-label={`Open ${tool.name}`}
                   onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="group flex min-h-48 w-full items-start gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:border-blue-300 hover:shadow-xl hover:shadow-slate-900/10 focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-6"
+                  className="group flex min-h-48 w-full items-start gap-4 rounded-2xl border border-[#D9DEE7] bg-[#F5F6F8] p-5 text-left shadow-[0_2px_8px_rgba(15,23,42,0.07),0_0_0_1px_rgba(15,23,42,0.025)] transition duration-200 hover:border-blue-300 hover:bg-[#F1F4F8] hover:shadow-[0_8px_22px_rgba(15,23,42,0.12),0_0_0_1px_rgba(37,99,235,0.10)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-6"
                 >
                   <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-50 p-1">
                     <img src={tool.image} alt="" aria-hidden="true" width="56" height="56" loading="lazy" decoding="async" className="h-full w-full object-contain" />
