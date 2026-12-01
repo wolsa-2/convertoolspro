@@ -41,8 +41,8 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
   `,
   "image-resizer": `
     <h2>Resize images online</h2>
-    <p>PhotoSize Image Resizer changes image dimensions in pixels using browser-based processing. Enter the maximum width and height, and keep the aspect ratio enabled to fit the image within those dimensions without stretching it.</p>
-    <h2>How to resize an image</h2><ol><li>Select an image file.</li><li>Enter the target width and height in pixels.</li><li>Keep the aspect ratio option enabled to preserve proportions.</li><li>Resize and download the result.</li></ol>
+    <p>PhotoSize Image Resizer changes image dimensions using browser-based processing. Enter the maximum width and height in pixels, centimetres or inches; DPI is used to convert physical units to pixels. Enter the maximum width and height, and keep the aspect ratio enabled to fit the image within those dimensions without stretching it.</p>
+    <h2>How to resize an image</h2><ol><li>Select an image file.</li><li>Choose PX, CM or IN, then enter the target width and height. The selected DPI converts physical units to pixels.</li><li>Keep the aspect ratio option enabled to preserve proportions.</li><li>Resize and download the result.</li></ol>
     <h2>Choosing image dimensions</h2><p>Match the output dimensions to the destination. Avoid enlarging small images unnecessarily, because upscaling cannot restore detail that was not present in the original.</p>
   `,
   "image-cropper": `
