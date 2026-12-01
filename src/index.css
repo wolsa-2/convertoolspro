@@ -1228,3 +1228,21 @@ html.dark .ps-editorial-theme > footer {
   background: #070D18 !important;
   border-top-color: #2563EB !important;
 }
+
+/* Keep upload and primary action controls readable in every theme.
+   Tool-page label buttons inherit the global dark-mode label color unless
+   their foreground is explicitly restored here. */
+.photosize-tool-page label[class*="bg-blue-600"],
+.photosize-tool-page label[class*="bg-indigo-600"],
+.photosize-tool-page button[class*="bg-blue-600"],
+.photosize-tool-page button[class*="bg-indigo-600"] {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+.photosize-tool-page label[class*="bg-blue-600"] *,
+.photosize-tool-page label[class*="bg-indigo-600"] *,
+.photosize-tool-page button[class*="bg-blue-600"] *,
+.photosize-tool-page button[class*="bg-indigo-600"] * {
+  color: #FFFFFF !important;
+  fill: currentColor;
+}
