@@ -658,33 +658,33 @@ export default function App() {
 
       {/* Cookie Consent */}
       {showCookieConsent && (
-          <div className="fixed bottom-8 left-8 right-8 md:left-auto md:right-8 md:max-w-md bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xl rounded-3xl p-6 z-[60] space-y-4">
-            <div className="flex items-start gap-4">
-              <div className="w-10 h-10 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                <Shield size={20} />
+          <div className="fixed bottom-3 left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:w-[380px] max-h-[calc(100dvh-24px)] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xl rounded-2xl p-4 z-[60] space-y-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                <Shield size={18} />
               </div>
-              <div className="space-y-1">
-                <h2 className="font-bold text-slate-900 dark:text-white">Cookie Policy</h2>
-                <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <div className="space-y-1 min-w-0">
+                <h2 className="text-[17px] leading-5 font-bold text-slate-900 dark:text-white">Cookie Policy</h2>
+                <p className="text-[13px] leading-[1.45] text-slate-500 dark:text-slate-400">
                   Essential site storage keeps the website working. Optional analytics and advertising scripts are enabled only if you choose to accept them.
                 </p>
               </div>
             </div>
-            <div className="flex gap-3">
+            <div className="flex gap-2">
               <button
                 onClick={rejectCookies}
-                className="flex-1 py-3 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-sm font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-all font-sans"
+                className="flex-1 py-2.5 px-2 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-[13px] leading-5 font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-all font-sans"
               >
                 Reject Optional
               </button>
               <button
                 onClick={acceptCookies}
-                className="flex-1 py-3 bg-indigo-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-indigo-100 dark:shadow-none hover:bg-indigo-500 transition-all font-sans"
+                className="flex-1 py-2.5 px-2 bg-indigo-600 text-white rounded-xl text-[13px] leading-5 font-bold shadow-lg shadow-indigo-100 dark:shadow-none hover:bg-indigo-500 transition-all font-sans"
               >
                 Accept All
               </button>
             </div>
-            <button onClick={() => navigateTo('privacy')} className="text-xs font-semibold text-indigo-600 hover:underline">
+            <button onClick={() => navigateTo('privacy')} className="text-[13px] leading-5 font-semibold text-indigo-600 hover:underline">
               Read Privacy Policy
             </button>
           </div>
