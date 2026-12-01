@@ -21,6 +21,7 @@ export default function JpgToPdf() {
   const [images, setImages] = useState<ImageFile[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const [isConverting, setIsConverting] = useState(false);
+  const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [message, setMessage] = useState('');
   const [progress, setProgress] = useState('');
   const previewUrlsRef = useRef<Set<string>>(new Set());
@@ -33,7 +34,7 @@ export default function JpgToPdf() {
   }, []);
 
   const handleFiles = async (files: FileList | null) => {
-    if (!files || isConverting) return;
+    if (!files || isConverting || isLoadingFiles) return;
     const selectedFiles = Array.from(files).slice(0, MAX_JPG_COUNT);
     if (files.length > MAX_JPG_COUNT) setMessage('A maximum of 100 images can be added to one PDF. Extra files were skipped.');
     const validFiles = selectedFiles.filter(file =>
@@ -60,6 +61,7 @@ export default function JpgToPdf() {
     }
 
     const createdPreviewUrls: string[] = [];
+    setIsLoadingFiles(true);
     try {
       setProgress('Checking image dimensions…');
       let totalPixels = images.reduce((total, image) => total + image.width * image.height, 0);
@@ -99,13 +101,14 @@ export default function JpgToPdf() {
       setMessage(error instanceof Error ? error.message : 'One or more images could not be read.');
     } finally {
       setProgress('');
+      setIsLoadingFiles(false);
     }
   };
 
   const onDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
-    if (isConverting) return;
+    if (isConverting || isLoadingFiles) return;
     handleFiles(e.dataTransfer.files);
   }, [isConverting]);
 
@@ -226,7 +229,7 @@ export default function JpgToPdf() {
         </div>
         <h2 className="text-lg font-bold text-slate-900">Upload JPG Images</h2>
         <p className="text-slate-500 mt-1 mb-3 text-sm text-center">
-          Drag and drop multiple JPG files here, or click to select. Maximum 25 MB per file, 100 MB total and 40 megapixels per image.
+          Drag and drop multiple JPG files here, or click to select. Maximum 25 MB per file, 100 MB total, 40 megapixels per image and 60 megapixels per PDF.
         </p>
         <label className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-500 transition-all cursor-pointer flex items-center gap-2">
           <Plus size={18} />
@@ -236,7 +239,7 @@ export default function JpgToPdf() {
             className="hidden"
             accept="image/jpeg,.jpg,.jpeg"
             multiple
-            disabled={isConverting}
+            disabled={isConverting || isLoadingFiles}
             onChange={(e) => { void handleFiles(e.target.files); e.currentTarget.value = ''; }}
           />
         </label>
@@ -252,16 +255,16 @@ export default function JpgToPdf() {
               Selected Images ({images.length})
             </h4>
             <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={clearAll} disabled={isConverting} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 disabled:opacity-50">Clear all</button>
+            <button type="button" onClick={clearAll} disabled={isConverting || isLoadingFiles} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 disabled:opacity-50">Clear all</button>
             <button
               onClick={convertToPdf}
-              disabled={isConverting}
+              disabled={isConverting || isLoadingFiles}
               className={`px-6 py-3 bg-emerald-600 text-white rounded-xl font-bold shadow-lg shadow-emerald-100 hover:bg-emerald-500 transition-all flex items-center gap-2 ${
                 isConverting ? 'opacity-50 cursor-not-allowed' : ''
               }`}
             >
               <Download size={18} />
-              {isConverting ? 'Converting...' : 'Convert to PDF'}
+              {isConverting ? 'Converting...' : isLoadingFiles ? 'Loading images…' : 'Convert to PDF'}
             </button>
             </div>
           </div>
@@ -277,7 +280,7 @@ export default function JpgToPdf() {
                   <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button
                       onClick={() => moveImage(index, 'up')}
-                      disabled={isConverting || index === 0}
+                      disabled={isConverting || isLoadingFiles || index === 0}
                       className="p-2 bg-white/20 hover:bg-white/40 rounded-lg text-white disabled:opacity-30"
                       title="Move Up"
                     >
@@ -285,7 +288,7 @@ export default function JpgToPdf() {
                     </button>
                     <button
                       onClick={() => moveImage(index, 'down')}
-                      disabled={isConverting || index === images.length - 1}
+                      disabled={isConverting || isLoadingFiles || index === images.length - 1}
                       className="p-2 bg-white/20 hover:bg-white/40 rounded-lg text-white disabled:opacity-30"
                       title="Move Down"
                     >
@@ -293,7 +296,7 @@ export default function JpgToPdf() {
                     </button>
                     <button
                       onClick={() => removeImage(img.id)}
-                      disabled={isConverting}
+                      disabled={isConverting || isLoadingFiles}
                       className="p-2 bg-rose-500/80 hover:bg-rose-500 rounded-lg text-white disabled:opacity-40 disabled:cursor-not-allowed"
                       title="Remove"
                     >
