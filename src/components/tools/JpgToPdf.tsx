@@ -39,10 +39,11 @@ export default function JpgToPdf() {
     if (!remainingSlots) { setMessage('This PDF already contains the maximum of 100 images.'); return; }
     const selectedFiles = Array.from(files).slice(0, remainingSlots);
     if (files.length > remainingSlots) setMessage('A maximum of 100 images can be added to one PDF. Extra files were skipped.');
-    const validFiles = selectedFiles.filter(file =>
-      (file.type === 'image/jpeg' || file.type === 'image/jpg' || /\.jpe?g$/i.test(file.name)) &&
-      file.size > 0 && file.size <= MAX_JPG_FILE_BYTES
-    );
+    const validFiles = selectedFiles.filter(file => {
+      const validMime = file.type === 'image/jpeg' || file.type === 'image/jpg';
+      const validExtension = /\.jpe?g$/i.test(file.name);
+      return (validMime || (!file.type && validExtension)) && file.size > 0 && file.size <= MAX_JPG_FILE_BYTES;
+    });
     if (validFiles.length !== selectedFiles.length) {
       setMessage('Only valid JPG/JPEG images up to 25 MB each are accepted. Unsupported or oversized files were skipped.');
     }
