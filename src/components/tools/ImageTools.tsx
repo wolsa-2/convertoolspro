@@ -564,7 +564,6 @@ export default function ImageTools({ toolId }: Props) {
                 <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
               </span>
             </label>
-            <div className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">
           </div>
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
