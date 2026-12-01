@@ -525,7 +525,7 @@ export default function App() {
 
             <button
               type="button"
-              className="md:hidden p-2 text-slate-600"
+              className="md:hidden inline-flex h-9 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation"
