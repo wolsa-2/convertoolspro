@@ -426,72 +426,100 @@ export default function App() {
 
   const renderHome = () => {
     return (
-      <div className="space-y-12 pb-12">
-        <section className="ps-hero overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/photosize-brand-hero.svg"
-            alt="PhotoSize — Free online image tools made simple"
-            width="720"
-            height="405"
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            className="block h-auto w-full"
-          />
-          <div className="flex flex-col justify-center gap-3 bg-white px-5 py-5 sm:flex-row">
-            <button onClick={() => navigateToTools('All Tools')} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:bg-blue-700">
-              Explore all tools <ArrowRight size={17} />
-            </button>
-            <button onClick={() => navigateToTools('Image')} className="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50">
-              Browse image tools
-            </button>
+      <div className="space-y-8 pb-10">
+        <section className="mx-auto max-w-4xl space-y-3 text-center">
+          <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">Free online image tools</span>
+          <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Simple tools for your images</h1>
+          <p className="mx-auto max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
+            Resize, compress, crop and convert images online. Choose a tool and get started in your browser.
+          </p>
+          <div className="relative mx-auto w-full max-w-2xl pt-2">
+            <Search size={18} className="absolute left-4 top-[calc(50%+4px)] -translate-y-1/2 text-slate-400" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search image tools..."
+              aria-label="Search image tools"
+              className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+            />
           </div>
         </section>
 
-        <section id="all-tools" className="scroll-mt-36 space-y-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div><span className="text-xs font-bold uppercase tracking-[.18em] text-blue-600">PhotoSize directory</span><h2 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Find the right tool</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Browse the currently available tools by category or search by name.</p></div>
-            <div className="relative w-full lg:max-w-sm"><Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" /><input type="search" value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} placeholder="Search all tools..." aria-label="Search all tools" className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-4 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100" /></div>
+        <section id="all-tools" className="scroll-mt-28 space-y-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Choose a tool</h2>
+              <p className="mt-1 text-sm text-slate-500">Find the right tool for your task.</p>
+            </div>
+            <span className="text-xs font-medium text-slate-500" aria-live="polite">{visibleTools.length} {visibleTools.length === 1 ? 'tool' : 'tools'} available</span>
           </div>
-          <div className="flex gap-2 overflow-x-auto pb-2">
+
+          <div className="flex gap-2 overflow-x-auto pb-1">
             {(['All Tools', ...CATEGORIES] as Array<'All Tools' | Category>).map((category) => (
-              <button key={category} onClick={() => setActiveSection(category)} className={cn("shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition", activeSection === category ? "border-blue-600 bg-blue-600 text-white shadow-sm" : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-700")}>{category}</button>
+              <button
+                key={category}
+                type="button"
+                onClick={() => setActiveSection(category)}
+                aria-pressed={activeSection === category}
+                className={cn(
+                  "shrink-0 rounded-lg border px-4 py-2 text-sm font-medium transition-colors",
+                  activeSection === category
+                    ? "border-blue-600 bg-blue-600 text-white"
+                    : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700"
+                )}
+              >
+                {category}
+              </button>
             ))}
           </div>
-          <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3">
-            <div className="flex items-center gap-2 text-sm text-slate-600"><span className="h-2 w-2 rounded-full bg-emerald-500" /><span>{activeSection === 'All Tools' ? 'All categories' : activeSection} <span className="text-slate-400">/</span> Available tools</span></div>
-            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold tabular-nums text-slate-600">{visibleTools.length} tools</span>
-          </div>
+
           {visibleTools.length ? (
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3 sm:gap-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {visibleTools.map((tool) => (
                 <button
                   key={tool.id}
                   type="button"
-                  aria-label={`Try ${tool.name}`}
+                  aria-label={`Open ${tool.name}`}
                   onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
+                  className="group flex min-h-[76px] items-center gap-3 rounded-xl border border-slate-200 bg-white p-3.5 text-left shadow-sm transition-all duration-200 hover:border-blue-300 hover:shadow-md focus:outline-none focus:ring-4 focus:ring-blue-100 active:scale-[0.99] sm:min-h-[82px] sm:p-4"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm transition-transform group-hover:scale-110">
-                    <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-50 ring-1 ring-slate-100">
+                    <img src={tool.image} alt="" aria-hidden="true" width="40" height="40" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                   </span>
-                  <span className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</span>
+                  <span className="min-w-0 flex-1 text-sm font-semibold leading-5 text-slate-800 sm:text-base">{tool.name}</span>
+                  <ArrowRight size={15} className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" />
                 </button>
               ))}
             </div>
-          ) : <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center"><Search size={25} className="mx-auto text-slate-400" /><p className="mt-3 font-semibold text-slate-800">No matching tools</p><p className="mt-1 text-sm text-slate-500">Try a different search or category.</p></div>}
+          ) : (
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+              <Search size={24} className="mx-auto text-slate-400" />
+              <p className="mt-3 font-semibold text-slate-800">No matching tools</p>
+              <p className="mt-1 text-sm text-slate-500">Try a different search or category.</p>
+            </div>
+          )}
         </section>
 
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
-          <img
-            src="/photosize-how-it-works.svg"
-            alt="PhotoSize workflow: choose a tool, add your content, and get your result"
-            width="1600"
-            height="864"
-            loading="lazy"
-            decoding="async"
-            className="block h-auto w-full"
-          />
+        <section className="border-y border-slate-200 bg-white py-6 sm:rounded-2xl sm:border sm:px-6">
+          <div className="mb-5 text-center">
+            <h2 className="text-lg font-semibold tracking-tight text-slate-900">How PhotoSize works</h2>
+            <p className="mt-1 text-sm text-slate-500">Three simple steps to get your result.</p>
+          </div>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="flex items-center gap-3 sm:flex-col sm:text-center">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">01</span>
+              <div><h3 className="text-sm font-semibold text-slate-800">Choose a tool</h3><p className="mt-1 text-xs leading-5 text-slate-500">Select the image tool you need.</p></div>
+            </div>
+            <div className="flex items-center gap-3 sm:flex-col sm:text-center">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">02</span>
+              <div><h3 className="text-sm font-semibold text-slate-800">Add your image</h3><p className="mt-1 text-xs leading-5 text-slate-500">Upload your file and adjust the options.</p></div>
+            </div>
+            <div className="flex items-center gap-3 sm:flex-col sm:text-center">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-50 text-sm font-semibold text-blue-700">03</span>
+              <div><h3 className="text-sm font-semibold text-slate-800">Get your result</h3><p className="mt-1 text-xs leading-5 text-slate-500">Process and download your finished file.</p></div>
+            </div>
+          </div>
         </section>
       </div>
     );
