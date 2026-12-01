@@ -184,10 +184,11 @@ export default function ImageTools({ toolId }: Props) {
     if (!files || busy || loadingFiles) return;
     const selected = Array.from(files).slice(0, bulk ? MAX_BATCH_FILES : 1);
     if (files.length > (bulk ? MAX_BATCH_FILES : 1)) setMessage('A maximum of ' + (bulk ? MAX_BATCH_FILES : 1) + ' file(s) can be processed at once. Extra files were skipped.');
-    const supported = selected.filter(file =>
-      ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
-      /\.(jpe?g|png|webp)$/i.test(file.name)
-    );
+    const supported = selected.filter(file => {
+      const validMime = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
+      const validExtension = /\.(jpe?g|png|webp)$/i.test(file.name);
+      return validMime || (!file.type && validExtension);
+    });
     if (supported.length !== selected.length) setMessage('Some files were skipped. Choose JPG, PNG or WebP images only.');
     const limited = bulk ? supported : supported.slice(0, 1);
     const sizeValid = limited.filter(file => file.size > 0 && file.size <= MAX_FILE_BYTES);
