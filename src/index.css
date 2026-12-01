@@ -990,29 +990,55 @@ html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
 }
 
 
-/* Global Button 162 press interaction — preserve each button's existing brand color. */
-button:not(:disabled) {
-  box-shadow:
-    0 -6px 10px rgb(255 255 255 / 22%),
-    0 4px 15px rgb(0 0 0 / 15%);
-  transition: box-shadow .5s ease, transform .5s ease;
+/* PhotoSize interaction system: restrained Press Scale + Soft Blue Glow. */
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+) {
+  transform: translateZ(0);
+  transition:
+    transform 140ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+  -webkit-tap-highlight-color: transparent;
 }
-button:not(:disabled):hover {
-  box-shadow: 0 2px 0 rgb(0 0 0 / 15%);
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+):hover {
+  box-shadow: 0 0 0 3px rgb(0 102 204 / 8%), 0 5px 16px rgb(0 102 204 / 12%);
 }
-button:not(:disabled):active {
-  box-shadow:
-    0 0 1px #888,
-    0 1px 0 #fff,
-    0 0 0 #c0c0c0,
-    0 0 30px rgb(68 68 68 / 15%),
-    2px 2px 4px rgb(68 68 68 / 25%),
-    -2px 2px 4px rgb(68 68 68 / 25%),
-    0 0 4px rgb(68 68 68 / 25%);
-  transform: translateY(4px);
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+):active {
+  transform: scale(.97);
+  box-shadow: 0 0 0 3px rgb(0 102 204 / 13%), 0 2px 8px rgb(0 102 204 / 16%);
+}
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+):focus-visible {
+  outline: 2px solid rgb(0 102 204 / 65%);
+  outline-offset: 3px;
 }
 @media (prefers-reduced-motion: reduce) {
-  button:not(:disabled) { transition: none; }
+  :where(
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    a[class*="bg-blue-"],
+    a[class*="bg-indigo-"]
+  ) {
+    transition: none;
+  }
 }
 
 
