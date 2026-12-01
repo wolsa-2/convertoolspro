@@ -39,6 +39,7 @@ const createZipBlob = async (files: OutputFile[]) => {
     localView.setUint16(4, 20, true);
     localView.setUint16(6, 0x0800, true);
     localView.setUint16(8, 0, true);
+    localView.setUint16(12, 0x21, true);
     localView.setUint32(14, crc, true);
     localView.setUint32(18, data.length, true);
     localView.setUint32(22, data.length, true);
@@ -53,6 +54,7 @@ const createZipBlob = async (files: OutputFile[]) => {
     view.setUint16(6, 20, true);
     view.setUint16(8, 0x0800, true);
     view.setUint16(10, 0, true);
+    view.setUint16(14, 0x21, true);
     view.setUint32(16, crc, true);
     view.setUint32(20, data.length, true);
     view.setUint32(24, data.length, true);
@@ -190,8 +192,7 @@ export default function ImageTools({ toolId }: Props) {
     const limited = bulk ? supported : supported.slice(0, 1);
     const sizeValid = limited.filter(file => file.size > 0 && file.size <= MAX_FILE_BYTES);
     if (sizeValid.length !== limited.length) setMessage('Files over 25 MB or empty files were skipped.');
-    const existingBytes = bulk ? 0 : 0;
-    let totalBytes = existingBytes;
+    let totalBytes = 0;
     const accepted: File[] = [];
     for (const file of sizeValid) {
       if (totalBytes + file.size > MAX_TOTAL_BYTES) continue;
