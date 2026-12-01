@@ -433,17 +433,7 @@ export default function App() {
           <p className="mx-auto max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
             Resize, compress, crop and convert images online. Choose a tool and get started in your browser.
           </p>
-          <div className="relative mx-auto w-full max-w-2xl pt-2">
-            <Search size={18} className="absolute left-4 top-[calc(50%+4px)] -translate-y-1/2 text-slate-400" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search image tools..."
-              aria-label="Search image tools"
-              className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-11 pr-4 text-sm text-slate-800 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
-            />
-          </div>
+
         </section>
 
         <section id="all-tools" className="scroll-mt-28 space-y-4">
@@ -453,25 +443,6 @@ export default function App() {
               <p className="mt-1 text-sm text-slate-500">Find the right tool for your task.</p>
             </div>
             <span className="text-xs font-medium text-slate-500" aria-live="polite">{visibleTools.length} {visibleTools.length === 1 ? 'tool' : 'tools'} available</span>
-          </div>
-
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {(['All Tools', ...CATEGORIES] as Array<'All Tools' | Category>).map((category) => (
-              <button
-                key={category}
-                type="button"
-                onClick={() => setActiveSection(category)}
-                aria-pressed={activeSection === category}
-                className={cn(
-                  "shrink-0 rounded-lg border px-4 py-2 text-sm font-medium transition-colors",
-                  activeSection === category
-                    ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:text-blue-700"
-                )}
-              >
-                {category}
-              </button>
-            ))}
           </div>
 
           {visibleTools.length ? (
@@ -491,12 +462,6 @@ export default function App() {
                   <ArrowRight size={15} className="shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-blue-600" />
                 </button>
               ))}
-            </div>
-          ) : (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-              <Search size={24} className="mx-auto text-slate-400" />
-              <p className="mt-3 font-semibold text-slate-800">No matching tools</p>
-              <p className="mt-1 text-sm text-slate-500">Try a different search or category.</p>
             </div>
           )}
         </section>
@@ -541,27 +506,6 @@ export default function App() {
                 className="h-12 w-12 shrink-0 rounded-2xl shadow-sm ring-1 ring-[#E8E2DA]"
               />
               <span className="text-2xl font-black tracking-tight text-[#20242B] dark:text-white">PhotoSize</span>
-            </div>
-
-            <div className="hidden md:flex items-center flex-1 max-w-md mx-8">
-              <div className="relative w-full">
-                <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                <input 
-                  type="text"
-                  placeholder="Search image tools..."
-                  className="w-full pl-11 pr-4 py-3 bg-[#F8F9FF] dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-xl focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-sm dark:text-white"
-                  value={searchQuery}
-                  onChange={(e) => {
-                    const query = e.target.value;
-                    if (currentPage !== 'home' || activeTool) {
-                      navigateTo('home');
-                      setSearchQuery(query);
-                    } else {
-                      setSearchQuery(query);
-                    }
-                  }}
-                />
-              </div>
             </div>
 
             <div className="hidden md:flex items-center gap-6">
