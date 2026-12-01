@@ -119,7 +119,7 @@ main { min-height: 60vh; }
 #all-tools input[type="search"] { border-color: var(--ps-border); border-radius: 999px; min-height: 48px; }
 #all-tools > div:nth-of-type(3) { border-color: var(--ps-border); border-radius: 12px; box-shadow: none; }
 #all-tools .grid > button {
-  min-height: 164px;
+  min-height: 0 !important;
   border-color: var(--ps-border) !important;
   border-radius: var(--ps-radius-card) !important;
   box-shadow: none !important;
