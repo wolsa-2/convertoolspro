@@ -35,8 +35,10 @@ export default function JpgToPdf() {
 
   const handleFiles = async (files: FileList | null) => {
     if (!files || isConverting || isLoadingFiles) return;
-    const selectedFiles = Array.from(files).slice(0, MAX_JPG_COUNT);
-    if (files.length > MAX_JPG_COUNT) setMessage('A maximum of 100 images can be added to one PDF. Extra files were skipped.');
+    const remainingSlots = Math.max(0, MAX_JPG_COUNT - images.length);
+    if (!remainingSlots) { setMessage('This PDF already contains the maximum of 100 images.'); return; }
+    const selectedFiles = Array.from(files).slice(0, remainingSlots);
+    if (files.length > remainingSlots) setMessage('A maximum of 100 images can be added to one PDF. Extra files were skipped.');
     const validFiles = selectedFiles.filter(file =>
       (file.type === 'image/jpeg' || file.type === 'image/jpg' || /\.jpe?g$/i.test(file.name)) &&
       file.size > 0 && file.size <= MAX_JPG_FILE_BYTES
@@ -110,7 +112,7 @@ export default function JpgToPdf() {
     setIsDragging(false);
     if (isConverting || isLoadingFiles) return;
     handleFiles(e.dataTransfer.files);
-  }, [isConverting]);
+  }, [isConverting, isLoadingFiles, images.length]);
 
   const removeImage = (id: string) => {
     const image = images.find(img => img.id === id);
@@ -144,7 +146,7 @@ export default function JpgToPdf() {
   };
 
   const convertToPdf = async () => {
-    if (images.length === 0 || conversionLockRef.current) return;
+    if (images.length === 0 || isLoadingFiles || conversionLockRef.current) return;
     conversionLockRef.current = true;
     setIsConverting(true);
     setMessage('');
@@ -282,7 +284,7 @@ export default function JpgToPdf() {
                       onClick={() => moveImage(index, 'up')}
                       disabled={isConverting || isLoadingFiles || index === 0}
                       className="p-2 bg-white/20 hover:bg-white/40 rounded-lg text-white disabled:opacity-30"
-                      title="Move Up"
+                      aria-label={`Move ${img.name} up`} title="Move Up"
                     >
                       <MoveUp size={18} />
                     </button>
@@ -290,7 +292,7 @@ export default function JpgToPdf() {
                       onClick={() => moveImage(index, 'down')}
                       disabled={isConverting || isLoadingFiles || index === images.length - 1}
                       className="p-2 bg-white/20 hover:bg-white/40 rounded-lg text-white disabled:opacity-30"
-                      title="Move Down"
+                      aria-label={`Move ${img.name} down`} title="Move Down"
                     >
                       <MoveDown size={18} />
                     </button>
@@ -298,7 +300,7 @@ export default function JpgToPdf() {
                       onClick={() => removeImage(img.id)}
                       disabled={isConverting || isLoadingFiles}
                       className="p-2 bg-rose-500/80 hover:bg-rose-500 rounded-lg text-white disabled:opacity-40 disabled:cursor-not-allowed"
-                      title="Remove"
+                      aria-label={`Remove ${img.name}`} title="Remove"
                     >
                       <Trash2 size={18} />
                     </button>
@@ -309,7 +311,7 @@ export default function JpgToPdf() {
                 </div>
                 <div className="min-w-0">
                   <p className="text-sm font-bold text-slate-900 truncate" title={img.name}>{img.name}</p>
-                  <p className="text-xs text-slate-400">{img.size}</p>
+                  <p className="text-xs text-slate-400">{img.width.toLocaleString()} × {img.height.toLocaleString()} px · {img.size}</p>
                 </div>
               </div>
             ))}
