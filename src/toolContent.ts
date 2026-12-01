@@ -1,16 +1,16 @@
 export const TOOLS_SEO_CONTENT: Record<string, string> = {
   "jpg-to-pdf": `
     <h2>About JPG to PDF</h2>
-    <p>Consolidating multiple images into a single PDF document is a common task for professional and personal organization. Our tool allows you to merge multiple JPG or PNG files into a clean, high-quality PDF in seconds.</p>
+    <p>Consolidating multiple images into a single PDF document is a common task for professional and personal organization. Our tool allows you to merge multiple JPG/JPEG files into a clean, high-quality PDF in seconds.</p>
     
     <h2>How to Use the JPG to PDF Tool</h2>
     <ol>
-      <li>Select or drag and drop multiple image files into the tool.</li>
+      <li>Select or drag and drop multiple JPG/JPEG files into the tool (up to 25 MB each and 100 MB total).</li>
       <li>Use the "Move Up" or "Move Down" buttons to arrange the images in your desired order.</li>
-      <li>Remove any unwanted images from the list.</li>
+      <li>Use the Remove control to delete unwanted images, or Clear all to start over.</li>
       <li>Click the "Convert to PDF" button to generate the document.</li>
       <li>The PDF will be generated locally and downloaded automatically.</li>
-      <li>Clear the tool to start a new conversion project.</li>
+      <li>Use Clear all to start a new conversion project.</li>
     </ol>
 
     <h2>Example Use Cases</h2>
@@ -24,7 +24,7 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
     <h2>Frequently Asked Questions</h2>
     <div class="faq-item">
       <h3>Is there a limit to the number of images?</h3>
-      <p>There is no hard limit, but processing hundreds of high-resolution images at once may require more system memory. For most tasks, it is extremely fast.</p>
+      <p>Each image must be 25 MB or smaller, the total selected file size is limited to 100 MB, and each image is limited to 40 megapixels. The browser may need additional memory while decoding images.</p>
     </div>
     <div class="faq-item">
       <h3>Are my photos private?</h3>
@@ -47,8 +47,8 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
   `,
   "image-cropper": `
     <h2>Crop images online</h2>
-    <p>PhotoSize Image Cropper trims an image to a selected aspect ratio and output size in your browser. The current crop workflow uses a centred crop based on the width and height you enter.</p>
-    <h2>How to crop an image</h2><ol><li>Select an image.</li><li>Enter the desired output width and height.</li><li>Review the centred crop ratio and process the image.</li><li>Download and inspect the cropped result.</li></ol>
+    <p>PhotoSize Image Cropper trims an image to a selected aspect ratio and output size in your browser. Draw a crop area with your finger or mouse, move it, and resize it with the corner and edge handles. The output can preserve the selected crop ratio or stretch to the requested dimensions.</p>
+    <h2>How to crop an image</h2><ol><li>Select an image.</li><li>Draw or adjust the crop selection, then choose the output width and height.</li><li>Review the selected area and choose whether to preserve its aspect ratio or stretch it.</li><li>Download and inspect the cropped result.</li></ol>
     <h2>When to crop</h2><p>Crop to remove unwanted edges, prepare a consistent thumbnail ratio or focus attention on the subject. Keep the original if you may need a different crop later.</p>
   `,
   "image-converter": `
@@ -59,7 +59,7 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
   `,
   "bulk-image-resizer": `
     <h2>Resize multiple images in bulk</h2>
-    <p>PhotoSize Bulk Image Resizer processes multiple image files with a consistent maximum width and height. Files are processed locally in your browser and downloaded individually.</p>
+    <p>PhotoSize Bulk Image Resizer processes multiple image files with a consistent maximum width and height. Files are processed locally in your browser and delivered together in one ZIP download. Each file is limited to 25 MB, each image to 40 megapixels, and each batch to 100 MB / 100 megapixels.</p>
     <h2>How to resize images in bulk</h2><ol><li>Select multiple JPG, PNG or WebP files.</li><li>Set the target maximum width and height.</li><li>Keep aspect ratio enabled to avoid stretching.</li><li>Start processing and save the downloaded resized files.</li></ol>
     <h2>Bulk resizing tips</h2><p>Use a shared target size that suits the destination. Large batches may use substantial device memory, so process smaller groups if your browser or device slows down. Keep originals until every output has been checked.</p>
   `,
@@ -95,7 +95,7 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
     { question: "Does resizing improve image quality?", answer: "No. Resizing changes pixel dimensions and cannot restore missing detail." }
   ],
   "image-cropper": [
-    { question: "How is the crop selected?", answer: "The current crop workflow creates a centred crop using the width-to-height ratio you enter." },
+    { question: "How is the crop selected?", answer: "You can draw, move and resize the crop selection manually. Preserve mode avoids stretching; stretch mode uses the exact output dimensions." },
     { question: "Will the original image be changed?", answer: "No. The tool creates a new downloadable output and leaves your original file unchanged." }
   ],
   "image-converter": [
@@ -104,6 +104,6 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
   ],
   "bulk-image-resizer": [
     { question: "Can I resize multiple images together?", answer: "Yes. Select multiple image files and apply the same maximum width and height to each." },
-    { question: "How are the resized files delivered?", answer: "The browser downloads the processed images individually." }
+    { question: "How are the resized files delivered?", answer: "Processed images are packed into a single ZIP download to make batch saving more reliable on mobile devices." }
   ],
 };
