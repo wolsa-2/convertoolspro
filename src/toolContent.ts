@@ -59,7 +59,7 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
   `,
   "bulk-image-resizer": `
     <h2>Resize multiple images in bulk</h2>
-    <p>PhotoSize Bulk Image Resizer processes multiple image files with a consistent maximum width and height. Files are processed locally in your browser and delivered together in one ZIP download. Each file is limited to 25 MB, each image to 40 megapixels, and each batch to 100 MB / 100 megapixels.</p>
+    <p>PhotoSize Bulk Image Resizer processes multiple image files with a consistent maximum width and height. Files are processed locally in your browser and delivered together in one ZIP download. Each file is limited to 25 MB, each image to 40 megapixels, and each batch to 100 MB / 50 megapixels.</p>
     <h2>How to resize images in bulk</h2><ol><li>Select multiple JPG, PNG or WebP files.</li><li>Set the target maximum width and height.</li><li>Keep aspect ratio enabled to avoid stretching.</li><li>Start processing and save the downloaded resized files.</li></ol>
     <h2>Bulk resizing tips</h2><p>Use a shared target size that suits the destination. Large batches may use substantial device memory, so process smaller groups if your browser or device slows down. Keep originals until every output has been checked.</p>
   `,
@@ -74,7 +74,7 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
   "jpg-to-pdf": [
     {
       question: "Is there a limit to the number of images?",
-      answer: "There is no hard limit, though processing hundreds of high-res images at once may require more system RAM."
+      answer: "The tool accepts up to 100 images, with a maximum of 25 MB per image, 100 MB total file size, 40 megapixels per image and 60 megapixels total per PDF. Browser memory use can still vary by device."
     },
     {
       question: "Can I reorder images?",
