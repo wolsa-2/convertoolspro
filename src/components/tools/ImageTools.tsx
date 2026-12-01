@@ -182,7 +182,7 @@ export default function ImageTools({ toolId }: Props) {
     const selected = Array.from(files);
     const supported = selected.filter(file =>
       ['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
-      /\\.(jpe?g|png|webp)$/i.test(file.name)
+      /\.(jpe?g|png|webp)$/i.test(file.name)
     );
     if (supported.length !== selected.length) setMessage('Some files were skipped. Choose JPG, PNG or WebP images only.');
     const limited = bulk ? supported : supported.slice(0, 1);
@@ -258,7 +258,7 @@ export default function ImageTools({ toolId }: Props) {
   };
 
   const cropPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-    if (!images[0]) return;
+    if (!images[0] || busy || loadingFiles) return;
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
     const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
@@ -277,6 +277,7 @@ export default function ImageTools({ toolId }: Props) {
   };
 
   const cropPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (busy || loadingFiles) return;
     const drag = cropDrag.current;
     if (!drag) return;
     const bounds = event.currentTarget.getBoundingClientRect();
@@ -366,13 +367,17 @@ export default function ImageTools({ toolId }: Props) {
     setMessage('');
     const outputFiles: OutputFile[] = [];
     try {
+      const usedNames = new Map<string, number>();
       for (let i = 0; i < images.length; i++) {
         setProgress('Processing image ' + (i + 1) + ' of ' + images.length + '…');
         const blob = await processImage(images[i]);
         const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
-        const original = images[i].file.name.replace(/\\.[^.]+$/, '');
+        const original = images[i].file.name.replace(/\.[^.]+$/, '');
         const suffix = bulk ? '-resized' : crop ? '-cropped' : convert ? '-converted' : '-compressed';
-        outputFiles.push({ name: original + suffix + '.' + ext, blob });
+        const baseName = original + suffix;
+        const duplicateCount = usedNames.get(baseName.toLowerCase()) || 0;
+        usedNames.set(baseName.toLowerCase(), duplicateCount + 1);
+        outputFiles.push({ name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext, blob });
       }
 
       if (bulk) {
@@ -446,18 +451,31 @@ export default function ImageTools({ toolId }: Props) {
                     aria-label="Selected crop area. Drag inside to move; drag handles to resize."
                   >
                     {['nw','n','ne','e','se','s','sw','w'].map(handle => (
-                      <span
+                      <button
+                        type="button"
                         key={handle}
                         data-crop-handle={handle}
-                        className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
+                        aria-label={`Resize crop selection from ${handle} handle`}
+                        disabled={busy || loadingFiles}
+                        onKeyDown={event => {
+                          if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                          event.preventDefault();
+                          const step = event.shiftKey ? 5 : 1;
+                          setCropRect(rect => ({
+                            ...rect,
+                            x: Math.max(0, Math.min(100 - rect.w, rect.x + (event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0))),
+                            y: Math.max(0, Math.min(100 - rect.h, rect.y + (event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0))),
+                          }));
+                        }}
+                        className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white p-0 shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
                         style={{ cursor: handle + '-resize' }}
-                      />
+                      ></button>
                     ))}
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>Drag inside to move · Drag handles to resize · Touch supported</span>
-                  <button type="button" onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50">Reset crop</button>
+                  <button type="button" disabled={busy || loadingFiles} onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50">Reset crop</button>
                 </div>
               </div>
             ) : (
@@ -485,7 +503,7 @@ export default function ImageTools({ toolId }: Props) {
 
           <label className="block space-y-1.5 text-sm font-semibold text-slate-700">
             Measurement Unit
-            <select value={unit} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
               <option value="px">Pixels (PX)</option>
               <option value="cm">Centimetres (CM)</option>
               <option value="in">Inches (IN)</option>
@@ -494,42 +512,42 @@ export default function ImageTools({ toolId }: Props) {
 
           <div className="grid grid-cols-[minmax(0,1fr)_38px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2.5 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2.5 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
-            <button type="button" onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
+            <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
               {keepRatio ? <Lock size={16} /> : <Unlock size={16} />}
             </button>
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Height
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2.5 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2.5 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
           </div>
 
           <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Resolution
             <span className="relative block">
-              <input type="number" min="1" max="2400" value={dpi} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 px-3 py-2.5 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 px-3 py-2.5 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">DPI</span>
             </span>
           </label>
 
           <div className="grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
-              <select value={format} onChange={e => setFormat(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
+              <select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
                 <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
               </select>
             </label>
-            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Quality
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Quality (JPG/WebP)
               <span className="relative block">
-                <input type="number" min="1" max="100" value={Math.round(quality * 100)} onChange={e => setQuality(Math.max(0.01, Math.min(1, (Number(e.target.value) || 1) / 100)))} className="w-full rounded-md border border-slate-200 px-2 py-2.5 pr-7 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+                <input type="number" min="1" max="100" value={Math.round(quality * 100)} disabled={busy || loadingFiles} onChange={e => setQuality(Math.max(0.01, Math.min(1, (Number(e.target.value) || 1) / 100)))} className="w-full rounded-md border border-slate-200 px-2 py-2.5 pr-7 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
                 <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
               </span>
             </label>
             <div className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">
               Background
               <div className="flex h-[42px] items-center gap-2">
-                <button type="button" onClick={() => setBackground('white')} aria-label="White background" aria-pressed={background === 'white'} className={`h-7 w-7 rounded-full border-2 bg-white ${background === 'white' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
-                <button type="button" onClick={() => setBackground('black')} aria-label="Black background" aria-pressed={background === 'black'} className={`h-7 w-7 rounded-full border-2 bg-black ${background === 'black' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
+                <button type="button" disabled={busy || loadingFiles} onClick={() => setBackground('white')} aria-label="White background" aria-pressed={background === 'white'} className={`h-7 w-7 rounded-full border-2 bg-white ${background === 'white' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
+                <button type="button" disabled={busy || loadingFiles} onClick={() => setBackground('black')} aria-label="Black background" aria-pressed={background === 'black'} className={`h-7 w-7 rounded-full border-2 bg-black ${background === 'black' ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-300'}`} />
               </div>
-              <button type="button" onClick={() => setBackground('transparent')} className={`text-xs font-medium ${background === 'transparent' ? 'text-blue-700' : 'text-slate-500 hover:text-blue-600'}`}>Transparent</button>
+              <button type="button" disabled={busy || loadingFiles} onClick={() => setBackground('transparent')} className={`text-xs font-medium ${background === 'transparent' ? 'text-blue-700' : 'text-slate-500 hover:text-blue-600'}`}>Transparent</button>
             </div>
           </div>
 
@@ -561,7 +579,7 @@ export default function ImageTools({ toolId }: Props) {
       {(toolId === 'image-compressor' || convert) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} onChange={e => setFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
-          <label className="space-y-1 text-sm font-medium text-slate-700">Quality: {Math.round(quality * 100)}%<input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))} className="w-full" /></label>
+          <label className="space-y-1 text-sm font-medium text-slate-700">Quality: {Math.round(quality * 100)}%<input type="range" min="0.2" max="1" step="0.05" value={quality} disabled={busy || loadingFiles} onChange={e => setQuality(Number(e.target.value))} className="w-full" /></label>
         </div>
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
