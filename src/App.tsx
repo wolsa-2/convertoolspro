@@ -49,6 +49,13 @@ import { Suspense } from 'react';
 
 type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | '404';
 
+const readStorage = (key: string): string | null => {
+  try { return localStorage.getItem(key); } catch { return null; }
+};
+const writeStorage = (key: string, value: string) => {
+  try { localStorage.setItem(key, value); } catch { /* Storage may be unavailable in restricted browser contexts. */ }
+};
+
 const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
   let pathname = window.location.pathname;
   while (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
@@ -92,13 +99,13 @@ export default function App() {
   const [openMegaMenu, setOpenMegaMenu] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('theme') === 'dark';
+    return readStorage('theme') === 'dark';
   });
   const [showCookieConsent, setShowCookieConsent] = useState(() => {
-    const savedConsent = localStorage.getItem('cookie-consent');
+    const savedConsent = readStorage('cookie-consent');
     // Preserve consent already granted by earlier PhotoSize versions.
     if (savedConsent === 'true') {
-      localStorage.setItem('cookie-consent', 'accepted');
+      writeStorage('cookie-consent', 'accepted');
     }
     return !savedConsent;
   });
@@ -106,10 +113,10 @@ export default function App() {
   useEffect(() => {
     if (isDarkMode) {
       document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
+      writeStorage('theme', 'dark');
     } else {
       document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+      writeStorage('theme', 'light');
     }
   }, [isDarkMode]);
 
@@ -233,14 +240,14 @@ export default function App() {
   };
 
   const rejectCookies = () => {
-    localStorage.setItem('cookie-consent', 'rejected');
+    writeStorage('cookie-consent', 'rejected');
     // Reload so any optional scripts loaded during an earlier accepted session
     // are no longer active in the new page session.
     window.location.reload();
   };
 
   useEffect(() => {
-    if (localStorage.getItem('cookie-consent') !== 'accepted') return;
+    if (readStorage('cookie-consent') !== 'accepted') return;
     const trackingWindow = window as Window & {
       dataLayer?: unknown[];
       gtag?: (...args: unknown[]) => void;
@@ -584,6 +591,10 @@ export default function App() {
               <button onClick={() => navigateTo('blog')} className="p-4 text-left font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">Blog</button>
               <button onClick={() => navigateTo('about')} className="p-4 text-left font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">About</button>
               <button onClick={() => navigateTo('contact')} className="p-4 text-left font-bold text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl">Contact</button>
+              <button type="button" onClick={() => setIsDarkMode(value => !value)} className="flex items-center gap-3 rounded-xl p-4 text-left font-semibold text-slate-600 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800">
+                {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
+                {isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              </button>
               <button onClick={() => navigateToTools('All Tools')} className="p-4 text-left font-bold text-blue-700 hover:bg-blue-50 rounded-xl">All Tools</button>
               {CATEGORIES.map(category => <button key={category} onClick={() => navigateToTools(category)} className="p-4 text-left font-semibold text-slate-600 hover:bg-slate-50 rounded-xl">{category} Tools</button>)}
             </div>
