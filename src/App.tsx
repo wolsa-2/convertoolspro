@@ -468,7 +468,7 @@ export default function App() {
                 <button
                   key={tool.id}
                   type="button"
-                  aria-label={`Open ${tool.name}`}
+                  aria-label={`Try ${tool.name}`}
                   onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                   className="group flex min-h-48 w-full items-start gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-5 text-left shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-6"
                 >
@@ -478,7 +478,7 @@ export default function App() {
                   <span className="flex min-w-0 flex-1 flex-col items-start">
                     <span className="block text-xl font-extrabold leading-7 tracking-tight text-slate-900 transition group-hover:text-blue-700 sm:text-2xl">{tool.name}</span>
                     <span className="mt-4 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-2.5 text-base font-bold text-white shadow-sm transition group-hover:bg-blue-700 group-hover:shadow-md">
-                      Open tool <ArrowRight size={18} className="transition group-hover:translate-x-1" />
+                      Try Now <ArrowRight size={18} className="transition group-hover:translate-x-1" />
                     </span>
                   </span>
                 </button>
