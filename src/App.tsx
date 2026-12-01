@@ -463,7 +463,7 @@ export default function App() {
                 </button>
               ))}
             </div>
-          )}
+          ) : null}
         </section>
 
         <section className="border-y border-slate-200 bg-white py-6 sm:rounded-2xl sm:border sm:px-6">
