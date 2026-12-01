@@ -574,7 +574,7 @@ export default function ImageTools({ toolId }: Props) {
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
             </label>
           </div>
-          <button type="button" onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-blue-700">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
+          <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
           <p className="text-xs text-slate-500">Use your finger or mouse to draw and move the crop area. Drag the corner or edge handles to adjust it. With preserve enabled, output fits inside the requested dimensions without distortion.</p>
         </div>
       )}
