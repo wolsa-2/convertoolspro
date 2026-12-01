@@ -88,7 +88,29 @@ export default function ToolLayout({ children, title, description, toolId, onToo
             </div>
           </div>
 
-          {/* Persistent Ad after the main tool UI */}
+          {/* Related Tools Section */}
+          {relatedTools.length > 0 && (
+            <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-7">
+              <h2 className="text-2xl font-black text-[#1A1A3A] dark:text-white mb-5 sm:mb-6">Related Tools You Might Find Useful</h2>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
+                {relatedTools.map(tool => (
+                  <button
+                    key={tool.id}
+                    onClick={() => onToolNavigate(tool)}
+                    className="p-4 sm:p-5 rounded-2xl border border-slate-50 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:border-indigo-100 dark:hover:border-indigo-800 transition-all text-left space-y-3 group"
+                  >
+                    <div className="w-12 h-12 overflow-hidden bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
+                      <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
+                    </div>
+                    <h3 className="font-bold text-[#1A1A3A] dark:text-white">{tool.name}</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{tool.description}</p>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Persistent Ad after the related tools */}
           <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
 
           {/* SEO Content Section - The "Publisher Content" */}
@@ -101,28 +123,6 @@ export default function ToolLayout({ children, title, description, toolId, onToo
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8">
             <FAQSection items={faqs} />
           </div>
-
-          {/* Related Tools Section */}
-          {relatedTools.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 shadow-sm p-10">
-              <h2 className="text-2xl font-black text-[#1A1A3A] dark:text-white mb-8">Related Tools You Might Find Useful</h2>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                {relatedTools.map(tool => (
-                  <button
-                    key={tool.id}
-                    onClick={() => onToolNavigate(tool)}
-                    className="p-6 rounded-3xl border border-slate-50 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/30 hover:border-indigo-100 dark:hover:border-indigo-800 transition-all text-left space-y-3 group"
-                  >
-                    <div className="w-12 h-12 overflow-hidden bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
-                      <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
-                    </div>
-                    <h3 className="font-bold text-[#1A1A3A] dark:text-white">{tool.name}</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">{tool.description}</p>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Bottom Ad after content */}
           <AdUnit slot="3122948107" className="mt-8" />
