@@ -40,6 +40,7 @@ export default function ImageTools({ toolId }: Props) {
   const [dpi, setDpi] = useState('300');
   const [quality, setQuality] = useState(0.82);
   const [format, setFormat] = useState('image/webp');
+  const [background, setBackground] = useState<'transparent' | 'white' | 'black'>('white');
   const [keepRatio, setKeepRatio] = useState(true);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -109,7 +110,7 @@ export default function ImageTools({ toolId }: Props) {
   const processImage = (item: LoadedImage): Promise<Blob> => new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
-      const mime = (convert || toolId === 'image-compressor') ? format : item.file.type;
+      const mime = (convert || toolId === 'image-compressor' || resize) ? format : item.file.type;
       const targetW = Math.max(1, Math.min(12000, Math.round(toPixels(Number(width) || image.naturalWidth, unit, safeDpi))));
       const targetH = Math.max(1, Math.min(12000, Math.round(toPixels(Number(height) || image.naturalHeight, unit, safeDpi))));
       const canvas = document.createElement('canvas');
@@ -121,7 +122,7 @@ export default function ImageTools({ toolId }: Props) {
         if (sw / sh > ratio) { sw = sh * ratio; sx = (image.naturalWidth - sw) / 2; }
         else { sh = sw / ratio; sy = (image.naturalHeight - sh) / 2; }
         canvas.width = targetW; canvas.height = targetH;
-        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH); }
+        if (mime === 'image/jpeg' || background !== 'transparent') { ctx.fillStyle = background === 'black' ? '#000000' : '#ffffff'; ctx.fillRect(0, 0, targetW, targetH); }
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
       } else {
         let outW = targetW, outH = targetH;
@@ -131,7 +132,7 @@ export default function ImageTools({ toolId }: Props) {
           outH = Math.max(1, Math.round(image.naturalHeight * scale));
         }
         canvas.width = outW; canvas.height = outH;
-        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
+        if (mime === 'image/jpeg' || background !== 'transparent') { ctx.fillStyle = background === 'black' ? '#000000' : '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
         ctx.drawImage(image, 0, 0, outW, outH);
       }
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
@@ -163,7 +164,7 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); loadFiles(e.dataTransfer.files); }} className="rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 sm:p-8 text-center transition-colors hover:border-blue-500 hover:bg-blue-50">
+      <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 sm:min-h-[270px] sm:p-8">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
@@ -228,15 +229,16 @@ export default function ImageTools({ toolId }: Props) {
           {crop && <p className="text-xs text-slate-500">The crop is centred and uses the width/height ratio entered above.</p>}
         </div>
       )}
-      {(toolId === 'image-compressor' || convert) && (
+      {(toolId === 'image-compressor' || convert || resize) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} onChange={e => setFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
           <label className="space-y-1 text-sm font-medium text-slate-700">Quality: {Math.round(quality * 100)}%<input type="range" min="0.2" max="1" step="0.05" value={quality} onChange={e => setQuality(Number(e.target.value))} className="w-full" /></label>
+          {resize && <label className="space-y-1 text-sm font-medium text-slate-700">Background for transparent areas<select value={background} onChange={e => setBackground(e.target.value as 'transparent' | 'white' | 'black')} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="white">White</option><option value="black">Black</option><option value="transparent">Transparent (PNG/WebP)</option></select></label>}
         </div>
       )}
       <button type="button" disabled={busy || !images.length} onClick={run} className="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : labels[toolId] || 'Process image'}</button>
       {message && <p role="status" className="text-sm text-slate-600">{message}</p>}
-      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; JPG and WebP quality settings may reduce visual detail.</p>
+      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; JPG and WebP quality settings may reduce visual detail. DPI is used to convert CM/inch dimensions into pixels; exported DPI metadata is not currently written.</p>
     </div>
   );
 }
