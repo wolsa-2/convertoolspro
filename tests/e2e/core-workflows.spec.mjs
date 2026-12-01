@@ -40,6 +40,7 @@ test('image compressor processes a PNG and downloads WebP output', async ({ page
   });
 
   await expect(page.getByText('1 image selected')).toBeVisible();
+  await page.locator('select').selectOption('image/webp');
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Compress image' }).click();
   const download = await downloadPromise;
@@ -93,6 +94,7 @@ test('image converter exports a WebP image', async ({ page }) => {
     buffer: await createImageBuffer(page, 'image/png'),
   });
   await expect(page.getByText('1 image selected')).toBeVisible();
+  await page.locator('select').selectOption('image/webp');
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Convert image' }).click();
   const download = await downloadPromise;
@@ -102,8 +104,8 @@ test('image converter exports a WebP image', async ({ page }) => {
 test('image resizer and cropper create downloadable PNG outputs', async ({ page }) => {
   const buffer = await createImageBuffer(page, 'image/png');
   for (const item of [
-    { route: '/tool/image-resizer', button: 'Resize image', name: 'resize-me-photosize.png' },
-    { route: '/tool/image-cropper', button: 'Crop image', name: 'crop-me-photosize.png' },
+    { route: '/tool/image-resizer', button: 'Resize image', name: 'resize-me-resized.png', format: 'image/png' },
+    { route: '/tool/image-cropper', button: 'Crop image', name: 'crop-me-cropped.png' },
   ]) {
     await page.goto(item.route);
     await page.locator('input[type="file"]').setInputFiles({
@@ -112,6 +114,7 @@ test('image resizer and cropper create downloadable PNG outputs', async ({ page 
       buffer,
     });
     await expect(page.getByText('1 image selected')).toBeVisible();
+    if (item.format) await page.locator('select').nth(1).selectOption(item.format);
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: item.button }).click();
     const download = await downloadPromise;
