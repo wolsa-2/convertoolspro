@@ -1044,7 +1044,7 @@ html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
 
 /* Tool pages: collapse unfilled ad slots so they do not leave large blank panels. */
 .photosize-tool-page .ad-container {
-  min-height: 0 !important;
+  min-height: 100px !important;
   margin-block: 1rem !important;
 }
 .photosize-tool-page .ad-container:has(> ins.adsbygoogle[data-ad-status="unfilled"]) {
