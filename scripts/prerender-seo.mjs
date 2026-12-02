@@ -161,7 +161,7 @@ for (const tool of tools) {
   writeRoute(route, { title, description, image: baseUrl + '/og/' + tool.id + '.png' }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
 }
 
-const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows, online forms and everyday file basics.';
+const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows, online forms and everyday file basics for everyday users.';
 const blogCategories = ['All', ...new Set(posts.map((post) => post.category))];
 const blogCategoryMarkup = blogCategories.map((category, index) =>
   '<span aria-current="' + (index === 0 ? 'true' : 'false') + '" class="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold ' +
