@@ -23,6 +23,8 @@ export default function JpgToPdf() {
   const [isConverting, setIsConverting] = useState(false);
   const [isLoadingFiles, setIsLoadingFiles] = useState(false);
   const [message, setMessage] = useState('');
+  const [targetSize, setTargetSize] = useState('');
+  const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [progress, setProgress] = useState('');
   const previewUrlsRef = useRef<Set<string>>(new Set());
   const totalImageBytesRef = useRef(0);
@@ -148,6 +150,9 @@ export default function JpgToPdf() {
 
   const convertToPdf = async () => {
     if (images.length === 0 || isLoadingFiles || conversionLockRef.current) return;
+    const requestedBytes = Number(targetSize) > 0
+      ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
+      : 0;
     conversionLockRef.current = true;
     setIsConverting(true);
     setMessage('');
@@ -155,58 +160,96 @@ export default function JpgToPdf() {
 
     try {
       const { jsPDF } = await import('jspdf');
-      let pdf: InstanceType<typeof jsPDF> | null = null;
-
-      for (let i = 0; i < images.length; i++) {
-        const img = images[i];
-        setProgress('Adding page ' + (i + 1) + ' of ' + images.length + '…');
-        const tempImg = new Image();
-        await new Promise<void>((resolve, reject) => {
-          const releaseTempImage = () => {
-            tempImg.onload = null;
-            tempImg.onerror = null;
-            tempImg.removeAttribute('src');
-          };
-
-          tempImg.onload = () => {
-            try {
-              const orientation = tempImg.naturalWidth >= tempImg.naturalHeight ? 'landscape' : 'portrait';
-              if (!pdf) {
-                pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4', compress: true });
-              } else {
-                pdf.addPage('a4', orientation);
+      const buildPdf = async (quality: number) => {
+        let pdf: InstanceType<typeof jsPDF> | null = null;
+        for (let i = 0; i < images.length; i++) {
+          const img = images[i];
+          setProgress('Optimizing PDF · image ' + (i + 1) + ' of ' + images.length + '…');
+          const tempImg = new Image();
+          await new Promise<void>((resolve, reject) => {
+            const release = () => {
+              tempImg.onload = null;
+              tempImg.onerror = null;
+              tempImg.removeAttribute('src');
+            };
+            tempImg.onload = () => {
+              try {
+                const maxSide = 2400;
+                const scale = Math.min(1, maxSide / Math.max(tempImg.naturalWidth, tempImg.naturalHeight));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(tempImg.naturalWidth * scale));
+                canvas.height = Math.max(1, Math.round(tempImg.naturalHeight * scale));
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('Canvas is not available in this browser.');
+                context.fillStyle = '#ffffff';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                context.drawImage(tempImg, 0, 0, canvas.width, canvas.height);
+                const jpegData = canvas.toDataURL('image/jpeg', quality);
+                const orientation = canvas.width >= canvas.height ? 'landscape' : 'portrait';
+                if (!pdf) pdf = new jsPDF({ orientation, unit: 'mm', format: 'a4', compress: true });
+                else pdf.addPage('a4', orientation);
+                const props = pdf.getImageProperties(jpegData);
+                const pageWidth = pdf.internal.pageSize.getWidth();
+                const pageHeight = pdf.internal.pageSize.getHeight();
+                const fit = Math.min(pageWidth / props.width, pageHeight / props.height);
+                const drawWidth = props.width * fit;
+                const drawHeight = props.height * fit;
+                pdf.addImage(jpegData, 'JPEG', (pageWidth - drawWidth) / 2, (pageHeight - drawHeight) / 2, drawWidth, drawHeight, undefined, 'FAST');
+                release();
+                resolve();
+              } catch (error) {
+                release();
+                reject(error);
               }
-              const imgProps = pdf.getImageProperties(tempImg);
-              const pageWidth = pdf.internal.pageSize.getWidth();
-              const pageHeight = pdf.internal.pageSize.getHeight();
-              const scale = Math.min(pageWidth / imgProps.width, pageHeight / imgProps.height);
-              const drawWidth = imgProps.width * scale;
-              const drawHeight = imgProps.height * scale;
-              const x = (pageWidth - drawWidth) / 2;
-              const y = (pageHeight - drawHeight) / 2;
-              pdf.addImage(tempImg, 'JPEG', x, y, drawWidth, drawHeight, undefined, 'FAST');
-              releaseTempImage();
-              resolve();
-            } catch (error) {
-              releaseTempImage();
-              reject(error);
-            }
-          };
-          tempImg.onerror = () => {
-            releaseTempImage();
-            reject(new Error(`Could not decode ${img.name}. Please choose a valid JPG image.`));
-          };
-          try {
+            };
+            tempImg.onerror = () => {
+              release();
+              reject(new Error('Could not decode ' + img.name + '. Please choose a valid JPG image.'));
+            };
             tempImg.src = img.preview;
-          } catch (error) {
-            releaseTempImage();
-            reject(error);
+          });
+        }
+        if (!pdf) throw new Error('No PDF pages could be created.');
+        return pdf.output('blob') as Blob;
+      };
+
+      let resultBlob: Blob;
+      if (requestedBytes > 0) {
+        let low = 0.12;
+        let high = 0.95;
+        let bestUnder: Blob | null = null;
+        let smallest: Blob | null = null;
+        for (let attempt = 0; attempt < 7; attempt++) {
+          const quality = (low + high) / 2;
+          const candidate = await buildPdf(quality);
+          if (!smallest || candidate.size < smallest.size) smallest = candidate;
+          if (candidate.size <= requestedBytes) {
+            bestUnder = candidate;
+            low = quality;
+          } else {
+            high = quality;
           }
-        });
+        }
+        resultBlob = bestUnder || smallest || await buildPdf(0.12);
+      } else {
+        resultBlob = await buildPdf(0.9);
       }
 
-      pdf?.save('converted-images.pdf');
-      setMessage(images.length + ' page(s) converted. Your PDF download has started.');
+      const url = URL.createObjectURL(resultBlob);
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = 'converted-images.pdf';
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 30000);
+      const actual = (resultBlob.size / 1024).toFixed(1) + ' KB';
+      const targetStatus = requestedBytes > 0
+        ? resultBlob.size <= requestedBytes
+          ? ' Target size reached or under the requested size.'
+          : ' The smallest PDF result is still larger than your target. Try a larger target or fewer/smaller images.'
+        : '';
+      setMessage(images.length + ' page(s) converted. PDF size: ' + actual + '.' + targetStatus);
     } catch (error) {
       console.error('PDF conversion failed:', error);
       setMessage(error instanceof Error ? error.message : 'Failed to convert images to PDF. Please try again.');
@@ -249,6 +292,16 @@ export default function JpgToPdf() {
       </div>
 
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
+
+      <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+        <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Target PDF Size
+          <span className="flex gap-2">
+            <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 500" disabled={isConverting || isLoadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-300 p-3 font-normal" />
+            <select aria-label="Target PDF size unit" value={targetSizeUnit} disabled={isConverting || isLoadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 rounded-lg border border-slate-300 bg-white p-3 font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
+          </span>
+        </label>
+        <p className="mt-2 text-xs leading-5 text-slate-500">PDF size is approximate. Images may be downsampled and JPEG-compressed in your browser to approach the target.</p>
+      </div>
 
       {images.length > 0 && (
         <div className="space-y-6">
