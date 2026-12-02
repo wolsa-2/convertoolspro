@@ -18,7 +18,8 @@ export default function ToolLayout({ children, title, description, toolId, onToo
   const faqs = TOOLS_FAQ[toolId] || [];
 
   const currentTool = TOOLS.find(t => t.id === toolId);
-  const relatedTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId).slice(0, 3);
+  const sameCategoryTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId);
+  const relatedTools = (sameCategoryTools.length ? sameCategoryTools : TOOLS.filter(t => t.id !== toolId)).slice(0, 3);
   const adsAllowed = (() => {
     try { return import.meta.env.PROD && import.meta.env.VITE_DISABLE_ADS !== 'true' && localStorage.getItem('cookie-consent') === 'accepted'; }
     catch { return false; }
