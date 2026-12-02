@@ -1,36 +1,23 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code, MousePointerClick, ImagePlus, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
+import { TOOL_SEO_META } from './toolContent';
 import { cn } from './lib/utils';
 import ToolLayout from './components/ToolLayout';
 import { AdUnit } from './components/AdUnit';
 
 
 const StructuredData = () => {
+  if (typeof window !== 'undefined' && window.location.pathname !== '/') return null;
   const schema = {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "PhotoSize",
-    "url": "https://photosize.vercel.app/",
-    "description": "Free browser-based image compression, resizing, cropping, conversion and JPG to PDF tools.",
-    "applicationCategory": "UtilityApplication",
-    "operatingSystem": "Any",
-    "author": {
-      "@type": "Organization",
-      "name": "PhotoSize"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
+    "@graph": [
+      { "@type": "WebSite", "name": "PhotoSize", "url": "https://photosize.vercel.app/" },
+      { "@type": "Organization", "name": "PhotoSize", "url": "https://photosize.vercel.app/", "logo": "https://photosize.vercel.app/favicon-512.png" },
+      { "@type": "WebApplication", "name": "PhotoSize Image Tools", "url": "https://photosize.vercel.app/", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "description": "Free browser-based tools to compress, resize, crop and convert images and create PDFs from JPG files." }
+    ]
   };
-
-  return (
-    <script type="application/ld+json">
-      {JSON.stringify(schema)}
-    </script>
-  );
+  return <script type="application/ld+json">{JSON.stringify(schema)}</script>;
 };
 
 // Route and tool components (Lazy Loaded)
@@ -73,7 +60,7 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
   }
   const pageByPath: Record<string, Page> = {
     '/': 'home', '/blog': 'blog', '/about': 'about', '/contact': 'contact',
-    '/privacy': 'privacy', '/terms': 'terms', '/disclaimer': 'disclaimer', '/404': '404',
+    '/privacy': 'privacy', '/privacy-policy': 'privacy', '/terms': 'terms', '/disclaimer': 'disclaimer', '/404': '404',
   };
   return { page: pageByPath[pathname] || '404', tool: null };
 };
@@ -125,36 +112,36 @@ export default function App() {
     window.scrollTo(0, 0);
 
     // Dynamic Title, Description & Social Meta Updates
-    let title = 'PhotoSize | Free Online Image Tools';
-    let description = 'Free online image compressor, image resizer, image cropper, image converter, bulk image resizer and JPG to PDF tools. No account required.';
+    let title = 'Free Online Image Tools for Every Task | PhotoSize';
+    let description = 'Use free online image tools to compress, resize, crop and convert JPG, PNG and WebP files. Process images in your browser with no account required.';
     let canonical = 'https://photosize.vercel.app/';
 
     if (activeTool) {
-      title = `${activeTool.name} | PhotoSize`;
-      description = `Use the ${activeTool.name} tool on PhotoSize. ${activeTool.description} Review this tool's details for supported formats and processing behavior.`;
+      title = TOOL_SEO_META[activeTool.id]?.title || `${activeTool.name} Online Tool | PhotoSize`;
+      description = TOOL_SEO_META[activeTool.id]?.description || activeTool.description;
       canonical = `https://photosize.vercel.app/tool/${activeTool.id}`;
     } else if (currentPage === 'blog') {
       // Blog.tsx owns listing and article metadata, including article-specific titles and descriptions.
       return;
     } else if (currentPage === 'about') {
-      title = 'About PhotoSize | PhotoSize';
-      description = 'Learn about PhotoSize and its free browser-based image tools.';
+      title = 'About PhotoSize: Our Tools and Approach | PhotoSize';
+      description = 'Learn what PhotoSize does, how its image and PDF tools work, and why the project focuses on clear controls, browser processing and practical help.';
       canonical = 'https://photosize.vercel.app/about';
     } else if (currentPage === 'contact') {
-      title = 'Contact PhotoSize | PhotoSize';
-      description = 'Contact PhotoSize for questions, technical support, bug reports, feedback or suggestions for new online tools.';
+      title = 'Contact PhotoSize Support: Questions and Feedback | PhotoSize';
+      description = 'Contact PhotoSize for tool questions, technical support, bug reports or feature suggestions. Find the support email and details for useful reports.';
       canonical = 'https://photosize.vercel.app/contact';
     } else if (currentPage === 'privacy') {
-      title = 'Privacy Policy | PhotoSize';
-      description = 'Read the PhotoSize Privacy Policy about local browser processing, advertising cookies, log files and third-party privacy practices.';
-      canonical = 'https://photosize.vercel.app/privacy';
+      title = 'PhotoSize Privacy Policy: Cookies, Data and Advertising';
+      description = 'Read how PhotoSize handles browser-based image processing, storage, analytics, Google AdSense, third-party ad cookies and privacy choices.';
+      canonical = 'https://photosize.vercel.app/privacy-policy';
     } else if (currentPage === 'terms') {
-      title = 'Terms of Service | PhotoSize';
-      description = 'Review the PhotoSize Terms of Service, including acceptable use, user content, warranties and liability limitations.';
+      title = 'PhotoSize Terms of Service: User Rights and Site Rules';
+      description = 'Review the PhotoSize terms for acceptable use, processed content, intellectual property, service availability, warranties and liability limitations.';
       canonical = 'https://photosize.vercel.app/terms';
     } else if (currentPage === 'disclaimer') {
-      title = 'Disclaimer | PhotoSize';
-      description = 'Read the PhotoSize disclaimer about tool accuracy, general information, external links and use of the website at your own risk.';
+      title = 'PhotoSize Disclaimer: Tool Accuracy, Safety and Use';
+      description = 'Read the PhotoSize disclaimer about tool output, general information, external websites, availability and your responsibility to check downloaded files.';
       canonical = 'https://photosize.vercel.app/disclaimer';
     } else if (currentPage === '404') {
       title = 'Page Not Found | PhotoSize';
@@ -172,10 +159,10 @@ export default function App() {
     // Fix Issue 1: Update Open Graph tags for branding consistency
     const ogTitle = document.querySelector('meta[property="og:title"]');
     const ogDesc = document.querySelector('meta[property="og:description"]');
-    const twitterTitle = document.querySelector('meta[property="twitter:title"]');
-    const twitterDesc = document.querySelector('meta[property="twitter:description"]');
+    const twitterTitle = document.querySelector('meta[name="twitter:title"]');
+    const twitterDesc = document.querySelector('meta[name="twitter:description"]');
     const ogImage = document.querySelector('meta[property="og:image"]');
-    const twitterImage = document.querySelector('meta[property="twitter:image"]');
+    const twitterImage = document.querySelector('meta[name="twitter:image"]');
 
     if (ogTitle) ogTitle.setAttribute('content', title);
     if (ogDesc) ogDesc.setAttribute('content', description);
@@ -184,7 +171,7 @@ export default function App() {
 
     // Keep share previews aligned with the active route.
     const ogUrl = document.querySelector('meta[property="og:url"]');
-    const twitterUrl = document.querySelector('meta[property="twitter:url"]');
+    const twitterUrl = document.querySelector('meta[name="twitter:url"]');
     if (ogUrl) ogUrl.setAttribute('content', canonical);
     if (twitterUrl) twitterUrl.setAttribute('content', canonical);
 
@@ -197,30 +184,8 @@ export default function App() {
     }
     robots.setAttribute('content', currentPage === '404' ? 'noindex, follow' : 'index, follow');
 
-    // Add route-aware application data for individual tool landing pages.
-    const previousToolSchema = document.getElementById('photosize-tool-schema');
-    previousToolSchema?.remove();
-    if (activeTool) {
-      const schema = document.createElement('script');
-      schema.id = 'photosize-tool-schema';
-      schema.type = 'application/ld+json';
-      schema.textContent = JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'SoftwareApplication',
-        name: activeTool.name,
-        applicationCategory: 'UtilitiesApplication',
-        operatingSystem: 'Any',
-        description,
-        url: canonical,
-        isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        publisher: { '@type': 'Organization', name: 'PhotoSize', url: 'https://photosize.vercel.app/' }
-      });
-      document.head.appendChild(schema);
-    }
-    
     // Fix Issue 2: Branded OG Image
-    const brandedImage = 'https://photosize.vercel.app/og-image.svg';
+    const brandedImage = activeTool ? `https://photosize.vercel.app/og/${activeTool.id}.png` : 'https://photosize.vercel.app/og/photosize-home.png';
     if (ogImage) ogImage.setAttribute('content', brandedImage);
     if (twitterImage) twitterImage.setAttribute('content', brandedImage);
 
@@ -280,7 +245,7 @@ export default function App() {
   }, [activeSection, searchQuery]);
 
   const navigateTo = (page: Page) => {
-    const path = page === 'home' ? '/' : `/${page}`;
+    const path = page === 'home' ? '/' : page === 'privacy' ? '/privacy-policy' : `/${page}`;
     if (window.location.pathname !== path) window.history.pushState({}, '', path);
     setCurrentPage(page);
     setActiveTool(null);
@@ -593,7 +558,7 @@ export default function App() {
             <div>
               <h2 className="font-bold text-slate-900 dark:text-white mb-6">Legal & Resources</h2>
               <ul className="space-y-4 text-slate-500">
-                <li><a href="/privacy" onClick={(e) => { e.preventDefault(); navigateTo('privacy'); }} className="hover:text-indigo-600 transition-colors">Privacy Policy</a></li>
+                <li><a href="/privacy-policy" onClick={(e) => { e.preventDefault(); navigateTo('privacy'); }} className="hover:text-indigo-600 transition-colors">Privacy Policy</a></li>
                 <li><a href="/terms" onClick={(e) => { e.preventDefault(); navigateTo('terms'); }} className="hover:text-indigo-600 transition-colors">Terms of Service</a></li>
                 <li><a href="/disclaimer" onClick={(e) => { e.preventDefault(); navigateTo('disclaimer'); }} className="hover:text-indigo-600 transition-colors">Disclaimer</a></li>
                 <li><button type="button" onClick={() => setShowCookieConsent(true)} className="text-left hover:text-indigo-600 transition-colors">Cookie Settings</button></li>
