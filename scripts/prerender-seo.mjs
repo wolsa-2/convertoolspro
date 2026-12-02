@@ -161,7 +161,7 @@ for (const tool of tools) {
   writeRoute(route, { title, description, image: baseUrl + '/og/' + tool.id + '.png' }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
 }
 
-const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows and preparing images for online forms and websites.';
+const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows, online forms and everyday file basics.';
 const blogCategories = ['All', ...new Set(posts.map((post) => post.category))];
 const blogCategoryMarkup = blogCategories.map((category, index) =>
   '<span aria-current="' + (index === 0 ? 'true' : 'false') + '" class="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold ' +
@@ -249,25 +249,25 @@ const pages = [
   },
   {
     slug: 'contact',
-    title: 'Contact PhotoSize Support for Help and Feedback',
+    title: 'Contact PhotoSize Support: Questions and Feedback',
     description: 'Contact PhotoSize for tool questions, technical support, bug reports or feature suggestions. Find the support email and details for useful reports.',
     body: '<article><h1>Contact PhotoSize</h1><p>Have a question, found a bug, or want to suggest a useful tool? Choose the contact option below and tell us how we can help.</p><h2>Email support</h2><p>For general questions, technical support, feedback or new tool suggestions, send a message to <a href="mailto:b605649@gmail.com">b605649@gmail.com</a>. Include the tool name and enough detail to help us understand your request.</p><h2>Response time</h2><p>PhotoSize operates on India Standard Time (IST). We typically respond to inquiries within 24–48 hours.</p><h2>Report a problem</h2><p>When reporting a bug, mention the tool you used, what you were trying to do and what happened.</p></article>'
   },
   {
     slug: 'privacy-policy',
-    title: 'PhotoSize Privacy Policy: Data, Cookies and Ads',
-    description: 'Read how PhotoSize handles browser-based image processing, essential storage, analytics, Google AdSense, third-party advertising cookies and privacy choices.',
+    title: 'PhotoSize Privacy Policy: Cookies, Data and Advertising',
+    description: 'Read how PhotoSize handles browser-based image processing, storage, analytics, Google AdSense, third-party ad cookies and privacy choices.',
     body: staticPageContent.privacy
   },
   {
     slug: 'terms',
-    title: 'PhotoSize Terms of Service: Site Use and Rights',
+    title: 'PhotoSize Terms of Service: User Rights and Site Rules',
     description: 'Review the PhotoSize terms for acceptable use, processed content, intellectual property, service availability, warranties and liability limitations.',
     body: staticPageContent.terms
   },
   {
     slug: 'disclaimer',
-    title: 'PhotoSize Disclaimer: Tool Accuracy and Use',
+    title: 'PhotoSize Disclaimer: Tool Accuracy, Safety and Use',
     description: 'Read the PhotoSize disclaimer about tool output, general information, external websites, availability and your responsibility to check downloaded files.',
     body: staticPageContent.disclaimer
   }
