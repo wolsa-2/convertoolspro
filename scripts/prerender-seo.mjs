@@ -138,19 +138,27 @@ writeRoute('/', {
 
 for (const tool of tools) {
   const route = '/tool/' + tool.id;
-  const title = tool.name + ' | PhotoSize';
-  const description = 'Use the ' + tool.name + ' tool on PhotoSize. ' + tool.description + ' Review this tool’s details for supported formats and processing behavior.';
+  const metadata = toolMeta[tool.id];
+  const faqs = toolFaqs[tool.id] || [];
+  const title = metadata?.title || (tool.name + ' Online Tool | PhotoSize');
+  const description = metadata?.description || tool.description;
   const detailedContent = toolSeoContent[tool.id] || '';
-  const relatedTools = tools.filter((item) => item.category === tool.category && item.id !== tool.id).slice(0, 3);
-  const fallbackContent = '<section><h2>About ' + esc(tool.name) + '</h2><p>' + esc(tool.description) + '</p><p>Open the tool interface above to use this PhotoSize utility. Review the available controls and output before downloading or copying your result.</p></section>';
-  const seoSection = detailedContent ? '<section class="seo-content">' + detailedContent + '</section>' : fallbackContent;
-  const relatedSection = '<section><h2>Related ' + esc(tool.category) + ' Tools</h2><ul>' + relatedTools.map((item) => '<li><a href="/tool/' + esc(item.id) + '">' + esc(item.name) + '</a> — ' + esc(item.description) + '</li>').join('') + '</ul><p><a href="/">Browse all PhotoSize tools</a> · <a href="/blog">Read practical guides</a></p></section>';
-  const toolBody = '<article><header><h1>' + esc(tool.name) + ' Online Tool</h1><p>' + esc(tool.description) + '</p></header>' + seoSection + relatedSection + '</article>';
-  writeRoute(route, { title, description }, toolBody, {
-    '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: tool.name, applicationCategory: 'UtilitiesApplication',
-    operatingSystem: 'Any', description, url: baseUrl + route, isAccessibleForFree: true,
-    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: 'PhotoSize' }
-  });
+  const wordCount = detailedContent.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/gi, ' ').trim().split(/\s+/).filter(Boolean).length;
+  if (wordCount < 300) throw new Error('Tool SEO content is under 300 words for ' + tool.id + ': ' + wordCount);
+  if (faqs.length !== 5) throw new Error('Expected five visible FAQs for ' + tool.id + ', found ' + faqs.length);
+  const relatedTools = tools.filter((item) => item.id !== tool.id).slice(0, 3);
+  const breadcrumb = '<nav aria-label="Breadcrumb" class="mb-5 text-sm text-slate-500"><ol class="flex flex-wrap items-center gap-2"><li><a href="/">Home</a></li><li aria-hidden="true">/</li><li><a href="/#all-tools">Image tools</a></li><li aria-hidden="true">/</li><li aria-current="page">' + esc(tool.name) + '</li></ol></nav>';
+  const faqMarkup = '<section class="mt-10" aria-labelledby="tool-faq-heading"><h2 id="tool-faq-heading">Frequently asked questions</h2>' + faqs.map((faq) => '<div class="faq-item"><h3>' + esc(faq.question) + '</h3><p>' + esc(faq.answer) + '</p></div>').join('') + '</section>';
+  const relatedSection = '<section class="mt-10"><h2>Related PhotoSize tools</h2><ul>' + relatedTools.map((item) => '<li><a href="/tool/' + esc(item.id) + '">' + esc(item.name) + '</a> — ' + esc(item.description) + '</li>').join('') + '</ul><p><a href="/">Browse all PhotoSize tools</a> · <a href="/blog">Read practical image guides</a></p></section>';
+  const toolBody = breadcrumb + '<article><header><h1>' + esc(tool.name) + '</h1><p>' + esc(tool.description) + '</p></header><section class="seo-content">' + detailedContent + '</section>' + faqMarkup + relatedSection + '</article>';
+  const steps = [...detailedContent.matchAll(/<ol[^>]*>([\s\S]*?)<\/ol>/i)].flatMap((match) => [...match[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((step) => step[1].replace(/<[^>]*>/g, ' ').trim())).slice(0, 6);
+  const schemaGraph = [
+    { '@type': 'WebApplication', name: tool.name, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', description, url: baseUrl + route, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' }, publisher: { '@type': 'Organization', name: 'PhotoSize', url: baseUrl } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl + '/' }, { '@type': 'ListItem', position: 2, name: 'Image tools', item: baseUrl + '/#all-tools' }, { '@type': 'ListItem', position: 3, name: tool.name, item: baseUrl + route }] },
+    { '@type': 'FAQPage', mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) }
+  ];
+  if (steps.length >= 3) schemaGraph.push({ '@type': 'HowTo', name: 'How to use the ' + tool.name, step: steps.map((step, index) => ({ '@type': 'HowToStep', position: index + 1, text: step })) });
+  writeRoute(route, { title, description, image: baseUrl + '/og/' + tool.id + '.png' }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
 }
 
 const blogDescription = 'Practical guides for image resizing, photo formats, image optimization, PDF workflows, privacy and useful online tools.';
