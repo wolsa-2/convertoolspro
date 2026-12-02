@@ -293,7 +293,7 @@ export default function JpgToPdf() {
 
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
 
-      <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+      <div className="max-w-md rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm">
         <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Target PDF Size
           <span className="flex gap-2">
             <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 500" disabled={isConverting || isLoadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-300 p-3 font-normal" />
