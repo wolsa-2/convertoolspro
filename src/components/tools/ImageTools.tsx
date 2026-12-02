@@ -372,7 +372,7 @@ export default function ImageTools({ toolId }: Props) {
       const encode = (q: number) => new Promise<Blob>((resolveBlob, rejectBlob) => {
         canvas.toBlob(blob => blob ? resolveBlob(blob) : rejectBlob(new Error('Image export failed.')), mime, q);
       });
-      const requestedBytes = !bulk && resize && Number(targetSize) > 0
+      const requestedBytes = Number(targetSize) > 0
         ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
         : 0;
       if (requestedBytes > 0 && (mime === 'image/jpeg' || mime === 'image/webp')) {
@@ -443,10 +443,10 @@ export default function ImageTools({ toolId }: Props) {
           : 0;
         const targetNote = requestedBytes > 0
           ? output.blob.type === 'image/png'
-            ? ' Target size matching is available for JPG and WebP; PNG does not support adjustable quality.'
+            ? ' Target size matching is available for JPG and WebP; PNG does not support adjustable quality. Bulk target size is applied per image.'
             : output.blob.size <= requestedBytes
-              ? ' Target size reached: ' + targetSize + ' ' + targetSizeUnit + ' or smaller.'
-              : ' The smallest result at the selected dimensions is still larger than your target. Try smaller dimensions or a larger target.'
+              ? ' Target size reached for this image: ' + targetSize + ' ' + targetSizeUnit + ' or smaller.'
+              : ' The smallest result is still larger than your target. Try smaller dimensions or a larger target.'
           : '';
         setMessage('Your file is ready: ' + output.name + '. ' + result + targetNote);
       }
@@ -603,14 +603,6 @@ export default function ImageTools({ toolId }: Props) {
                   </select>
                 </span>
               </label>
-            ) : (
-              <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Quality (JPG/WebP)
-                <span className="relative block">
-                  <input type="number" min="1" max="100" value={Math.round(quality * 100)} disabled={busy || loadingFiles} onChange={e => setQuality(Math.max(0.01, Math.min(1, (Number(e.target.value) || 1) / 100)))} className="w-full rounded-md border border-slate-200 px-2 py-2.5 pr-7 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-                  <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400">%</span>
-                </span>
-              </label>
-            )}
           </div>
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
@@ -636,12 +628,23 @@ export default function ImageTools({ toolId }: Props) {
           </div>
           <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
           <p className="text-xs text-slate-500">Use your finger or mouse to draw and move the crop area. Drag the corner or edge handles to adjust it. With preserve enabled, output fits inside the requested dimensions without distortion.</p>
+          <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Target File Size
+            <span className="flex gap-2">
+              <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-3 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 shrink-0 rounded-md border border-slate-200 bg-white px-3 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+            </span>
+          </label>
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
-          <label className="space-y-1 text-sm font-medium text-slate-700">Quality: {Math.round(quality * 100)}%<input type="range" min="0.2" max="1" step="0.05" value={quality} disabled={busy || loadingFiles} onChange={e => setQuality(Number(e.target.value))} className="w-full" /></label>
+          <label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
+            <span className="flex gap-2">
+              <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-300 p-3 font-normal" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 rounded-lg border border-slate-300 bg-white p-3 font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
+            </span>
+          </label>
         </div>
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
