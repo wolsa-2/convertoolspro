@@ -26,7 +26,27 @@ export default function ToolLayout({ children, title, description, toolId, onToo
 
   return (
     <div className="photosize-tool-page space-y-6 md:space-y-8">
-      <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><ol className="flex flex-wrap items-center gap-2"><li><a href="/" onClick={(event) => { event.preventDefault(); window.location.assign("/"); }} className="hover:text-blue-700">Home</a></li><li aria-hidden="true">/</li><li><a href="/#all-tools" className="hover:text-blue-700">Image tools</a></li><li aria-hidden="true">/</li><li aria-current="page" className="font-semibold text-slate-800">{title}</li></ol></nav>
+      <nav aria-label="Breadcrumb" className="photosize-breadcrumb">
+        <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <li>
+            <a href="/" onClick={(event) => { event.preventDefault(); window.location.assign("/"); }} className="photosize-breadcrumb-link">Home</a>
+          </li>
+          <li aria-hidden="true" className="photosize-breadcrumb-separator">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </li>
+          <li>
+            <a href="/#all-tools" className="photosize-breadcrumb-link">Image tools</a>
+          </li>
+          <li aria-hidden="true" className="photosize-breadcrumb-separator">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </li>
+          <li aria-current="page" className="photosize-breadcrumb-current">{title}</li>
+        </ol>
+      </nav>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-6">
           
