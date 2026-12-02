@@ -1,5 +1,5 @@
 export interface BlogPost {
-  id: number; title: string; date: string; author: string; category: string;
+  id: number; title: string; metaTitle?: string; date: string; author: string; category: string;
   excerpt: string; image: string; content: string; metaDescription: string; keywords: string[];
 }
 
@@ -7,10 +7,11 @@ export const BLOG_POSTS: BlogPost[] = [
   {
     "id": 1,
     "title": "How to Convert JPG to PDF: A Step-by-Step Guide",
+    "metaTitle": "JPG to PDF: Step-by-Step Guide for Photos | PhotoSize",
     "date": "November 27, 2026",
     "author": "PhotoSize Team",
     "category": "PDF Guides",
-    "metaDescription": "Learn how to turn JPG images into a PDF, arrange pages, prepare scans and avoid common image-to-PDF problems with this practical guide.",
+    "metaDescription": "Learn how to convert JPG photos into a PDF, arrange page order, prepare clear scans and check the finished document before sharing or submitting it.",
     "keywords": [
       "JPG to PDF",
       "convert JPG to PDF online",
@@ -24,11 +25,12 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     "id": 3,
-    "title": "How to Reduce Image File Size Without Guessing",
+    "title": "How to Reduce Image Size Without Losing Quality",
+    "metaTitle": "Reduce Image File Size Without Quality Loss | PhotoSize",
     "date": "November 27, 2026",
     "author": "PhotoSize Team",
     "category": "Image Guides",
-    "metaDescription": "Understand image dimensions, formats and compression so you can prepare smaller image files for websites, forms and sharing without unnecessary quality loss.",
+    "metaDescription": "Learn how image dimensions, file formats and compression affect file size. Follow a practical workflow to make images smaller while protecting detail.",
     "keywords": [
       "reduce image file size",
       "image size",
@@ -39,5 +41,43 @@ export const BLOG_POSTS: BlogPost[] = [
     "excerpt": "A practical guide to image dimensions, file formats and compression. Learn what actually changes file size and how to choose the right output for your use case.",
     "image": "/blog/reduce-image-file-size.svg",
     "content": "<p>A photo can look perfectly clear on your phone and still be too large to upload to a form, attach to an email or use on a web page. Reducing image file size is about choosing appropriate dimensions and encoding—not simply making every image as small as possible.</p>\n<h2>Image dimensions and file size are different</h2><p>Dimensions describe the width and height in pixels. File size describes how much storage the encoded image uses. A 4000 × 3000 image contains far more pixels than a 1200 × 900 version, so resizing dimensions can reduce the amount of image data. Compression and file format also affect the final size.</p>\n<h2>Choose dimensions for the destination</h2><ul><li><strong>Website content:</strong> use dimensions close to the maximum size the image will actually be displayed at.</li><li><strong>Email and messaging:</strong> avoid sending a full-resolution original when a smaller preview is sufficient.</li><li><strong>Online forms:</strong> follow the portal's stated pixel dimensions and file-size limit exactly.</li><li><strong>Print:</strong> do not shrink an image without considering the required print size and resolution.</li></ul>\n<h2>Understand common image formats</h2><p>JPEG is widely used for photographs. PNG is useful when you need lossless image data or transparency. WebP can provide efficient compression in supported workflows, but compatibility requirements still matter. Changing a file extension does not convert the underlying image; use a real image conversion tool.</p>\n<h2>A sensible image preparation workflow</h2><ol><li>Keep an untouched copy of the original photo.</li><li>Check the destination's exact file-size and dimension requirements.</li><li>Resize to a suitable pixel width and height when the original is unnecessarily large.</li><li>Choose an output format that supports the visual content and destination.</li><li>Compare the new file at normal viewing size and inspect fine details.</li><li>Confirm the output file opens and meets the upload limit.</li></ol>\n<h2>What if you only need a placeholder?</h2><p>If an image has unnecessary borders or background, use the PhotoSize <a href='/tool/image-cropper'>Image Cropper</a>. If its dimensions are too large, use the <a href='/tool/image-resizer'>Image Resizer</a>. To reduce the encoded file size, try the <a href='/tool/image-compressor'>Image Compressor</a> and compare the result before replacing your original.</p>\n<h2>Common mistakes to avoid</h2><ul><li>Repeatedly saving a JPEG can introduce additional compression artefacts.</li><li>Changing .jpg to .png in the filename does not change the format.</li><li>Making an image tiny can make text and fine details unreadable.</li><li>Assuming a smaller file is always better can cause poor print or display quality.</li><li>Deleting the original before checking the converted file can make recovery difficult.</li></ul>\n<h2>Frequently asked questions</h2><h3>Does resizing always reduce file size?</h3><p>Reducing pixel dimensions often reduces file size, but the result also depends on format, compression settings and image content.</p><h3>Which format is best for every image?</h3><p>There is no universal best format. Choose based on whether the image is a photograph, graphic, needs transparency and where it will be used.</p><h3>Can I meet an upload limit without losing quality?</h3><p>Sometimes, by removing unnecessary dimensions or choosing a more efficient format. If the limit is very strict, some quality trade-off may be unavoidable.</p>"
-  }
+  },
+{
+  "id": 4,
+  "title": "Photo and Signature Sizes for Passport, Aadhaar, PAN and SSC Forms",
+  "metaTitle": "Photo and Signature Sizes for Online Forms | PhotoSize",
+  "date": "December 2, 2026",
+  "author": "PhotoSize Team",
+  "category": "Image Guides",
+  "metaDescription": "Prepare photos and signatures for passport, Aadhaar, PAN and SSC forms. Learn how to check each official portal's current size and file rules.",
+  "keywords": [
+    "passport photo size",
+    "Aadhaar photo requirements",
+    "PAN card photo size",
+    "SSC form photo signature",
+    "online application photo upload"
+  ],
+  "excerpt": "A practical checklist for preparing a photograph and signature for online applications. Learn what to verify on the official portal before resizing or compressing a file.",
+  "image": "/photosize-brand-hero.svg",
+  "content": "<p>Online applications often ask for a recent photograph, a signature image or both. The exact pixel dimensions, file-size limits, file types, background rules and signature requirements can differ between services and can change when a portal is updated. A passport application, Aadhaar-related service, PAN application and SSC recruitment form should not be assumed to use identical image rules. The safest approach is to check the current instructions on the official portal before editing your files.</p>\\n<h2>Start with the official upload instructions</h2><p>Open the application page and find the section that explains photograph and signature uploads. Record the accepted file formats, minimum and maximum file size, required width and height, aspect ratio, background colour, photograph age or recency rules, and any instructions about face position. For recruitment forms, check the current notification and the live application portal. If the two appear to differ, follow the portal's active instructions and contact the issuing authority when the requirement is unclear.</p>\\n<h2>Prepare the photograph</h2><ol><li>Choose a clear, recent image that meets the portal's identity and background instructions.</li><li>Check that the face is visible, correctly oriented and not obscured by shadows or objects.</li><li>Crop the image to the required framing and aspect ratio before changing pixel dimensions.</li><li>Resize to the exact dimensions requested by the official form.</li><li>Compress only if the file exceeds the stated size limit, then inspect the result at normal viewing size.</li><li>Open the final file and confirm its dimensions, format and file size before uploading.</li></ol>\\n<h2>Prepare a signature image</h2><p>Use a clean signature on plain paper if the application instructions request a scanned signature. Keep the entire signature inside the crop area and avoid cutting off the first or last stroke. Check whether the portal expects a handwritten signature image, a particular ink colour or a specific background. Resize and compress only after the image has been framed correctly. Do not redraw, alter or stylise a signature to imitate another person's signature.</p>\\n<h2>Common reasons an upload is rejected</h2><ul><li>The file is larger or smaller than the permitted file-size range.</li><li>The pixel width or height does not match the stated dimensions.</li><li>The aspect ratio or crop is incorrect, even when the file size is acceptable.</li><li>The format is unsupported, or the filename extension does not match the actual encoding.</li><li>The image is blurry, poorly lit, rotated or has an unsuitable background.</li><li>The photograph or signature does not follow the portal's content instructions.</li></ul>\\n<h2>Use PhotoSize to prepare the file</h2><p>After checking the current portal requirements, use the <a href='/tool/image-cropper'>PhotoSize Image Cropper</a> to frame the required area, the <a href='/tool/image-resizer'>Image Resizer</a> to set pixel dimensions, and the <a href='/tool/image-compressor'>Image Compressor</a> if the resulting file is still too large. The tools process the selected image in your browser. They cannot determine the official rules for a particular application or guarantee that an authority will accept a file.</p>\\n<h2>Frequently asked questions</h2><h3>Are passport, Aadhaar, PAN and SSC photo sizes the same?</h3><p>No. Requirements can differ by service, application type and current portal instructions. Check the official page for the application you are completing.</p><h3>Should I resize or crop first?</h3><p>Usually crop and frame the photograph first, then resize it to the required pixel dimensions. This helps avoid stretching the subject.</p><h3>Can a smaller file be rejected?</h3><p>Yes. A file may be under the size limit but still have incorrect dimensions, format, framing or image quality.</p><h3>Does PhotoSize know the current government form rules?</h3><p>No. PhotoSize provides image-editing utilities. Always use the current instructions from the official application portal or notification.</p>"
+},
+{
+  "id": 5,
+  "title": "JPG vs PNG vs WebP: Which Image Format Should You Use?",
+  "metaTitle": "JPG vs PNG vs WebP: Image Format Guide | PhotoSize",
+  "date": "December 2, 2026",
+  "author": "PhotoSize Team",
+  "category": "Image Guides",
+  "metaDescription": "Compare JPG, PNG and WebP image formats. Learn about compression, transparency, quality and compatibility so you can choose the right format.",
+  "keywords": [
+    "JPG vs PNG",
+    "PNG vs WebP",
+    "WebP vs JPG",
+    "image formats explained",
+    "best image format"
+  ],
+  "excerpt": "JPG, PNG and WebP solve different image problems. Compare their strengths, transparency support, compression behaviour and compatibility before exporting.",
+  "image": "/photosize-brand-hero.svg",
+  "content": "<p>JPG, PNG and WebP are common image formats, but they are designed for different trade-offs. The best choice depends on the kind of image, whether transparency is required, how much file size matters and which applications need to open the file. A photograph, a logo with transparent edges and a screenshot containing small text may need different formats. There is no single format that is best for every situation.</p>\\n<h2>JPG: practical for photographs</h2><p>JPG, also called JPEG, is widely supported across browsers, phones, cameras and editing applications. It uses lossy compression, which can make photographic files much smaller by discarding some image information. The amount of visible change depends on the quality setting and the image content. JPG does not support transparency, so transparent areas must be filled with a solid background before export. It is often a practical choice for photos that need broad compatibility.</p>\\n<h2>PNG: useful for transparency and crisp graphics</h2><p>PNG uses lossless compression, so it preserves the encoded pixel values rather than applying the same lossy approach as JPG. It supports transparency and is often useful for logos, interface graphics, diagrams, screenshots and images with sharp edges or small text. PNG files can be larger than JPG or WebP for detailed photographs. If the image is a photo and file weight is important, PNG may not be the most efficient choice.</p>\\n<h2>WebP: an efficient modern option</h2><p>WebP supports both lossy and lossless compression and can also support transparency. It is widely supported in modern web browsers and many content platforms. Depending on the image and export settings, WebP can produce a smaller file than a comparable JPG or PNG. However, some older applications or specialised workflows may not accept it. Check compatibility before sending a WebP file to a third-party system.</p>\\n<h2>Quick format comparison</h2><ul><li><strong>Photographs:</strong> JPG is broadly compatible; WebP can be useful when the destination supports it and file size matters.</li><li><strong>Transparent logos:</strong> PNG or WebP can preserve transparent areas; JPG cannot.</li><li><strong>Screenshots and diagrams:</strong> PNG can preserve crisp lines and small text without lossy artefacts.</li><li><strong>Website images:</strong> WebP may reduce transfer size, but keep compatibility and fallback requirements in mind.</li></ul>\\n<h2>How to choose a format</h2><ol><li>Identify whether the image is a photograph, screenshot, logo or graphic.</li><li>Decide whether transparent pixels must be preserved.</li><li>Check the formats accepted by the website, app or person receiving the file.</li><li>Convert a copy of the original image to the candidate format.</li><li>Compare visual quality and file size at the intended display size.</li><li>Keep the original until the converted file has been checked.</li></ol>\\n<h2>Convert formats with PhotoSize</h2><p>Use the <a href='/tool/image-converter'>PhotoSize Image Converter</a> to create JPG, PNG or WebP output from a supported image. The conversion happens in your browser. Remember that exporting a transparent PNG or WebP as JPG fills transparent areas with white. Format conversion does not automatically resize an image or guarantee a particular file size, so use the <a href='/tool/image-resizer'>Image Resizer</a> or <a href='/tool/image-compressor'>Image Compressor</a> when those tasks are also required.</p>\\n<h2>Frequently asked questions</h2><h3>Is WebP always smaller than JPG?</h3><p>No. Results depend on image content, encoder settings and quality. Compare the actual outputs rather than assuming one format always wins.</p><h3>Does JPG support transparency?</h3><p>No. JPG has no alpha transparency channel. Transparent areas are filled with a background colour when exported as JPG.</p><h3>Should I use PNG for every screenshot?</h3><p>PNG is often suitable for crisp text and interface graphics, but the best choice depends on the destination and file-size requirement.</p><h3>Does changing the file extension convert the format?</h3><p>No. Use an image converter to encode new image data in the selected format.</p>"
+}
 ];
