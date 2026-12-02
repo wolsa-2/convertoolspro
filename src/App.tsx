@@ -385,7 +385,7 @@ export default function App() {
           <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</span>
           <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">The Right Size. Every Time.</h1>
           <p className="mx-auto max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Free Online Image Tools to resize, compress, crop and convert your images with simple controls designed to get the job done.
+            Free online image compressor, resizer and converter for JPG, PNG and WebP. Crop images and process files in your browser for free, without signing up.
           </p>
 
         </section>
