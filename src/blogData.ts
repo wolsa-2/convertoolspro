@@ -1,5 +1,5 @@
 export interface BlogPost {
-  id: number; title: string; metaTitle?: string; date: string; author: string; category: string;
+  id: number; title: string; metaTitle?: string; date: string; dateModified?: string; author: string; category: string;
   excerpt: string; image: string; content: string; metaDescription: string; keywords: string[];
 }
 
