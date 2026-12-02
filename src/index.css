@@ -1272,3 +1272,57 @@ html.dark #app-root > .min-h-screen > main .photosize-settings-panel textarea {
 html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::placeholder {
   color: #94A3B8 !important;
 }
+
+
+/* Larger, touch-friendly breadcrumb navigation shared by all six tool pages. */
+.photosize-tool-page .photosize-breadcrumb {
+  color: #1D1D1F;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.photosize-tool-page .photosize-breadcrumb-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-block: 6px;
+  color: #2563EB !important;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.photosize-tool-page .photosize-breadcrumb-link:hover {
+  color: #1D4ED8 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.photosize-tool-page .photosize-breadcrumb-link:focus-visible {
+  outline: 2px solid rgb(37 99 235 / 45%);
+  outline-offset: 2px;
+}
+.photosize-tool-page .photosize-breadcrumb-separator {
+  display: inline-flex;
+  align-items: center;
+  color: #86868B;
+}
+.photosize-tool-page .photosize-breadcrumb-separator svg {
+  width: 17px;
+  height: 17px;
+}
+.photosize-tool-page .photosize-breadcrumb-current {
+  color: #1D1D1F;
+  font-size: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .photosize-tool-page .photosize-breadcrumb {
+    font-size: 19px;
+    line-height: 1.4;
+  }
+  .photosize-tool-page .photosize-breadcrumb-link {
+    min-height: 44px;
+  }
+  .photosize-tool-page .photosize-breadcrumb-current {
+    font-size: 19px;
+  }
+}
