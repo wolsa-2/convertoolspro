@@ -298,7 +298,7 @@ function sourceLastmod(sourcePaths) {
   try {
     const dates = sourcePaths.map((sourcePath) =>
       execFileSync('git', ['log', '-1', '--format=%cs', '--', sourcePath], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
-    ).filter((value) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value));
+    ).filter((value) => /^\d{4}-\d{2}-\d{2}$/.test(value));
     return dates.sort().at(-1) || null;
   } catch {
     return null;
