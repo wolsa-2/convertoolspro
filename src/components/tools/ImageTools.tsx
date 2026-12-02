@@ -466,7 +466,7 @@ export default function ImageTools({ toolId }: Props) {
         </div>
         <h2 className="text-lg font-bold text-slate-900">{bulk ? 'Upload images to resize' : 'Upload an image to get started'}</h2>
         <p className="mt-1 text-sm text-slate-600">Drag files here or choose them from your device</p>
-        <label className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-50">
+        <label className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100">
           <ImagePlus size={18} className="text-blue-600" />
           {loadingFiles ? 'Loading…' : bulk ? 'Select Images' : 'Select Image'}
           <input ref={fileInputRef} type="file" accept={accept} multiple={bulk} disabled={busy || loadingFiles} onChange={e => { void loadFiles(e.target.files); e.currentTarget.value = ''; }} className="sr-only" />
