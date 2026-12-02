@@ -26,6 +26,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
 
   return (
     <div className="photosize-tool-page space-y-6 md:space-y-8">
+      <nav aria-label="Breadcrumb" className="text-sm text-slate-500"><ol className="flex flex-wrap items-center gap-2"><li><a href="/" onClick={(event) => { event.preventDefault(); window.location.assign("/"); }} className="hover:text-blue-700">Home</a></li><li aria-hidden="true">/</li><li><a href="/#all-tools" className="hover:text-blue-700">Image tools</a></li><li aria-hidden="true">/</li><li aria-current="page" className="font-semibold text-slate-800">{title}</li></ol></nav>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <div className="lg:col-span-3 space-y-6">
           
@@ -38,7 +39,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
                     </span>
                   )}
                   <div className="min-w-0">
-                    <h1 className="text-2xl font-bold tracking-tight text-slate-950 text-balance sm:text-3xl">{title} Online Tool & Generator</h1>
+                    <h1 className="text-2xl font-bold tracking-tight text-slate-950 text-balance sm:text-3xl">{title}</h1>
                     <p className="text-slate-500 dark:text-slate-400 mt-2">{description}</p>
                   </div>
                 </div>
@@ -94,16 +95,17 @@ export default function ToolLayout({ children, title, description, toolId, onToo
               <h2 className="mb-5 text-2xl font-black text-[#1A1A3A] sm:mb-6">Related Tools You Might Find Useful</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 {relatedTools.map(tool => (
-                  <button
+                  <a
                     key={tool.id}
-                    onClick={() => onToolNavigate(tool)}
+                    href={`/tool/${tool.id}`}
+                    onClick={(event) => { event.preventDefault(); onToolNavigate(tool); }}
                     className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
                   >
                     <div className="w-12 h-12 overflow-hidden bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                       <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                     </div>
                     <h3 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</h3>
-                  </button>
+                  </a>
                 ))}
               </div>
             </div>
