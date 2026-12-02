@@ -46,6 +46,11 @@ function parseTemplateMap(source, exportName) {
 }
 
 const toolSeoContent = parseTemplateMap(contentSource, 'TOOLS_SEO_CONTENT');
+const toolMetaBlock = contentSource.slice(contentSource.indexOf('export const TOOL_SEO_META'), contentSource.indexOf('export const TOOLS_SEO_CONTENT'));
+const toolMeta = Object.fromEntries([...toolMetaBlock.matchAll(/"([^"]+)":\s*\{\s*title:\s*"([^"]+)",\s*description:\s*"([^"]+)"\s*\}/g)].map((m) => [m[1], { title: m[2], description: m[3] }]));
+const faqBlock = contentSource.slice(contentSource.indexOf('export const TOOLS_FAQ'));
+const toolFaqs = Object.fromEntries([...faqBlock.matchAll(/"([^"]+)":\s*\[([\s\S]*?)\n\s*\]/g)].map((entry) => [entry[1], [...entry[2].matchAll(/\{\s*question:\s*"([^"]+)",\s*answer:\s*"([^"]+)"\s*\}/g)].map((m) => ({ question: m[1], answer: m[2] }))]));
+
 const staticPageContent = parseTemplateMap(staticContentSource, 'STATIC_PAGES_CONTENT');
 
 const tools = [...constants.matchAll(/\{ id: '([^']+)', name: '([^']+)', description: '([^']+)', category: '([^']+)'/g)]
@@ -59,7 +64,7 @@ if (tools.length !== 6) throw new Error(`Expected 6 tool routes, found ${tools.l
 if (posts.length < 1) throw new Error('Expected at least 1 blog post for SEO prerendering.');
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const imageDimensions = (src) => src.endsWith('.svg') ? { width: 1200, height: 675 } : src.endsWith('/jpg-to-pdf.jpg') ? { width: 998, height: 738 } : { width: 1321, height: 738 };
+const imageDimensions = () => ({ width: 1200, height: 630 });
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
@@ -76,7 +81,7 @@ function setCanonical(html, url) {
 }
 function writeRoute(route, meta, body, schema) {
   const url = baseUrl + route;
-  const image = meta.image || baseUrl + '/og-image.svg';
+  const image = meta.image || baseUrl + '/og/photosize-home.png';
   let html = template.replace(new RegExp('<title>[^<]*</title>', 'i'), '<title>' + esc(meta.title) + '</title>');
   html = setMeta(html, 'name="description"', { name: 'description', content: meta.description });
   html = setMeta(html, 'name="robots"', { name: 'robots', content: 'index, follow' });
@@ -85,7 +90,9 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="og:title"', { property: 'og:title', content: meta.title });
   html = setMeta(html, 'property="og:description"', { property: 'og:description', content: meta.description });
   html = setMeta(html, 'property="og:image"', { property: 'og:image', content: image });
-  html = setMeta(html, 'property="og:image:type"', { property: 'og:image:type', content: image.endsWith('.jpg') ? 'image/jpeg' : 'image/svg+xml' });
+  html = setMeta(html, 'property="og:image:type"', { property: 'og:image:type', content: image.endsWith('.jpg') ? 'image/jpeg' : 'image/png' });
+  html = setMeta(html, 'property="og:image:width"', { property: 'og:image:width', content: '1200' });
+  html = setMeta(html, 'property="og:image:height"', { property: 'og:image:height', content: '630' });
   html = setMeta(html, 'property="twitter:card"', { property: 'twitter:card', content: 'summary_large_image' });
   html = setMeta(html, 'property="twitter:title"', { property: 'twitter:title', content: meta.title });
   html = setMeta(html, 'property="twitter:description"', { property: 'twitter:description', content: meta.description });
