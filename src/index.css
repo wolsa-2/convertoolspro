@@ -1246,3 +1246,29 @@ html.dark .ps-editorial-theme > footer {
   color: #FFFFFF !important;
   fill: currentColor;
 }
+
+/* Settings panels: consistent contrast in both color schemes. */
+.photosize-settings-panel { color: #334155; }
+.photosize-settings-panel input,
+.photosize-settings-panel select,
+.photosize-settings-panel textarea { background-color: #FFFFFF; }
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel {
+  background: #1E293B !important;
+  border-color: #475569 !important;
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel label,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel h2,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel p {
+  color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel input,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel select,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel textarea {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #64748B !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::placeholder {
+  color: #94A3B8 !important;
+}
