@@ -297,7 +297,7 @@ export default function JpgToPdf() {
         <label className="block space-y-1.5 text-sm font-semibold text-slate-700">Target PDF Size
           <span className="flex gap-2">
             <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 500" disabled={isConverting || isLoadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-300 p-3 font-normal" />
-            <select aria-label="Target PDF size unit" value={targetSizeUnit} disabled={isConverting || isLoadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 rounded-lg border border-slate-300 bg-white p-3 font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
+            <select aria-label="Target PDF size unit" value={targetSizeUnit} disabled={isConverting || isLoadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
           </span>
         </label>
         <p className="mt-2 text-xs leading-5 text-slate-500">PDF size is approximate. Images may be downsampled and JPEG-compressed in your browser to approach the target.</p>
