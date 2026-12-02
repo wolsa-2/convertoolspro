@@ -179,7 +179,9 @@ function makeIco(png) {
   return Buffer.concat([header, entry, png]);
 }
 
+writePng(path.join(output, 'favicon-32x32.png'), makeArtwork(32, 32, [], '', true));
 writePng(path.join(output, 'favicon.png'), makeArtwork(48, 48, [], '', true));
+writePng(path.join(output, 'apple-touch-icon.png'), makeArtwork(180, 180, [], '', true));
 writePng(path.join(output, 'favicon-192.png'), makeArtwork(192, 192, [], '', true));
 writePng(path.join(output, 'favicon-512.png'), makeArtwork(512, 512, [], '', true));
 fs.writeFileSync(path.join(output, 'favicon.ico'), makeIco(makeArtwork(48, 48, [], '', true)));
