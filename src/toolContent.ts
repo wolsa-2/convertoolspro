@@ -4,7 +4,7 @@ export const TOOL_SEO_META: Record<string, { title: string; description: string 
   "image-cropper": { title: "Crop Image Online Free with Manual Selection | PhotoSize", description: "Crop images online with a mouse or touch. Draw, move and resize the crop area, set output dimensions and download your edited image in seconds, free." },
   "image-converter": { title: "Convert JPG, PNG and WebP Images Online | PhotoSize", description: "Convert images between JPG, PNG and WebP online. Choose an output format and quality where available, then download the converted image file in seconds." },
   "bulk-image-resizer": { title: "Bulk Image Resizer Online for Multiple Photos | PhotoSize", description: "Resize multiple JPG, PNG and WebP images together. Apply shared dimensions, preserve proportions and download your processed files in a ZIP." },
-  "jpg-to-pdf": { title: "JPG to PDF Converter Online Free for Multiple Photos | PhotoSize", description: "Convert JPG images to one PDF online. Add multiple photos, arrange their page order and create a PDF in your browser without uploading the files." }
+  "jpg-to-pdf": { title: "JPG to PDF Converter Online Free for Photos | PhotoSize", description: "Convert JPG images to one PDF online. Add multiple photos, arrange their page order and create a PDF in your browser without uploading the files." }
 };
 
 export const TOOLS_SEO_CONTENT: Record<string, string> = {
