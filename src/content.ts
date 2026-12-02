@@ -1,7 +1,7 @@
 export const STATIC_PAGES_CONTENT = {
   privacy: `
     <h1>Privacy Policy</h1>
-    <p>Last Updated: December 1, 2026</p>
+    <p>Last Updated: December 2, 2026</p>
     <p>At PhotoSize, accessible from photosize.vercel.app, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by PhotoSize and how we use it.</p>
     
     <h2>Local Data Processing (Our Privacy Promise)</h2>
@@ -65,7 +65,7 @@ export const STATIC_PAGES_CONTENT = {
   `,
   disclaimer: `
     <h1>Disclaimer</h1>
-    <p>Last Updated: December 1, 2026</p>
+    <p>Last Updated: December 2, 2026</p>
     <p>The information and tools provided by PhotoSize are for general informational and utility purposes only. All information on the site is provided in good faith, however, we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information or tool on the site.</p>
     
     <h2>No Professional Advice</h2>
