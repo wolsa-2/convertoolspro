@@ -1246,9 +1246,9 @@ html.dark .ps-editorial-theme > footer {
   color: #FFFFFF !important;
   fill: currentColor;
 }
-/* Soft neutral canvas behind image-tool workspaces */
+/* Soft lavender canvas behind image-tool workspaces; settings cards stay white. */
 #app-root > .min-h-screen.ps-tool-page-bg {
-  background: #F8FAFC !important;
+  background: #F3F0FF !important;
 }
 .dark #app-root > .min-h-screen.ps-tool-page-bg {
   background: #0F172A !important;
