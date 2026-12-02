@@ -30,16 +30,7 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
       <li><strong>Sharing Memories:</strong> Create a simple PDF photo album to share with friends and family.</li>
     </ul>
 
-    <h2>Frequently Asked Questions</h2>
-    <div class="faq-item">
-      <h3>Is there a limit to the number of images?</h3>
-      <p>Each image must be 25 MB or smaller, the total selected file size is limited to 100 MB, and each image is limited to 40 megapixels. The browser may need additional memory while decoding images.</p>
-    </div>
-    <div class="faq-item">
-      <h3>Are my photos private?</h3>
-      <p>Yes. The conversion happens entirely in your browser. Your images are never uploaded to any server.</p>
-    </div>
-  <h2>Preparing a clear multi-page document</h2><p>Before selecting files, give each photo a quick visual check. The page should be upright, evenly lit and framed so that the important content is not cut off. If the images represent pages from a form or notebook, arrange them in the same sequence a reader would follow. A simple naming pattern such as 01, 02 and 03 can help you keep track before you select the files. Avoid using screenshots of already compressed images when the original photograph is available.</p><p>After the PDF downloads, open it in a PDF reader rather than relying only on the download notification. Scroll from the first page to the last, zoom in on small text and confirm that no page is missing. If the file will be uploaded to an application portal, check that portal's current PDF size, page and document rules separately. Those rules can change and are not determined by the converter.</p><h2>What the converter does not do</h2><p>The tool combines JPG/JPEG images into a PDF. It does not scan paper, recognise text with OCR, edit the words inside a photograph, or guarantee acceptance by a third-party form portal. Keep your original files until the PDF has been checked.</p>
+    
   `,
 
  
