@@ -128,12 +128,12 @@ export default function App() {
       description = 'Learn what PhotoSize does, how its image and PDF tools work, and why the project focuses on clear controls, browser processing and practical help.';
       canonical = 'https://photosize.vercel.app/about';
     } else if (currentPage === 'contact') {
-      title = 'Contact PhotoSize Support: Questions and Feedback | PhotoSize';
+      title = 'Contact PhotoSize Support: Help and Feedback | PhotoSize';
       description = 'Contact PhotoSize for tool questions, technical support, bug reports or feature suggestions. Find the support email and details for useful reports.';
       canonical = 'https://photosize.vercel.app/contact';
     } else if (currentPage === 'privacy') {
       title = 'PhotoSize Privacy Policy: Cookies, Data and Advertising';
-      description = 'Read how PhotoSize handles browser-based image processing, storage, analytics, Google AdSense, third-party ad cookies and privacy choices.';
+      description = 'Read how PhotoSize handles browser-based image processing, storage, analytics, Google AdSense, third-party ad cookies and privacy choices on this site.';
       canonical = 'https://photosize.vercel.app/privacy-policy';
     } else if (currentPage === 'terms') {
       title = 'PhotoSize Terms of Service: User Rights and Site Rules';
