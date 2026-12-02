@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -122,7 +123,7 @@ const toolDirectory = categories.map((category) => {
   return '<section><h2 id="category-' + slugify(category) + '">' + esc(category) + ' Tools</h2><ul>' + categoryTools.map((tool) => '<li><a href="/tool/' + esc(tool.id) + '">' + esc(tool.name) + '</a> — ' + esc(tool.description) + '</li>').join('') + '</ul></section>';
 }).join(newline);
 const categoryNavigation = '<nav aria-label="Tool categories"><h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="#category-' + slugify(category) + '">' + esc(category) + ' Tools</a></li>').join('') + '</ul></nav>';
-const homeBody = '<main class="ps-home mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8"><section class="mx-auto max-w-4xl py-6 text-center"><p class="text-xs font-bold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</p><h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">The Right Size. Every Time.</h1><p class="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600">Free Online Image Tools to resize, compress, crop and convert your images with simple controls designed to get the job done.</p></section><section id="all-tools" class="space-y-5"><div><h2 class="text-2xl font-bold tracking-tight text-slate-950">Choose an image tool</h2><p class="mt-2 text-sm leading-6 text-slate-600">Select the task you want to complete. Each tool has its own controls, format options and practical limits.</p></div><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">' + tools.map((tool) => '<article class="ps-tool-card rounded-2xl border border-slate-200 bg-white p-5"><a href="/tool/' + esc(tool.id) + '" class="block no-underline"><h3 class="text-lg font-bold text-slate-900">' + esc(tool.name) + '</h3><p class="mt-2 text-sm leading-6 text-slate-600">' + esc(tool.description) + '</p><span class="mt-4 inline-flex text-sm font-semibold text-blue-700">Open ' + esc(tool.name) + ' →</span></a></article>').join('') + '</div></section><section class="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8"><h2 class="text-2xl font-bold text-slate-950">Why PhotoSize</h2><div class="mt-4 grid gap-5 sm:grid-cols-3"><div><h3 class="font-semibold text-slate-900">Browser-based processing</h3><p class="mt-2 text-sm leading-6 text-slate-600">The image tools process selected files locally in your browser rather than intentionally uploading them to PhotoSize application servers.</p></div><div><h3 class="font-semibold text-slate-900">Clear controls and limits</h3><p class="mt-2 text-sm leading-6 text-slate-600">Each tool explains supported formats, settings and file limits so you can choose the right workflow before downloading.</p></div><div><h3 class="font-semibold text-slate-900">Everyday image tasks</h3><p class="mt-2 text-sm leading-6 text-slate-600">Use separate tools for compression, dimensions, cropping, format conversion, batch resizing and JPG-to-PDF work.</p></div></div></section><section class="space-y-4"><h2 class="text-2xl font-bold text-slate-950">Frequently asked questions</h2><div><h3 class="font-semibold text-slate-900">Are PhotoSize image tools free?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The six image tools are available to use without creating an account. Check each tool for its current file and processing limits.</p></div><div><h3 class="font-semibold text-slate-900">Are my images uploaded?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The image-processing workflows run in your browser and do not intentionally upload selected image files to PhotoSize application servers. Optional site analytics and advertising are separate services.</p></div><div><h3 class="font-semibold text-slate-900">Which image formats are supported?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The image tools support JPG/JPEG, PNG and WebP. The Image to PDF tool currently accepts JPG/JPEG files only.</p></div></section><p class="text-sm text-slate-600"><a href="/blog">Read image guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></main>';
+const homeBody = '<main class="ps-home mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8"><section class="mx-auto max-w-4xl py-6 text-center"><p class="text-xs font-bold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</p><h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">The Right Size. Every Time.</h1><p class="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600">Free online image compressor, resizer and converter for JPG, PNG and WebP. Crop images and process files in your browser for free, without signing up.</p></section><section id="all-tools" class="space-y-5"><div><h2 class="text-2xl font-bold tracking-tight text-slate-950">Choose an image tool</h2><p class="mt-2 text-sm leading-6 text-slate-600">Select the task you want to complete. Each tool has its own controls, format options and practical limits.</p></div><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">' + tools.map((tool) => '<article class="ps-tool-card rounded-2xl border border-slate-200 bg-white p-5"><a href="/tool/' + esc(tool.id) + '" class="block no-underline"><h3 class="text-lg font-bold text-slate-900">' + esc(tool.name) + '</h3><p class="mt-2 text-sm leading-6 text-slate-600">' + esc(tool.description) + '</p><span class="mt-4 inline-flex text-sm font-semibold text-blue-700">Open ' + esc(tool.name) + ' →</span></a></article>').join('') + '</div></section><section class="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8"><h2 class="text-2xl font-bold text-slate-950">Why PhotoSize</h2><div class="mt-4 grid gap-5 sm:grid-cols-3"><div><h3 class="font-semibold text-slate-900">Browser-based processing</h3><p class="mt-2 text-sm leading-6 text-slate-600">The image tools process selected files locally in your browser rather than intentionally uploading them to PhotoSize application servers.</p></div><div><h3 class="font-semibold text-slate-900">Clear controls and limits</h3><p class="mt-2 text-sm leading-6 text-slate-600">Each tool explains supported formats, settings and file limits so you can choose the right workflow before downloading.</p></div><div><h3 class="font-semibold text-slate-900">Everyday image tasks</h3><p class="mt-2 text-sm leading-6 text-slate-600">Use separate tools for compression, dimensions, cropping, format conversion, batch resizing and JPG-to-PDF work.</p></div></div></section><section class="space-y-4"><h2 class="text-2xl font-bold text-slate-950">Frequently asked questions</h2><div><h3 class="font-semibold text-slate-900">Are PhotoSize image tools free?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The six image tools are available to use without creating an account. Check each tool for its current file and processing limits.</p></div><div><h3 class="font-semibold text-slate-900">Are my images uploaded?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The image-processing workflows run in your browser and do not intentionally upload selected image files to PhotoSize application servers. Optional site analytics and advertising are separate services.</p></div><div><h3 class="font-semibold text-slate-900">Which image formats are supported?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The image tools support JPG/JPEG, PNG and WebP. The Image to PDF tool currently accepts JPG/JPEG files only.</p></div></section><p class="text-sm text-slate-600"><a href="/blog">Read image guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></main>';
 writeRoute('/', {
   title: 'Free Online Image Tools for Every Task | PhotoSize',
   description: 'Use free online image tools to compress, resize, crop and convert JPG, PNG and WebP files. Process images in your browser with no account required.',
@@ -216,6 +217,9 @@ for (const post of posts) {
   const date = new Date(post.date);
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
+  const modified = post.dateModified ? new Date(post.dateModified) : date;
+  if (Number.isNaN(modified.getTime()) || modified < date) throw new Error('Invalid modification date for article: ' + post.title);
+  const dateModified = modified.toISOString();
   const toc = [...post.content.matchAll(/<h2[^>]*>(.*?)<\/h2>/gis)].map((match) => match[1].replace(/<[^>]*>/g, '').trim());
   const tocMarkup = toc.length > 2
     ? '<nav aria-label="Article contents" class="my-8 rounded-2xl border border-[#EEEAE5] bg-[#FAF8F5] p-5"><p class="mb-3 text-xs font-bold uppercase tracking-widest text-[#6B625A]">In this guide</p><ol class="grid gap-2 sm:grid-cols-2">' +
@@ -287,10 +291,36 @@ const sitemapUrls = [
   ...tools.map((tool) => ({ loc: baseUrl + '/tool/' + tool.id, priority: '0.8' })),
   ...pages.map((page) => ({ loc: baseUrl + '/' + page.slug, priority: page.slug === 'privacy-policy' || page.slug === 'terms' ? '0.3' : '0.5' }))
 ];
-const today = new Date().toISOString().slice(0, 10);
+// Use the last Git commit that changed the source content for each route.
+// If Git history is unavailable in the build environment, omit lastmod rather than
+// publishing a misleading build date for content that did not change.
+function sourceLastmod(sourcePaths) {
+  try {
+    const dates = sourcePaths.map((sourcePath) =>
+      execFileSync('git', ['log', '-1', '--format=%cs', '--', sourcePath], { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+    ).filter((value) => /^\\d{4}-\\d{2}-\\d{2}$/.test(value));
+    return dates.sort().at(-1) || null;
+  } catch {
+    return null;
+  }
+}
+const routeSources = new Map([
+  [baseUrl + '/', ['src/App.tsx', 'src/constants.ts', 'scripts/prerender-seo.mjs']],
+  [baseUrl + '/blog', ['src/blogData.ts', 'src/components/Blog.tsx']],
+  ...posts.map((post) => [baseUrl + '/blog/' + slugify(post.title), ['src/blogData.ts']]),
+  ...tools.map((tool) => [baseUrl + '/tool/' + tool.id, ['src/toolContent.ts', 'src/constants.ts', 'src/components/ToolLayout.tsx']]),
+  ...pages.map((page) => [baseUrl + '/' + page.slug, page.slug === 'about' || page.slug === 'contact'
+    ? ['src/components/StaticInfoPage.tsx', 'scripts/prerender-seo.mjs']
+    : ['src/content.ts', 'src/components/StaticLegalPage.tsx']])
+]);
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>' + newline +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + newline +
-  sitemapUrls.map((item) => '  <url><loc>' + item.loc + '</loc><lastmod>' + today + '</lastmod><priority>' + item.priority + '</priority></url>').join(newline) +
+  sitemapUrls.map((item) => {
+    const lastmod = sourceLastmod(routeSources.get(item.loc) || []);
+    return '  <url><loc>' + item.loc + '</loc>' +
+      (lastmod ? '<lastmod>' + lastmod + '</lastmod>' : '') +
+      '<priority>' + item.priority + '</priority></url>';
+  }).join(newline) +
   newline + '</urlset>' + newline;
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
 
