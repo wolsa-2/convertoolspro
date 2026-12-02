@@ -560,9 +560,9 @@ export default function ImageTools({ toolId }: Props) {
             <h2 className="text-lg font-bold tracking-tight text-slate-900">Choose new size and format</h2>
           </div>
 
-          <label className="block space-y-1.5 text-sm font-semibold text-slate-700">
+          <label className="inline-flex w-fit max-w-full flex-col space-y-1.5 text-sm font-semibold text-slate-700">
             Measurement Unit
-            <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
               <option value="px">Pixels (PX)</option>
               <option value="cm">Centimetres (CM)</option>
               <option value="in">Inches (IN)</option>
@@ -610,8 +610,8 @@ export default function ImageTools({ toolId }: Props) {
       {crop && (
         <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
           <div className="grid grid-cols-2 gap-3">
-            <label className="space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-full rounded-lg border border-slate-300 bg-white p-3"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
+            <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement unit
+              <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
               <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
