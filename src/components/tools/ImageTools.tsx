@@ -328,7 +328,7 @@ export default function ImageTools({ toolId }: Props) {
 
   const processImage = (item: LoadedImage): Promise<Blob> => new Promise((resolve, reject) => {
     const image = new Image();
-    image.onload = () => {
+    image.onload = async () => {
       const mime = (convert || toolId === 'image-compressor' || resize) ? format : item.file.type;
       const targetW = resize || crop ? Math.round(toPixels(Number(width), unit, safeDpi)) : image.naturalWidth;
       const targetH = resize || crop ? Math.round(toPixels(Number(height), unit, safeDpi)) : image.naturalHeight;
