@@ -93,15 +93,15 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="og:image:type"', { property: 'og:image:type', content: image.endsWith('.jpg') ? 'image/jpeg' : 'image/png' });
   html = setMeta(html, 'property="og:image:width"', { property: 'og:image:width', content: '1200' });
   html = setMeta(html, 'property="og:image:height"', { property: 'og:image:height', content: '630' });
-  html = setMeta(html, 'property="twitter:card"', { property: 'twitter:card', content: 'summary_large_image' });
-  html = setMeta(html, 'property="twitter:title"', { property: 'twitter:title', content: meta.title });
-  html = setMeta(html, 'property="twitter:description"', { property: 'twitter:description', content: meta.description });
-  html = setMeta(html, 'property="twitter:image"', { property: 'twitter:image', content: image });
+  html = setMeta(html, 'name="twitter:card"', { name: 'twitter:card', content: 'summary_large_image' });
+  html = setMeta(html, 'name="twitter:title"', { name: 'twitter:title', content: meta.title });
+  html = setMeta(html, 'name="twitter:description"', { name: 'twitter:description', content: meta.description });
+  html = setMeta(html, 'name="twitter:image"', { name: 'twitter:image', content: image });
   html = setCanonical(html, url);
   const alternateTag = '<link rel="alternate" hreflang="x-default" href="' + esc(url) + '" />';
   const alternateMatcher = new RegExp('<link[^>]*rel="alternate"[^>]*hreflang="x-default"[^>]*>', 'i');
   html = alternateMatcher.test(html) ? html.replace(alternateMatcher, alternateTag) : html.replace('</head>', '  ' + alternateTag + newline + '</head>');
-  html = setMeta(html, 'property="twitter:url"', { property: 'twitter:url', content: url });
+  html = setMeta(html, 'name="twitter:url"', { name: 'twitter:url', content: url });
   if (route === '/blog' || route.startsWith('/blog/')) {
     html = html.replace('</head>', '  ' + blogModulePreloads() + newline + '</head>');
   }
