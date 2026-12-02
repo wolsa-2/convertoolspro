@@ -385,7 +385,7 @@ export default function App() {
           <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</span>
           <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">The Right Size. Every Time.</h1>
           <p className="mx-auto max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-            Resize, compress, crop and convert images with simple tools designed to get the job done.
+            Free Online Image Tools to resize, compress, crop and convert your images with simple controls designed to get the job done.
           </p>
 
         </section>
@@ -393,7 +393,7 @@ export default function App() {
         <section id="all-tools" className="scroll-mt-28 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Choose a tool</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Choose an image tool</h2>
             </div>
           </div>
 
@@ -410,7 +410,7 @@ export default function App() {
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm transition-transform group-hover:scale-110">
                     <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                   </span>
-                  <h2 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</h2>
+                  <h3 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</h3>
                 </a>
               ))}
             </div>
