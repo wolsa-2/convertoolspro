@@ -161,7 +161,7 @@ for (const tool of tools) {
   writeRoute(route, { title, description, image: baseUrl + '/og/' + tool.id + '.png' }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
 }
 
-const blogDescription = 'Practical guides for image resizing, photo formats, image optimization, PDF workflows, privacy and useful online tools.';
+const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows and preparing images for online forms and websites.';
 const blogCategories = ['All', ...new Set(posts.map((post) => post.category))];
 const blogCategoryMarkup = blogCategories.map((category, index) =>
   '<span aria-current="' + (index === 0 ? 'true' : 'false') + '" class="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold ' +
@@ -204,15 +204,15 @@ const blogBody = '<main class="ps-journal mx-auto max-w-7xl space-y-10 px-4 py-8
   '<div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-xl font-bold sm:text-2xl">Put the guides into practice.</h2>' +
   '<p class="mt-2 text-sm text-white/65">Open the free tools and work with your images and files in one place.</p></div>' +
   '<a href="/" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white">Explore tools</a></div></section></main>';
-writeRoute('/blog', { title: 'PhotoSize Journal | Image, PDF & Digital Workflow Guides', description: blogDescription }, blogBody, {
+writeRoute('/blog', { title: 'PhotoSize Journal: Image and PDF Guides | PhotoSize', description: blogDescription, image: baseUrl + '/og/photosize-home.png' }, blogBody, {
   '@context': 'https://schema.org', '@type': 'Blog', name: 'PhotoSize Journal', description: blogDescription,
   url: baseUrl + '/blog', blogPost: posts.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: baseUrl + '/blog/' + slugify(post.title) }))
 });
 
 for (const post of posts) {
   const route = '/blog/' + slugify(post.title);
-  const image = baseUrl + post.image;
-  const articleTitle = post.title + ' | PhotoSize Journal';
+  const image = baseUrl + '/og/photosize-home.png';
+  const articleTitle = post.metaTitle || (post.title.slice(0, 38).trim() + ' | PhotoSize');
   const date = new Date(post.date);
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
@@ -233,7 +233,7 @@ for (const post of posts) {
     '<div class="mx-auto max-w-4xl px-5 py-8 sm:px-10 lg:px-14 lg:py-12"><div class="mb-6 flex flex-wrap gap-4 text-xs font-semibold text-[#626870]"><span class="rounded-full bg-[#FFF0EB] px-3 py-1.5 text-[#B83D26]">' + esc(post.category) + '</span><span>' + esc(post.date) + '</span><span>' + Math.max(1, Math.ceil(post.content.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length / 200)) + ' min read</span></div>' +
     '<h1 class="text-3xl font-bold leading-tight tracking-[-.04em] text-[#20242B] sm:text-5xl">' + esc(post.title) + '</h1><p class="mt-6 text-lg leading-8 text-[#666D76]">' + esc(post.excerpt) + '</p><div class="my-7 border-y border-[#EEEAE5] py-4 text-sm text-[#666D76]"><strong class="text-[#20242B]">' + esc(post.author) + '</strong> · PhotoSize Journal</div>' +
     tocMarkup + '<div class="ps-blog-content">' + post.content + '</div><div class="mt-10 border-t border-[#EEEAE5] pt-6 text-sm text-[#626870]">Filed under <strong class="text-[#20242B]">' + esc(post.category) + '</strong></div></div></article>' + relatedMarkup + '</main>';
-  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image === '/blog/strong-password-generator.jpg' ? '/blog/strong-password-guide.svg' : post.image }, articleBody, {
+  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
     image, datePublished, dateModified: datePublished, author: { '@type': 'Organization', name: post.author },
     publisher: { '@type': 'Organization', name: 'PhotoSize' }, articleSection: post.category, keywords: post.keywords,
@@ -243,39 +243,39 @@ for (const post of posts) {
 const pages = [
   {
     slug: 'about',
-    title: 'About PhotoSize',
-    description: 'Learn about PhotoSize, its image, PDF and everyday digital tools, and the project’s focus on simple, useful online workflows.',
+    title: 'About PhotoSize: Our Tools and Approach | PhotoSize',
+    description: 'Learn what PhotoSize does, how its image and PDF tools work, and why the project focuses on clear controls, browser processing and practical help.',
     body: '<article><h1>About PhotoSize</h1><p>PhotoSize brings useful image, PDF and everyday digital tools into one straightforward workspace—so common tasks take fewer steps.</p><h2>Why PhotoSize exists</h2><p>Helpful digital utilities should be easy to find, straightforward to use and accessible without unnecessary complexity. PhotoSize brings common tasks into one consistent place for creators, students, developers and everyday users.</p><h2>Privacy matters</h2><p>We favour browser-based processing wherever a tool supports it. Processing behaviour can vary by tool, so check each tool’s details before using sensitive files or information.</p><h2>Our story</h2><p>PhotoSize began as an independent project to make common digital tasks feel more organised, approachable and less scattered across the web. We continue improving the experience and refining tools based on practical needs and user feedback.</p><h2>The creator</h2><p>PhotoSize was created by Shivam Kumar, with a focus on clean design, intuitive user experiences and practical technical solutions.</p><p><a href="/">Explore PhotoSize tools</a> · <a href="/contact">Share feedback</a></p></article>'
   },
   {
     slug: 'contact',
-    title: 'Contact PhotoSize',
-    description: 'Contact PhotoSize for questions, technical support, bug reports, feedback or suggestions for new online tools.',
+    title: 'Contact PhotoSize Support for Help and Feedback',
+    description: 'Contact PhotoSize for tool questions, technical support, bug reports or feature suggestions. Find the support email and details for useful reports.',
     body: '<article><h1>Contact PhotoSize</h1><p>Have a question, found a bug, or want to suggest a useful tool? Choose the contact option below and tell us how we can help.</p><h2>Email support</h2><p>For general questions, technical support, feedback or new tool suggestions, send a message to <a href="mailto:b605649@gmail.com">b605649@gmail.com</a>. Include the tool name and enough detail to help us understand your request.</p><h2>Response time</h2><p>PhotoSize operates on India Standard Time (IST). We typically respond to inquiries within 24–48 hours.</p><h2>Report a problem</h2><p>When reporting a bug, mention the tool you used, what you were trying to do and what happened.</p></article>'
   },
   {
-    slug: 'privacy',
-    title: 'Privacy Policy',
-    description: 'Read the PhotoSize Privacy Policy about local browser processing, advertising cookies, log files and third-party privacy practices.',
+    slug: 'privacy-policy',
+    title: 'PhotoSize Privacy Policy: Data, Cookies and Ads',
+    description: 'Read how PhotoSize handles browser-based image processing, essential storage, analytics, Google AdSense, third-party advertising cookies and privacy choices.',
     body: staticPageContent.privacy
   },
   {
     slug: 'terms',
-    title: 'Terms of Service',
-    description: 'Review the PhotoSize Terms of Service, including acceptable use, user content, warranties and liability limitations.',
+    title: 'PhotoSize Terms of Service: Site Use and Rights',
+    description: 'Review the PhotoSize terms for acceptable use, processed content, intellectual property, service availability, warranties and liability limitations.',
     body: staticPageContent.terms
   },
   {
     slug: 'disclaimer',
-    title: 'Disclaimer',
-    description: 'Read the PhotoSize disclaimer about tool accuracy, general information, external links and use of the website at your own risk.',
+    title: 'PhotoSize Disclaimer: Tool Accuracy and Use',
+    description: 'Read the PhotoSize disclaimer about tool output, general information, external websites, availability and your responsibility to check downloaded files.',
     body: staticPageContent.disclaimer
   }
 ];
 for (const page of pages) {
   const { slug, title, description, body } = page;
   if (!body) throw new Error('Missing page content for /' + slug);
-  writeRoute('/' + slug, { title: title + ' | PhotoSize', description }, body,
+  writeRoute('/' + slug, { title, description, image: baseUrl + '/og/photosize-home.png' }, body,
     { '@context': 'https://schema.org', '@type': 'WebPage', name: title, description, url: baseUrl + '/' + slug, isPartOf: { '@type': 'WebSite', name: 'PhotoSize', url: baseUrl } }
   );
 }
@@ -285,7 +285,7 @@ const sitemapUrls = [
   { loc: baseUrl + '/blog', priority: '0.9' },
   ...posts.map((post) => ({ loc: baseUrl + '/blog/' + slugify(post.title), priority: '0.8' })),
   ...tools.map((tool) => ({ loc: baseUrl + '/tool/' + tool.id, priority: '0.8' })),
-  ...pages.map((page) => ({ loc: baseUrl + '/' + page.slug, priority: page.slug === 'privacy' || page.slug === 'terms' ? '0.3' : '0.5' }))
+  ...pages.map((page) => ({ loc: baseUrl + '/' + page.slug, priority: page.slug === 'privacy-policy' || page.slug === 'terms' ? '0.3' : '0.5' }))
 ];
 const today = new Date().toISOString().slice(0, 10);
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>' + newline +
