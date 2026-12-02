@@ -411,21 +411,37 @@ export default function App() {
           {visibleTools.length ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 sm:gap-4">
               {visibleTools.map((tool) => (
-                <button
+                <a
                   key={tool.id}
-                  type="button"
+                  href={`/tool/${tool.id}`}
                   aria-label={`Open ${tool.name}`}
-                  onClick={() => { navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
+                  onClick={(event) => { event.preventDefault(); navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left no-underline shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm transition-transform group-hover:scale-110">
                     <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                   </span>
-                  <span className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</span>
-                </button>
+                  <h2 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</h2>
+                </a>
               ))}
             </div>
           ) : null}
+        </section>
+
+        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-950">Why PhotoSize</h2>
+          <div className="mt-5 grid gap-5 sm:grid-cols-3">
+            <div><h3 className="font-semibold text-slate-900">Browser-based processing</h3><p className="mt-2 text-sm leading-6 text-slate-600">Selected image files are processed locally in your browser and are not intentionally uploaded to PhotoSize application servers.</p></div>
+            <div><h3 className="font-semibold text-slate-900">Clear controls and limits</h3><p className="mt-2 text-sm leading-6 text-slate-600">Each tool explains supported formats, settings and practical file limits before you download a result.</p></div>
+            <div><h3 className="font-semibold text-slate-900">Everyday image tasks</h3><p className="mt-2 text-sm leading-6 text-slate-600">Use dedicated tools for compression, dimensions, cropping, conversion, batch resizing and JPG-to-PDF work.</p></div>
+          </div>
+        </section>
+
+        <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-950">Frequently asked questions</h2>
+          <div><h3 className="font-semibold text-slate-900">Are PhotoSize image tools free?</h3><p className="mt-1 text-sm leading-6 text-slate-600">The six image tools are available without creating an account. Each tool has its own file and processing limits.</p></div>
+          <div><h3 className="font-semibold text-slate-900">Are my images uploaded?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Image processing runs in your browser. Selected image files are not intentionally uploaded to PhotoSize application servers. Optional analytics and advertising are separate services.</p></div>
+          <div><h3 className="font-semibold text-slate-900">Which formats are supported?</h3><p className="mt-1 text-sm leading-6 text-slate-600">The image tools support JPG/JPEG, PNG and WebP. Image to PDF currently accepts JPG/JPEG files only.</p></div>
         </section>
 
         <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#DCEBFA] bg-gradient-to-br from-[#EAF5FF] via-[#F6F3FF] to-[#FFF8EC] px-5 py-9 shadow-[0_12px_35px_rgba(31,76,125,0.08)] sm:px-8 sm:py-11 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
