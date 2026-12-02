@@ -80,7 +80,7 @@ export interface FAQItem {
 export const TOOLS_FAQ: Record<string, FAQItem[]> = {
   "image-compressor": [
     { question: "Which image formats can I compress?", answer: "The compressor accepts JPG/JPEG, PNG and WebP images. You can choose JPG, PNG or WebP for the output." },
-    { question: "Can I set an exact target file size?", answer: "No. You can adjust the output format and quality, but the tool does not guarantee an exact KB or MB target. Check the downloaded file size." },
+    { question: "Can I compress an image to 20KB, 50KB or 100KB?", answer: "No. You can adjust the output format and quality, but the compressor cannot guarantee an exact 20KB, 50KB or 100KB result. The final size depends on image dimensions, content, format and quality. Check the downloaded file size and adjust the settings if needed." },
     { question: "Are my images uploaded to PhotoSize?", answer: "No. Image decoding and compression happen in your browser. The selected image is not intentionally uploaded to PhotoSize's application servers." },
     { question: "What is the maximum image size?", answer: "One image can be up to 25 MB and 40 megapixels. Large images may still need substantial browser memory." },
     { question: "Will compression always look identical?", answer: "No. Lossy JPG or WebP compression can reduce detail. Compare the result with the original before using it." }
