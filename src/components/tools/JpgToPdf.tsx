@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { Upload, Trash2, FileImage, Download, MoveUp, MoveDown, Plus } from 'lucide-react';
+import { Upload, Trash2, FileImage, Download, MoveUp, MoveDown, ImagePlus } from 'lucide-react';
 
 const MAX_JPG_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_JPG_TOTAL_BYTES = 100 * 1024 * 1024;
@@ -277,9 +277,9 @@ export default function JpgToPdf() {
         <p className="text-slate-500 mt-1 mb-3 text-sm text-center">
           Drag and drop multiple JPG files here, or click to select. Maximum 25 MB per file, 100 MB total, 40 megapixels per image and 60 megapixels per PDF.
         </p>
-        <label className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg shadow-indigo-100 hover:bg-indigo-500 transition-all cursor-pointer flex items-center gap-2">
-          <Plus size={18} />
-          Select Files
+        <label className="px-6 py-3 border border-blue-200 bg-white text-blue-700 rounded-xl font-bold shadow-sm hover:border-blue-300 hover:bg-blue-50 transition-all cursor-pointer flex items-center gap-2">
+          <ImagePlus size={18} className="text-blue-600" />
+          Select Images
           <input
             type="file"
             className="hidden"
