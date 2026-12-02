@@ -1246,3 +1246,10 @@ html.dark .ps-editorial-theme > footer {
   color: #FFFFFF !important;
   fill: currentColor;
 }
+/* Soft neutral canvas behind image-tool workspaces */
+#app-root > .min-h-screen.ps-tool-page-bg {
+  background: #F8FAFC !important;
+}
+.dark #app-root > .min-h-screen.ps-tool-page-bg {
+  background: #0F172A !important;
+}
