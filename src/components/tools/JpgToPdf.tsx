@@ -29,6 +29,7 @@ export default function JpgToPdf() {
   const previewUrlsRef = useRef<Set<string>>(new Set());
   const totalImageBytesRef = useRef(0);
   const conversionLockRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => () => {
     previewUrlsRef.current.forEach(url => URL.revokeObjectURL(url));
@@ -263,10 +264,16 @@ export default function JpgToPdf() {
   return (
     <div className="space-y-8">
       <div
-        onDragOver={(e) => { e.preventDefault(); if (!isConverting) setIsDragging(true); }}
+        role="button"
+        tabIndex={0}
+        aria-label="Choose JPG images to convert to PDF"
+        aria-disabled={isConverting || isLoadingFiles}
+        onClick={(e) => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!isConverting && !isLoadingFiles) fileInputRef.current?.click(); }}
+        onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !isConverting && !isLoadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }}
+        onDragOver={(e) => { e.preventDefault(); if (!isConverting && !isLoadingFiles) setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
-        className={`flex flex-col items-center justify-center py-12 bg-slate-50 rounded-3xl border-2 border-dashed transition-all ${
+        className={`flex cursor-pointer flex-col items-center justify-center py-12 bg-slate-50 rounded-3xl border-2 border-dashed transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 ${
           isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300'
         }`}
       >
@@ -281,6 +288,7 @@ export default function JpgToPdf() {
           <ImagePlus size={18} className="text-blue-600" />
           Select Images
           <input
+            ref={fileInputRef}
             type="file"
             className="hidden"
             accept="image/jpeg,.jpg,.jpeg"
