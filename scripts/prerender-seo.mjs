@@ -64,7 +64,7 @@ if (tools.length !== 6) throw new Error(`Expected 6 tool routes, found ${tools.l
 if (posts.length < 1) throw new Error('Expected at least 1 blog post for SEO prerendering.');
 
 const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const imageDimensions = () => ({ width: 1200, height: 630 });
+const imageDimensions = (src) => src.endsWith('.svg') ? { width: 1200, height: 675 } : src.endsWith('/jpg-to-pdf.jpg') ? { width: 998, height: 738 } : { width: 1321, height: 738 };
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
