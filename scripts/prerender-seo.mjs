@@ -110,7 +110,7 @@ function writeRoute(route, meta, body, schema) {
     html = html.replace('</head>', '  ' + preload + newline + '</head>');
   }
   html = html.replace('<div id="root"></div>', '<div id="root"><main data-seo-prerender="true">' + body + '</main></div>');
-  html = html.replace('</head>', '  <script type="application/ld+json">' + jsonLd(schema) + '</script>' + newline + '</head>');
+  html = html.replace('</head>', '  <script id="photosize-static-schema" type="application/ld+json">' + jsonLd(schema) + '</script>' + newline + '</head>');
   const output = route === '/' ? indexPath : path.join(dist, route.substring(1), 'index.html');
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, html);
