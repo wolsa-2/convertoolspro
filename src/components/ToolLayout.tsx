@@ -1,5 +1,4 @@
 import React from 'react';
-import { Share2 } from 'lucide-react';
 import { TOOLS_SEO_CONTENT, TOOLS_FAQ } from '../toolContent';
 import { TOOLS, Tool } from '../constants';
 import { AdUnit } from './AdUnit';
@@ -44,46 +43,6 @@ export default function ToolLayout({ children, title, description, toolId, onToo
                     <p className="text-slate-500 dark:text-slate-400 mt-2">{description}</p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  aria-label={`Share ${title} tool`}
-                  onClick={async () => {
-                    const shareData = {
-                      title,
-                      text: description,
-                      url: window.location.href,
-                    };
-
-                    try {
-                      if (typeof navigator.share === 'function') {
-                        await navigator.share(shareData);
-                        return;
-                      }
-
-                      if (navigator.clipboard?.writeText) {
-                        await navigator.clipboard.writeText(shareData.url);
-                        alert('Link copied to clipboard!');
-                        return;
-                      }
-
-                      window.prompt('Copy this link:', shareData.url);
-                    } catch (error) {
-                      // Closing the native share sheet is not an error.
-                      if (error instanceof Error && error.name === 'AbortError') return;
-
-                      try {
-                        await navigator.clipboard.writeText(shareData.url);
-                        alert('Link copied to clipboard!');
-                      } catch {
-                        window.prompt('Copy this link:', shareData.url);
-                      }
-                    }
-                  }}
-                  className="flex items-center gap-2 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold text-blue-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50"
-                >
-                  <Share2 size={18} />
-                  <span className="hidden sm:inline">Share</span>
-                </button>
               </div>
             <div className="p-4 sm:p-7">
               {children}
