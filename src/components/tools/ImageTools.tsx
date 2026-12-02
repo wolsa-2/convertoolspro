@@ -569,7 +569,7 @@ export default function ImageTools({ toolId }: Props) {
             </select>
           </label>
 
-          <div className="grid max-w-xl grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
+          <div className="grid max-w-sm grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
@@ -581,7 +581,7 @@ export default function ImageTools({ toolId }: Props) {
             </label>
           </div>
 
-          <label className="block max-w-[280px] space-y-1.5 text-sm font-semibold text-slate-700">Resolution
+          <label className="block max-w-[180px] space-y-1.5 text-sm font-semibold text-slate-700">Resolution
             <span className="relative block">
               <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 px-3 py-2 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">DPI</span>
@@ -613,13 +613,13 @@ export default function ImageTools({ toolId }: Props) {
             <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement unit
               <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
-            <label className="max-w-[280px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
-              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+            <label className="max-w-[180px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
+              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
             </label>
           </div>
-          <div className="grid max-w-xl grid-cols-2 gap-3">
+          <div className="grid max-w-sm grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 p-3" />
