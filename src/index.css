@@ -98,7 +98,6 @@ main { min-height: 60vh; }
   box-shadow: none !important;
   background: var(--ps-background) !important;
 }
-.ps-hero > .pointer-events-none { display: none; }
 .ps-hero h1 {
   color: var(--ps-text) !important;
   font-size: clamp(2.6rem, 5.4vw, 4rem) !important;
