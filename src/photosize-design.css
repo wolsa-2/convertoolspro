@@ -1,0 +1,143 @@
+/* PhotoSize unified Mac OS minimalist design layer.
+   Intentionally loaded after legacy utility styles so old lavender/indigo styling cannot leak into pages. */
+:root {
+  color-scheme: light;
+  --ps-primary: #0066CC;
+  --ps-primary-hover: #0057B8;
+  --ps-background: #FFFFFF;
+  --ps-surface: #FAFAFA;
+  --ps-text: #1D1D1F;
+  --ps-muted: #86868B;
+  --ps-border: #F2F2F2;
+  --ps-radius-card: 18px;
+  --ps-radius-panel: 24px;
+  --ps-shadow: 0 1px 2px rgb(0 0 0 / 3%), 0 8px 24px rgb(0 0 0 / 3%);
+}
+html, body, #root, #app-root { background: var(--ps-background); }
+body, button, input, textarea, select { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; letter-spacing: -.011em; }
+#app-root .min-h-screen {
+  background: var(--ps-background) !important;
+  color: var(--ps-text) !important;
+}
+#app-root main { max-width: 1200px !important; margin-inline: auto; }
+#app-root h1, #app-root h2, #app-root h3, #app-root h4 {
+  color: var(--ps-text);
+  letter-spacing: -.045em;
+}
+#app-root p { line-height: 1.7; }
+#app-root a { text-underline-offset: 3px; }
+#app-root button { transition: background-color .16s ease, border-color .16s ease, color .16s ease, transform .16s ease; }
+#app-root button:focus-visible, #app-root a:focus-visible, #app-root input:focus-visible,
+#app-root textarea:focus-visible, #app-root select:focus-visible {
+  outline: 3px solid rgb(0 102 204 / 25%);
+  outline-offset: 3px;
+}
+/* Frosted navigation and compact category bar */
+#app-root nav {
+  background: rgb(255 255 255 / 86%) !important;
+  border-color: var(--ps-border) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+#app-root nav .text-indigo-600, #app-root nav .text-indigo-500 { color: var(--ps-primary) !important; }
+#app-root .ps-mega-bar {
+  background: rgb(255 255 255 / 94%) !important;
+  border-color: var(--ps-border) !important;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 3%) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+#app-root .ps-mega-bar button { border-radius: 999px !important; }
+/* Homepage: no lavender canvas, colored blur blobs or old hero banner. */
+#app-root .ps-hero {
+  background: #FFFFFF !important;
+  border: 1px solid var(--ps-border) !important;
+  border-radius: var(--ps-radius-panel) !important;
+  box-shadow: none !important;
+}
+#app-root .ps-hero > .pointer-events-none { display: none !important; }
+#app-root .ps-hero h1 { font-size: clamp(2.5rem, 5.2vw, 4rem) !important; line-height: 1.04 !important; font-weight: 650 !important; letter-spacing: -.065em !important; }
+#app-root .ps-hero h1 span { color: var(--ps-primary) !important; }
+#app-root .ps-hero p { color: var(--ps-muted) !important; }
+#app-root .ps-hero .rounded-3xl, #app-root .ps-hero .rounded-2xl { border-radius: var(--ps-radius-card) !important; box-shadow: none !important; }
+#app-root .ps-hero [class*="bg-violet"], #app-root .ps-hero [class*="text-violet"] { background: var(--ps-surface) !important; color: var(--ps-muted) !important; }
+#app-root .ps-hero .bg-blue-600, #app-root button.bg-indigo-600, #app-root a.bg-indigo-600 { background: var(--ps-primary) !important; }
+#app-root .ps-hero .bg-blue-50, #app-root .ps-hero .bg-blue-50\/70 { background: var(--ps-surface) !important; }
+#app-root .ps-tool-card, #app-root #all-tools .grid > button {
+  background: #FFFFFF !important;
+  border: 1px solid var(--ps-border) !important;
+  border-radius: var(--ps-radius-card) !important;
+  box-shadow: none !important;
+}
+#app-root #all-tools .grid > button:hover, #app-root .ps-tool-card:hover {
+  border-color: #C8DDF4 !important;
+  background: #FCFDFF !important;
+  transform: translateY(-2px);
+}
+#app-root #all-tools input[type="search"], #app-root input, #app-root textarea, #app-root select {
+  border-color: var(--ps-border);
+  border-radius: 12px;
+}
+/* Tool workspaces: neutral surfaces, consistent radius and readable controls. */
+#app-root .photosize-tool-page { max-width: 100%; }
+#app-root .photosize-tool-page .overflow-hidden.rounded-3xl,
+#app-root .photosize-tool-page .bg-white,
+#app-root .photosize-tool-page .bg-slate-900,
+#app-root .photosize-tool-page .bg-slate-50,
+#app-root .photosize-tool-page .bg-slate-50\/80 {
+  border-color: var(--ps-border) !important;
+  box-shadow: none !important;
+}
+#app-root .photosize-tool-page .bg-slate-50,
+#app-root .photosize-tool-page .bg-slate-50\/80 { background: var(--ps-surface) !important; }
+#app-root .photosize-tool-page .rounded-3xl,
+#app-root .photosize-tool-page .rounded-\[2\.5rem\] { border-radius: var(--ps-radius-card) !important; }
+#app-root .photosize-tool-page h1 { font-size: clamp(1.8rem, 3vw, 2.35rem); font-weight: 650; }
+#app-root .photosize-tool-page h2, #app-root .photosize-tool-page h3 { font-weight: 650; }
+#app-root .photosize-tool-page button[aria-label^="Share "] { display: none !important; }
+#app-root .photosize-tool-page button[class*="bg-indigo-"],
+#app-root .photosize-tool-page button[class*="bg-blue-"] { border-radius: 12px; }
+#app-root .photosize-tool-page .tool-container { border-color: var(--ps-border) !important; border-radius: var(--ps-radius-card) !important; }
+/* Blog/editorial pages: normalize legacy beige/red editorial palette to PhotoSize blue/white. */
+#app-root .ps-journal, #app-root .photosize-blog { color: var(--ps-text) !important; }
+#app-root .ps-journal [class*="bg-[#FAF8F5]"],
+#app-root .ps-journal [class*="bg-[#EEEAE5]"],
+#app-root .ps-journal [class*="bg-[#FFF0EB]"] { background: var(--ps-surface) !important; }
+#app-root .ps-journal [class*="border-[#E8E2DA]"],
+#app-root .ps-journal [class*="border-[#E5E1DB]"] { border-color: var(--ps-border) !important; }
+#app-root .ps-journal [class*="text-[#B83D26]"] { color: var(--ps-primary) !important; }
+#app-root .ps-journal article, #app-root .photosize-blog article {
+  border-color: var(--ps-border) !important; border-radius: var(--ps-radius-card) !important; box-shadow: none !important;
+}
+#app-root main .prose, #app-root main .seo-content { color: var(--ps-muted); line-height: 1.8; }
+#app-root main .prose a, #app-root main .seo-content a { color: var(--ps-primary); text-underline-offset: 3px; }
+#app-root main .prose blockquote { border-left: 3px solid var(--ps-primary); background: var(--ps-surface); }
+/* Shared content cards, legal pages, FAQ and footer. */
+#app-root main .rounded-3xl, #app-root main .rounded-\[2\.5rem\] {
+  border-radius: var(--ps-radius-card);
+}
+#app-root footer { border-color: var(--ps-border) !important; }
+#app-root footer a:hover { color: var(--ps-primary) !important; }
+#app-root .text-indigo-600, #app-root .text-indigo-500 { color: var(--ps-primary) !important; }
+#app-root .bg-indigo-600 { background: var(--ps-primary) !important; }
+#app-root .bg-indigo-50, #app-root .bg-indigo-100 { background: #F2F7FC !important; }
+#app-root .border-indigo-100, #app-root .border-indigo-200 { border-color: #DCEBFA !important; }
+#app-root .shadow-indigo-100, #app-root .shadow-blue-600\/20 { --tw-shadow: none !important; }
+/* Preserve the user's explicit dark-mode choice while keeping first visit light. */
+.dark #app-root .min-h-screen { background: #111113 !important; color: #F5F5F7 !important; }
+.dark #app-root nav { background: rgb(24 24 27 / 88%) !important; }
+.dark #app-root .ps-hero { background: #18181B !important; border-color: #303036 !important; }
+.dark #app-root .ps-tool-card, .dark #app-root #all-tools .grid > button { background: #18181B !important; border-color: #303036 !important; }
+.dark #app-root .photosize-tool-page .bg-white, .dark #app-root .photosize-tool-page .bg-slate-900 { background: #18181B !important; border-color: #303036 !important; }
+.dark #app-root .photosize-tool-page .bg-slate-50, .dark #app-root .photosize-tool-page .bg-slate-50\/80 { background: #202024 !important; }
+@media (max-width: 767px) {
+  #app-root main { padding-inline: 16px !important; }
+  #app-root .ps-hero { border-radius: 18px !important; }
+  #app-root .ps-hero h1 { font-size: clamp(2.15rem, 9vw, 3rem) !important; }
+  #app-root .photosize-tool-page { gap: 24px; }
+  #app-root .photosize-tool-page .grid { gap: 16px; }
+  #app-root .photosize-tool-page button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #app-root *, #app-root *::before, #app-root *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
