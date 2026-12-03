@@ -40,7 +40,7 @@ test('image compressor processes a PNG and downloads WebP output', async ({ page
   });
 
   await expect(page.getByText('1 image selected')).toBeVisible();
-  await page.locator('select').selectOption('image/webp');
+  await page.getByLabel('Output format').selectOption('image/webp');
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Compress image' }).click();
   const download = await downloadPromise;
@@ -57,7 +57,7 @@ test('JPG upload converts to a downloadable PDF', async ({ page }) => {
 
   await expect(page.getByText('Selected Images (1)')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Convert to PDF' }).click();
+  await page.getByRole('button', { name: 'Convert to PDF', exact: true }).click();
   const download = await downloadPromise;
 
   expect(download.suggestedFilename()).toBe('converted-images.pdf');
@@ -94,7 +94,7 @@ test('image converter exports a WebP image', async ({ page }) => {
     buffer: await createImageBuffer(page, 'image/png'),
   });
   await expect(page.getByText('1 image selected')).toBeVisible();
-  await page.locator('select').selectOption('image/webp');
+  await page.getByLabel('Output format').selectOption('image/webp');
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Convert image' }).click();
   const download = await downloadPromise;
@@ -126,7 +126,7 @@ test('blog article prerender emits its hero image and preload in the built HTML'
   const articlePath = path.join(process.cwd(), 'dist', 'blog', 'how-to-convert-jpg-to-pdf-a-step-by-step-guide', 'index.html');
   const html = await readFile(articlePath, 'utf8');
 
-  expect(html).toContain('<title>How to Convert JPG to PDF: A Step-by-Step Guide | PhotoSize Journal</title>');
+  expect(html).toContain('<title>JPG to PDF: Step-by-Step Guide for Photos | PhotoSize</title>');
   expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/jpg-to-pdf-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
   expect(html).toMatch(/<img[^>]*src="\/blog\/jpg-to-pdf-guide\.svg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
@@ -205,7 +205,7 @@ test('all prerendered blog articles preload their matching hero image', async ()
   const entries = await readdir(blogRoot, { withFileTypes: true });
   const articleDirectories = entries.filter((entry) => entry.isDirectory());
 
-  expect(articleDirectories).toHaveLength(2);
+  expect(articleDirectories).toHaveLength(4);
 
   for (const directory of articleDirectories) {
     const htmlPath = path.join(blogRoot, directory.name, 'index.html');
@@ -238,12 +238,12 @@ test('all prerendered blog articles preload their matching hero image', async ()
   }
 });
 
-test('prerendered routes keep canonical, hreflang, Twitter URL and image preloads route-specific', async () => {
+test('prerendered routes keep canonical, hreflang, Open Graph URL and image preloads route-specific', async () => {
   const root = path.join(process.cwd(), 'dist');
   const cases = [
     { file: 'tool/jpg-to-pdf/index.html', route: '/tool/jpg-to-pdf' },
     { file: 'blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide/index.html', route: '/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide' },
-    { file: 'privacy/index.html', route: '/privacy' },
+    { file: 'privacy-policy/index.html', route: '/privacy-policy' },
   ];
 
   for (const item of cases) {
@@ -251,7 +251,7 @@ test('prerendered routes keep canonical, hreflang, Twitter URL and image preload
     const expectedUrl = 'https://photosize.vercel.app' + item.route;
     expect(html).toContain('<link rel="canonical" href="' + expectedUrl + '" />');
     expect(html).toContain('<link rel="alternate" hreflang="x-default" href="' + expectedUrl + '" />');
-    expect(html).toContain('<meta property="twitter:url" content="' + expectedUrl + '" />');
+    expect(html).toContain('<meta property="og:url" content="' + expectedUrl + '" />');
 
     if (item.route !== '/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide') {
       expect(html).not.toContain('href="/photosize-brand-hero.svg"');
@@ -259,7 +259,8 @@ test('prerendered routes keep canonical, hreflang, Twitter URL and image preload
   }
 
   const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
-  expect(homeHtml).toContain('href="/photosize-brand-hero.svg"');
+  expect(homeHtml).toContain('<h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">The Right Size. Every Time.</h1>');
+  expect(homeHtml).not.toContain('href="/photosize-brand-hero.svg"');
 });
 
 

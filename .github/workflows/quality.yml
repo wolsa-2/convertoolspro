@@ -9,6 +9,7 @@ on:
       - redesign/**
       - performance/**
       - photosize/**
+      - seo-phase-1-2-live-production-baseline
   pull_request:
     branches:
       - main
