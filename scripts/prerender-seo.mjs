@@ -64,6 +64,8 @@ const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;'
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 const newline = String.fromCharCode(10);
+const prerenderedPages = [];
+const seoNavigation = '<nav aria-label="PhotoSize site links" class="mx-auto mt-10 flex max-w-7xl flex-wrap gap-x-5 gap-y-3 border-t border-slate-200 px-4 py-6 text-sm text-slate-500"><a href="/">Home</a><a href="/blog">Blog</a><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Service</a><a href="/disclaimer">Disclaimer</a></nav>';
 function setMeta(html, selector, attrs) {
   const matcher = new RegExp('<meta[^>]*' + selector + '[^>]*>', 'i');
   const tag = '<meta ' + Object.entries(attrs).map(([key, value]) => key + '="' + esc(value) + '"').join(' ') + ' />';
@@ -102,7 +104,8 @@ function writeRoute(route, meta, body, schema) {
     const preload = '<link rel="preload" as="image" href="' + esc(meta.preloadImage) + '" fetchpriority="high" />';
     html = html.replace('</head>', '  ' + preload + newline + '</head>');
   }
-  html = html.replace('<div id="root"></div>', '<div id="root"><main data-seo-prerender="true">' + body + '</main></div>');
+  prerenderedPages.push({ route, html: body + seoNavigation });
+  html = html.replace('<div id="root"></div>', '<div id="root"><main data-seo-prerender="true">' + body + seoNavigation + '</main></div>');
   html = html.replace('</head>', '  <script type="application/ld+json">' + jsonLd(schema) + '</script>' + newline + '</head>');
   const output = route === '/' ? indexPath : path.join(dist, route.substring(1), 'index.html');
   fs.mkdirSync(path.dirname(output), { recursive: true });
@@ -115,11 +118,10 @@ const toolDirectory = categories.map((category) => {
   return '<section><h2 id="category-' + slugify(category) + '">' + esc(category) + ' Tools</h2><ul>' + categoryTools.map((tool) => '<li><a href="/tool/' + esc(tool.id) + '">' + esc(tool.name) + '</a> — ' + esc(tool.description) + '</li>').join('') + '</ul></section>';
 }).join(newline);
 const categoryNavigation = '<nav aria-label="Tool categories"><h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="#category-' + slugify(category) + '">' + esc(category) + ' Tools</a></li>').join('') + '</ul></nav>';
-const homeBody = '<div class="space-y-12 pb-12"><section class="ps-hero overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"><img src="/photosize-brand-hero.svg" alt="PhotoSize — Free online image tools made simple" width="720" height="405" fetchpriority="high" decoding="async" class="block h-auto w-full" /><div class="flex flex-col justify-center gap-3 bg-white px-5 py-5 sm:flex-row"><a href="#all-tools" class="inline-flex min-h-12 items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white">Explore all tools</a><a href="#category-image" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700">Browse image tools</a></div></section><section id="all-tools" class="scroll-mt-36 space-y-6"><div><span class="text-xs font-bold uppercase tracking-widest text-blue-600">PhotoSize directory</span><h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Free Online Image Tools</h1><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Compress, resize, crop and convert images, or combine JPG images into a PDF. All six tools are available in your browser.</p></div><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">' + tools.map((tool) => '<a href="/tool/' + esc(tool.id) + '" class="ps-tool-card flex min-h-40 items-start gap-4 p-5 no-underline"><span class="min-w-0 flex-1"><span class="block text-base font-bold tracking-tight text-slate-900">' + esc(tool.name) + '</span><span class="mt-2 block text-sm leading-6 text-slate-500">' + esc(tool.description) + '</span><span class="mt-4 inline-flex text-xs font-bold text-blue-600">Open tool →</span></span></a>').join('') + '</div></section><p class="text-sm text-slate-500"><a href="/blog">Read practical guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></div>';
+const homeBody = '<div class="space-y-12 pb-12"><section class="ps-hero relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-sm"><div class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-100/80 blur-3xl"></div><div class="pointer-events-none absolute -bottom-28 left-1/3 h-72 w-72 rounded-full bg-violet-100/70 blur-3xl"></div><div class="relative grid items-center gap-10 px-6 py-12 sm:px-10 md:grid-cols-[1.15fr_.85fr] md:px-14 md:py-16"><div class="space-y-6"><div class="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700"><span class="h-2 w-2 rounded-full bg-emerald-500"></span>Simple tools. Clear results.</div><div class="space-y-4"><h1 class="max-w-2xl text-4xl font-bold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl md:text-[3.7rem]">Your everyday <span class="text-blue-600">image &amp; file tools.</span></h1><p class="max-w-xl text-base leading-7 text-slate-600 sm:text-lg">Resize, convert, organize and create with a growing collection of straightforward online utilities.</p></div><div class="flex flex-col gap-3 sm:flex-row"><a href="#all-tools" class="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white">Explore all tools</a><a href="#all-tools" class="inline-flex min-h-12 items-center justify-center rounded-xl border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700">Browse image tools</a></div><div class="flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500"><span>No account required</span><span>Mobile friendly</span><span>Simple workflow</span></div></div><div class="mx-auto w-full max-w-md"><div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-900/5"><div class="flex items-center justify-between border-b border-slate-100 pb-4"><div><p class="text-sm font-bold text-slate-900">PhotoSize workspace</p><p class="text-xs text-slate-500">Pick a tool to get started</p></div><span class="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-semibold text-emerald-700">Ready</span></div><div class="my-5 rounded-2xl border border-dashed border-blue-200 bg-blue-50/70 px-5 py-8 text-center"><p class="text-sm font-semibold text-slate-800">A clean space for everyday tasks</p><p class="mt-1 text-xs text-slate-500">Choose from the tools available below</p></div><div class="grid grid-cols-2 gap-3"><div class="rounded-xl border border-slate-100 p-3"><p class="text-xs font-semibold text-slate-800">Image utilities</p><p class="mt-1 text-[11px] text-slate-500">Work with image files</p></div><div class="rounded-xl border border-slate-100 p-3"><p class="text-xs font-semibold text-slate-800">PDF utilities</p><p class="mt-1 text-[11px] text-slate-500">Manage documents</p></div></div></div></div></div></section><section id="all-tools" class="scroll-mt-36 space-y-6"><div><span class="text-xs font-bold uppercase tracking-widest text-blue-600">PhotoSize directory</span><h2 class="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Explore all image and PDF tools</h2><p class="mt-2 max-w-2xl text-sm leading-6 text-slate-500">Compress, resize, crop and convert images, or combine JPG images into a PDF. All six tools are available in your browser.</p></div><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">' + tools.map((tool) => '<a href="/tool/' + esc(tool.id) + '" class="ps-tool-card flex min-h-40 items-start gap-4 p-5 no-underline"><span class="min-w-0 flex-1"><span class="block text-base font-bold tracking-tight text-slate-900">' + esc(tool.name) + '</span><span class="mt-2 block text-sm leading-6 text-slate-500">' + esc(tool.description) + '</span><span class="mt-4 inline-flex text-xs font-bold text-blue-600">Open tool →</span></span></a>').join('') + '</div></section><p class="text-sm text-slate-500"><a href="/blog">Read practical guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a></p></div>';
 writeRoute('/', {
   title: 'PhotoSize | Free Online Image Tools',
   description: 'Free online image compressor, image resizer, image cropper, image converter, bulk image resizer and JPG to PDF tools. No account required.',
-  preloadImage: '/photosize-brand-hero.svg'
 }, homeBody, {
   '@context': 'https://schema.org', '@type': 'WebSite', name: 'PhotoSize', url: baseUrl,
   description: 'Free browser-based image tools for compression, resizing, cropping, conversion and JPG to PDF.'
@@ -268,10 +270,20 @@ const sitemapUrls = [
   ...tools.map((tool) => ({ loc: baseUrl + '/tool/' + tool.id, priority: '0.8' })),
   ...pages.map((page) => ({ loc: baseUrl + '/' + page.slug, priority: page.slug === 'privacy' || page.slug === 'terms' ? '0.3' : '0.5' }))
 ];
-const today = new Date().toISOString().slice(0, 10);
+const sitemapPaths = sitemapUrls.map((item) => new URL(item.loc).pathname);
+if (new Set(sitemapPaths).size !== sitemapPaths.length) throw new Error('Duplicate URL found in sitemap.');
+const incomingLinks = new Map(sitemapPaths.map((route) => [route, new Set()]));
+for (const page of prerenderedPages) {
+  for (const match of page.html.matchAll(/href=["'](\/[^"'#?]*)["']/g)) {
+    const target = match[1].replace(/\/+$/, '') || '/';
+    if (incomingLinks.has(target) && target !== page.route) incomingLinks.get(target).add(page.route);
+  }
+}
+const orphanedRoutes = [...incomingLinks.entries()].filter(([, sources]) => sources.size === 0).map(([route]) => route);
+if (orphanedRoutes.length) throw new Error('Sitemap URLs without internal links: ' + orphanedRoutes.join(', '));
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>' + newline +
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + newline +
-  sitemapUrls.map((item) => '  <url><loc>' + item.loc + '</loc><lastmod>' + today + '</lastmod><priority>' + item.priority + '</priority></url>').join(newline) +
+  sitemapUrls.map((item) => '  <url><loc>' + item.loc + '</loc></url>').join(newline) +
   newline + '</urlset>' + newline;
 fs.writeFileSync(path.join(dist, 'sitemap.xml'), sitemap);
 
