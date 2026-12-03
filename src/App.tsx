@@ -72,7 +72,7 @@ export default function App() {
   const [openMegaMenu, setOpenMegaMenu] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('theme') !== 'light';
+    return localStorage.getItem('theme') === 'dark';
   });
   const [showCookieConsent, setShowCookieConsent] = useState(() => {
     const savedConsent = localStorage.getItem('cookie-consent');
