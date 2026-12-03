@@ -6,32 +6,7 @@ import ToolLayout from './components/ToolLayout';
 import { AdUnit } from './components/AdUnit';
 
 
-const StructuredData = () => {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "PhotoSize",
-    "url": "https://photosize.vercel.app/",
-    "description": "Free browser-based image compression, resizing, cropping, conversion and JPG to PDF tools.",
-    "applicationCategory": "UtilityApplication",
-    "operatingSystem": "Any",
-    "author": {
-      "@type": "Organization",
-      "name": "PhotoSize"
-    },
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "USD"
-    }
-  };
 
-  return (
-    <script type="application/ld+json">
-      {JSON.stringify(schema)}
-    </script>
-  );
-};
 
 // Route and tool components (Lazy Loaded)
 const Blog = React.lazy(() => import('./components/Blog'));
@@ -501,7 +476,6 @@ export default function App() {
 
   return (
     <div className={`min-h-screen bg-[#F8F9FF] dark:bg-slate-950 text-[#1A1A3A] dark:text-slate-100 font-sans selection:bg-indigo-100 selection:text-indigo-700 ${currentPage !== 'home' || activeTool ? 'ps-editorial-theme' : ''}`}>
-      <StructuredData />
       {/* Navigation */}
       <nav className="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
