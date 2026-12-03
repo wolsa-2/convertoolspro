@@ -259,7 +259,8 @@ test('prerendered routes keep canonical, hreflang, Open Graph URL and image prel
   }
 
   const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
-  expect(homeHtml).toContain('href="/photosize-brand-hero.svg"');
+  expect(homeHtml).toContain('<h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">The Right Size. Every Time.</h1>');
+  expect(homeHtml).not.toContain('href="/photosize-brand-hero.svg"');
 });
 
 
