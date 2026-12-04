@@ -13,7 +13,7 @@ const routes = [
   { path: '/blog/how-to-reduce-image-size-without-losing-quality', title: 'Reduce Image File Size Without Quality Loss | PhotoSize', heading: /^How to Reduce Image Size Without Losing Quality$/ },
   { path: '/blog/photo-and-signature-sizes-for-passport-aadhaar-pan-and-ssc-forms', title: 'Photo and Signature Sizes for Online Forms | PhotoSize', heading: /^Photo and Signature Sizes for Passport, Aadhaar, PAN and SSC Forms$/ },
   { path: '/blog/jpg-vs-png-vs-webp-which-image-format-should-you-use', title: 'JPG vs PNG vs WebP: Image Format Guide | PhotoSize', heading: /^JPG vs PNG vs WebP: Which Image Format Should You Use\?$/ },
-  { path: '/about', title: 'About PhotoSize: Our Tools and Approach | PhotoSize', heading: /^About PhotoSize$/ },
+  { path: '/about', title: 'About PhotoSize: Our Tools and Approach | PhotoSize', heading: /^A little less digital clutter\. A lot more done\.$/ },
   { path: '/contact', title: 'Contact PhotoSize Support: Help and Feedback | PhotoSize', heading: /^Contact PhotoSize$/ },
   { path: '/privacy-policy', title: 'PhotoSize Privacy Policy: Cookies, Data and Advertising', heading: /^Privacy Policy$/ },
   { path: '/terms', title: 'PhotoSize Terms of Service: User Rights and Site Rules', heading: /^Terms of Service$/ },
@@ -26,22 +26,56 @@ test.beforeEach(async ({ page }) => {
 
 test('all registered routes preserve SEO-critical content and metadata after React hydration', async ({ page }) => {
   for (const route of routes) {
+    // First load with JavaScript blocked so we can record the server-rendered SEO state.
+    await page.route('**/*.js', (request) => request.abort());
     await page.goto(route.path);
+    const prerender = page.locator('[data-seo-prerender="true"]');
+    await expect(prerender.locator('h1').first()).toBeVisible();
+    const before = await page.evaluate(() => {
+      const schema = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+      let schemaType = '';
+      try {
+        const parsed = JSON.parse(schema);
+        schemaType = parsed['@type'] || parsed['@graph']?.[0]?.['@type'] || '';
+      } catch {}
+      return {
+        title: document.title,
+        heading: document.querySelector('[data-seo-prerender="true"] h1')?.textContent?.replace(/\\s+/g, ' ').trim() || '',
+        canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+        description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
+        ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
+        ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute('content') || '',
+        ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
+        twitterImage: document.querySelector('meta[name="twitter:image"]')?.getAttribute('content') || '',
+        schemaType,
+      };
+    });
+
+    await page.unroute('**/*.js');
+    await page.reload();
     await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
     await expect(page.locator('#app-root')).toBeVisible();
-    await expect(page.locator('#app-root h1').first()).toContainText(route.heading);
+    const hydratedHeading = page.locator('#app-root h1').first();
+    await expect(hydratedHeading).toBeVisible();
+    await expect(hydratedHeading).toHaveText(before.heading);
+    await expect(hydratedHeading).toContainText(route.heading);
+    await expect(page).toHaveTitle(before.title);
     await expect(page).toHaveTitle(route.title);
 
     const expectedCanonical = 'https://photosize.vercel.app' + route.path;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', before.canonical);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expectedCanonical);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', before.description);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', before.ogTitle);
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', route.title);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', before.ogUrl);
     await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', expectedCanonical);
-    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/photosize\.vercel\.app\/og\/.+\.png$/);
-    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /^https:\/\/photosize\.vercel\.app\/og\/.+\.png$/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', before.ogImage);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', before.twitterImage);
 
     const schema = await page.locator('script[type="application/ld+json"]').last().textContent();
-    expect(() => JSON.parse(schema || '')).not.toThrow();
+    const parsedSchema = JSON.parse(schema || '');
+    expect(parsedSchema['@type'] || parsedSchema['@graph']?.[0]?.['@type']).toBe(before.schemaType);
   }
 });
 
