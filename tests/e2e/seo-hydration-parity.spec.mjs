@@ -159,7 +159,8 @@ test('all registered pages have valid same-origin anchor destinations', async ({
       expect(registeredRoutes.has(destination), 'unregistered internal route: ' + destination).toBeTruthy();
       continue;
     }
-    const response = await page.request.get(destination);
+    const assetUrl = new URL(destination, page.url()).toString();
+    const response = await page.request.get(assetUrl);
     expect(response.status(), 'broken same-origin asset ' + destination + ' referenced by ' + info.source).toBe(200);
   }
 });
