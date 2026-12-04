@@ -51,14 +51,14 @@ export const STATIC_PAGES_CONTENT = {
     <h1>About PhotoSize</h1>
     <p>PhotoSize is a passion project created by <strong>Shivam Kumar</strong>, a dedicated web developer with a vision for a more efficient, centralized, and private internet. In an age where digital tools are scattered across the web and often require intrusive registrations or data tracking, PhotoSize stands as a centralized hub for high-quality, free, and secure utilities.</p>
     
-    <h2>Our Mission: Empowering Digital Workflows</h2>
-    <p>Our mission is simple: to provide the global community of developers, designers, and digital professionals with the essential tools they need to succeed in their daily workflows, without compromising their privacy. We believe that utility tools should be accessible to everyone, regardless of their technical background or budget. By consolidating these tools into a single, high-performance platform, we aim to reduce "tab fatigue" and help you stay in your creative flow.</p>
+    <h2>Our Mission: Practical Image and PDF Tools</h2>
+    <p>PhotoSize brings six everyday image and PDF tools into one straightforward workspace: image compression, resizing, cropping, format conversion, bulk image resizing and JPG-to-PDF conversion. The goal is to make common file tasks easier to find and complete without unnecessary steps.</p>
     
-    <h2>Our Privacy-First Philosophy</h2>
-    <p>What truly sets PhotoSize apart is our commitment to local processing. We leverage modern web technologies like WebAssembly and client-side JavaScript to ensure that your data is handled directly in your browser. Whether you are sanitizing a PDF, generating a secure password, or encoding sensitive strings, you can trust that your information stays with you. We don't want your data—we just want to help you process it.</p>
+    <h2>How File Processing Works</h2>
+    <p>The current image and JPG-to-PDF tools are designed to process selected files locally in your browser rather than intentionally uploading them to PhotoSize application servers. Supported formats, file limits and processing behaviour vary by tool, so review the relevant tool page before using sensitive files. Optional analytics and advertising are separate website services and are described in the Privacy Policy and Cookie Settings.</p>
     
     <h2>Why We Built This</h2>
-    <p>The internet is full of "free" tools that are actually data-harvesting machines. We wanted to build an alternative that is truly free and truly private. PhotoSize is built on the principles of transparency and utility. We follow industry best practices for security and performance, ensuring that every tool on our platform is as robust as it is easy to use.</p>
+    <p>Common image tasks are often spread across separate websites and interfaces. PhotoSize aims to make these workflows more organised through clear controls, practical limits and helpful guides. We continue refining existing tools and adding features based on real user needs rather than adding features simply to make the tool list longer.</p>
     
     <h2>The Creator</h2>
     <p>Shivam Kumar built PhotoSize from the ground up, focusing on clean design, intuitive user experience, and robust technical logic. As a developer himself, Shivam understands the frustrations of modern web development and is committed to expanding the platform with new tools and high-quality content that adds real value to the global community. We are constantly listening to user feedback and adding new features to make PhotoSize the ultimate utility hub.</p>
