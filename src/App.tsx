@@ -37,8 +37,11 @@ const writeStorage = (key: string, value: string) => {
 const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
   let pathname = window.location.pathname;
   while (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
-  const toolPrefix = '/tool/';
+  if (pathname === '/privacy') pathname = '/privacy-policy';
+
   if (pathname === '/blog' || pathname.startsWith('/blog/')) return { page: 'blog', tool: null };
+
+  const toolPrefix = '/tool/';
   if (pathname.startsWith(toolPrefix)) {
     let id = '';
     try {
@@ -46,14 +49,25 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
     } catch {
       return { page: '404', tool: null };
     }
-    const tool = TOOLS.find(item => item.id === id) || null;
-    return tool ? { page: 'home', tool } : { page: '404', tool: null };
+    const tool = TOOLS.find((item) => item.id === id) || null;
+    const pageDefinition = findPageByRoute(APP_PAGE_REGISTRY, '/tool/' + id);
+    return tool && pageDefinition?.type === 'tool'
+      ? { page: 'home', tool }
+      : { page: '404', tool: null };
   }
-  const pageByPath: Record<string, Page> = {
-    '/': 'home', '/blog': 'blog', '/about': 'about', '/contact': 'contact',
-    '/privacy': 'privacy', '/privacy-policy': 'privacy', '/terms': 'terms', '/disclaimer': 'disclaimer', '/404': '404',
-  };
-  return { page: pageByPath[pathname] || '404', tool: null };
+
+  const pageDefinition = findPageByRoute(APP_PAGE_REGISTRY, pathname);
+  if (!pageDefinition) return { page: '404', tool: null };
+
+  if (pageDefinition.type === 'home') return { page: 'home', tool: null };
+  if (pageDefinition.type === 'informational' && (pageDefinition.id === 'about' || pageDefinition.id === 'contact')) {
+    return { page: pageDefinition.id, tool: null };
+  }
+  if (pageDefinition.type === 'legal' && (pageDefinition.id === 'privacy' || pageDefinition.id === 'terms' || pageDefinition.id === 'disclaimer')) {
+    return { page: pageDefinition.id, tool: null };
+  }
+  if (pageDefinition.type === 'not-found') return { page: '404', tool: null };
+  return { page: '404', tool: null };
 };
 
 const PrerenderHandoff = () => {
