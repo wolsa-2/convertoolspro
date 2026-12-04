@@ -317,6 +317,7 @@ export default function App() {
         description={activeTool.description} 
         toolId={activeTool.preset ? 'image-resizer' : activeTool.id}
         onToolNavigate={navigateToTool}
+        preset={activeTool.preset}
       >
         <Suspense fallback={
           <div className="flex items-center justify-center min-h-[400px]">

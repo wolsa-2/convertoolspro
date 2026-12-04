@@ -10,11 +10,22 @@ interface ToolLayoutProps {
   description: string;
   toolId: string;
   onToolNavigate: (tool: Tool) => void;
+  preset?: Tool['preset'];
 }
 
-export default function ToolLayout({ children, title, description, toolId, onToolNavigate }: ToolLayoutProps) {
-  const seoContent = TOOLS_SEO_CONTENT[toolId] || ''; 
-  const faqs = TOOLS_FAQ[toolId] || [];
+export default function ToolLayout({ children, title, description, toolId, onToolNavigate, preset }: ToolLayoutProps) {
+  const presetDimensions = preset ? preset.width + ' × ' + preset.height + ' pixels' : '';
+  const presetPhysical = preset?.slug === 'resize-3.5x4.5-cm' ? '3.5 × 4.5 cm' : preset?.slug === 'resize-2x2-inch' ? '2 × 2 inches' : preset?.slug === 'resize-4x6-inch' ? '4 × 6 inches' : presetDimensions;
+  const presetSeo = preset ? '<h2>Resize to ' + presetPhysical + '</h2><p>Use this PhotoSize preset when an upload form, photo requirement or design asks for ' + presetPhysical + '. The preset starts with ' + presetDimensions + ' at ' + preset.dpi + ' DPI. Upload a JPG, PNG or WebP image and the shared image-resizer engine creates a file with the exact pixel dimensions. Processing runs locally in your browser.</p><h2>How to use this preset</h2><ol><li>Choose a JPG, PNG or WebP image.</li><li>Review the automatically loaded target size of ' + presetDimensions + '.</li><li>Check the centre-cropped preview and choose an output format.</li><li>Run the resize operation and download the image.</li><li>Open the downloaded file and confirm it meets the destination requirements.</li></ol><h2>Pixel dimensions and print size</h2><p>At 300 pixels per inch, one inch corresponds to 300 pixels. Centimetres are converted using 2.54 centimetres per inch. Rounding to whole pixels means a physical print size can be approximate even when exported pixel dimensions are exact. PhotoSize uses DPI to calculate pixel dimensions but does not currently write print-DPI metadata into the exported image.</p><h2>How the crop works</h2><p>If the source image has a different shape from the target, the preset removes excess area from the centre to fill the output frame. It does not stretch the image. A centre crop can remove details near the edges, so inspect the preview before downloading. If the important subject is off-centre, use the standard Crop Image tool to prepare a more suitable crop.</p><h2>Quality and formats</h2><p>JPG is practical for photographs and broad compatibility. PNG is useful when lossless graphics or transparency matter, while WebP can reduce file size where the receiving service supports it. Resizing cannot restore detail absent from a small source image. The preset controls pixel dimensions; it does not guarantee a particular file size or improve source quality. Keep the original until the downloaded result has been checked.</p>' : '';
+  const seoContent = preset ? presetSeo : (TOOLS_SEO_CONTENT[toolId] || '');
+  const presetFaqs = preset ? [
+    { question: 'What output dimensions will I get?', answer: 'The exported image is exactly ' + presetDimensions + '. The source image is centre-cropped to match the target shape.' },
+    { question: 'How do I resize a photo to ' + presetPhysical + '?', answer: 'Upload a JPG, PNG or WebP image. This preset loads the target dimensions automatically; process the image and download the result.' },
+    { question: 'Does 300 DPI get embedded in the image?', answer: 'No. DPI is used to calculate print pixel dimensions. PhotoSize does not currently write print-DPI metadata into the exported image.' },
+    { question: 'Are my images uploaded?', answer: 'No. Image decoding, cropping and export run in your browser. Selected image files are not intentionally uploaded to PhotoSize application servers.' },
+    { question: 'Can I change the crop?', answer: 'This preset uses a centred crop to fill the requested dimensions without stretching. Inspect the preview and keep your original if you need a different crop.' }
+  ] : [];
+  const faqs = preset ? presetFaqs : (TOOLS_FAQ[toolId] || []);
 
   const currentTool = TOOLS.find(t => t.id === toolId);
   const sameCategoryTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId);
