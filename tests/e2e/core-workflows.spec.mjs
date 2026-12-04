@@ -114,7 +114,7 @@ test('image resizer and cropper create downloadable PNG outputs', async ({ page 
       buffer,
     });
     await expect(page.getByText('1 image selected')).toBeVisible();
-    if (item.format) await page.locator('select').nth(1).selectOption(item.format);
+    if (item.format) await page.locator(`input[name="photosize-output-format"][value="${item.format}"]`).check();
     const downloadPromise = page.waitForEvent('download');
     await page.getByRole('button', { name: item.button }).click();
     const download = await downloadPromise;
@@ -319,7 +319,7 @@ test('3.5 × 4.5 cm preset exports an exact 413 × 531 PNG', async ({ page }) =>
     buffer: await createImageBuffer(page, 'image/png'),
   });
   await expect(page.getByText('1 image selected')).toBeVisible();
-  await page.getByLabel('Format').selectOption('image/png');
+  await page.locator('input[name="photosize-output-format"][value="image/png"]').check();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Resize image' }).click();
   const download = await downloadPromise;
