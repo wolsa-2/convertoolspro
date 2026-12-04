@@ -24,9 +24,9 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('cookie-consent', 'rejected'));
 });
 
-test('all registered routes preserve SEO-critical content and metadata after React hydration', async ({ page }) => {
-  for (const route of routes) {
-    // First load with JavaScript blocked so we can record the server-rendered SEO state.
+for (const route of routes) {
+  test('hydration preserves prerendered SEO state: ' + route.path, async ({ page }) => {
+    // Block JavaScript on the first request to record the exact server-rendered state.
     await page.route('**/*.js', (request) => request.abort());
     await page.goto(route.path);
     const prerender = page.locator('[data-seo-prerender="true"]');
@@ -40,7 +40,7 @@ test('all registered routes preserve SEO-critical content and metadata after Rea
       } catch {}
       return {
         title: document.title,
-        heading: document.querySelector('[data-seo-prerender="true"] h1')?.innerText?.replace(/\s+/g, ' ').trim() || '',
+        heading: document.querySelector('[data-seo-prerender="true"] h1')?.innerText?.replace(/\\s+/g, ' ').trim() || '',
         canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
         description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
         ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
@@ -76,8 +76,8 @@ test('all registered routes preserve SEO-critical content and metadata after Rea
     const schema = await page.locator('script[type="application/ld+json"]').last().textContent();
     const parsedSchema = JSON.parse(schema || '');
     expect(parsedSchema['@type'] || parsedSchema['@graph']?.[0]?.['@type']).toBe(before.schemaType);
-  }
-});
+  });
+}
 
 test('hydrated tool pages keep Related Tools above the long SEO content section', async ({ page }) => {
   for (const route of routes.filter((item) => item.path.startsWith('/tool/'))) {
