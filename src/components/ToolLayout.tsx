@@ -80,20 +80,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
             </div>
           </div>
 
-          {/* Persistent Ad after the related tools */}
-          <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
-
-          {/* SEO Content Section - The "Publisher Content" */}
-          <article className="photosize-editorial-card">
-             <div className="photosize-editorial-content seo-content" 
-                  dangerouslySetInnerHTML={{ __html: seoContent }} />
-          </article>
-
-          {/* Reusable FAQ Section */}
-          <div className="photosize-faq-card">
-            <FAQSection items={faqs} />
-          </div>
-
+          {/* Related Tools Section — directly below the tool interface */}
           {/* Related Tools Section */}
           {relatedTools.length > 0 && (
             <div className="photosize-related-tools">
@@ -115,6 +102,20 @@ export default function ToolLayout({ children, title, description, toolId, onToo
               </div>
             </div>
           )}
+
+          {/* Persistent Ad after the related tools */}
+          <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
+
+          {/* SEO Content Section - The "Publisher Content" */}
+          <article className="photosize-editorial-card">
+             <div className="photosize-editorial-content seo-content" 
+                  dangerouslySetInnerHTML={{ __html: seoContent }} />
+          </article>
+
+          {/* Reusable FAQ Section */}
+          <div className="photosize-faq-card">
+            <FAQSection items={faqs} />
+          </div>
 
 
           {/* Bottom Ad after content */}
