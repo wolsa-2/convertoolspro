@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 
 const routes = [
   { path: '/', title: 'Free Online Image Tools for Every Task | PhotoSize', heading: /The Right Size\. Every Time\./ },
@@ -28,7 +30,11 @@ for (const route of routes) {
   test('hydration preserves prerendered SEO state: ' + route.path, async ({ page }) => {
     const response = await page.goto(route.path);
     expect(response?.ok()).toBeTruthy();
-    const responseHtml = await response.text();
+    // Vite preview uses SPA fallback for nested routes; read the route-specific prerender artifact directly.
+    const prerenderPath = route.path === '/'
+      ? path.join(process.cwd(), 'dist', 'index.html')
+      : path.join(process.cwd(), 'dist', route.path.slice(1), 'index.html');
+    const responseHtml = await readFile(prerenderPath, 'utf8');
     const before = await page.evaluate((html) => {
       const parsed = new DOMParser().parseFromString(html, 'text/html');
       const sourceHeading = parsed.querySelector('[data-seo-prerender="true"] h1');
