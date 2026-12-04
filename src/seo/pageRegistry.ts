@@ -216,21 +216,42 @@ export function findPageByRoute(registry: SeoPageRecord[], route: string): SeoPa
 
 export function validatePageRegistry(registry: SeoPageRecord[]): string[] {
   const errors: string[] = [];
+  const seenIds = new Set<string>();
   const seenRoutes = new Set<string>();
   const seenCanonicals = new Set<string>();
 
   for (const page of registry) {
+    if (seenIds.has(page.id)) errors.push('Duplicate page id: ' + page.id);
+    seenIds.add(page.id);
+
     if (seenRoutes.has(page.route)) errors.push('Duplicate route: ' + page.route);
     seenRoutes.add(page.route);
 
     if (seenCanonicals.has(page.canonical)) errors.push('Duplicate canonical: ' + page.canonical);
     seenCanonicals.add(page.canonical);
 
+    if (!page.route.startsWith('/')) errors.push('Route must be absolute: ' + page.route);
     if (!page.title.trim()) errors.push('Missing title: ' + page.route);
     if (!page.description.trim()) errors.push('Missing description: ' + page.route);
-    if (!page.canonical.startsWith(SITE_ORIGIN + '/')) errors.push('Invalid canonical origin: ' + page.route);
+    if (page.canonical !== SITE_ORIGIN + page.route) errors.push('Canonical does not match route: ' + page.route);
     if (page.sitemap.include && page.robots !== 'index, follow') {
       errors.push('Noindex page cannot be in sitemap: ' + page.route);
+    }
+    if (page.breadcrumbs.length === 0 || page.breadcrumbs[page.breadcrumbs.length - 1].route !== page.route) {
+      errors.push('Breadcrumb trail must end at its page route: ' + page.route);
+    }
+  }
+
+  for (const page of registry) {
+    for (const crumb of page.breadcrumbs) {
+      const crumbRoute = crumb.route.split('#')[0] || '/';
+      if (!seenRoutes.has(crumbRoute)) errors.push('Breadcrumb points to an unregistered route: ' + page.route + ' -> ' + crumb.route);
+    }
+    for (const relatedId of page.relatedPageIds || []) {
+      const relatedPage = registry.find((candidate) => candidate.id === relatedId);
+      if (!relatedPage || relatedPage.type !== 'tool') {
+        errors.push('Related tool reference is invalid: ' + page.route + ' -> ' + relatedId);
+      }
     }
   }
 
