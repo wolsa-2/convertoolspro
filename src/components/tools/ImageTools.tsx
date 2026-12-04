@@ -243,7 +243,7 @@ export default function ImageTools({ toolId, preset }: Props) {
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
       setCropRect({ x: 10, y: 10, w: 80, h: 80 });
-      if (next[0]) {
+      if (next[0] && !preset) {
         setWidth(displayDimension(next[0].width, unit, safeDpi));
         setHeight(displayDimension(next[0].height, unit, safeDpi));
       }
@@ -264,10 +264,10 @@ export default function ImageTools({ toolId, preset }: Props) {
     if (removed) URL.revokeObjectURL(removed.url);
     setImages(remaining);
     imagesRef.current = remaining;
-    if (remaining[0]) {
+    if (remaining[0] && !preset) {
       setWidth(displayDimension(remaining[0].width, unit, safeDpi));
       setHeight(displayDimension(remaining[0].height, unit, safeDpi));
-    } else {
+    } else if (!remaining[0]) {
       setMessage('No images selected. Choose a file to continue.');
     }
     setCropRect({ x: 10, y: 10, w: 80, h: 80 });
