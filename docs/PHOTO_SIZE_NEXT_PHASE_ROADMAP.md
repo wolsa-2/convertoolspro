@@ -376,3 +376,26 @@ Phase 0 is verified. Phase 1 is in progress: all six current tools, published ar
 **Known implementation note:** `scripts/prerender-seo.mjs` sets Open Graph image width/height to 1200×630; the asset generator also creates 1200×630 social PNGs. Blog article OG images intentionally continue to use the shared PhotoSize social image until per-article OG assets are introduced. Do not change that fallback without a clear benefit and a tested migration.
 
 **Next exact action:** Finish the six remaining Phase 2 checks above on the current READY Preview, fix only verified defects, then rerun CI and update this checkpoint before moving to Phase 3.
+
+
+## 11. Phase 2 verification update — 2026-12-05
+
+**Status: IN PROGRESS — route/link, social asset and slash checks now verified; client hydration parity remains open.**
+
+### Additional checks completed on Preview `https://photosize-e3xiu40ww-wolsa-2s-projects.vercel.app`
+
+- Rechecked all 17 sitemap routes. Each returned HTTP 200 with a title, H1, production-origin canonical, Open Graph image, Twitter image and one parseable JSON-LD block.
+- Crawled internal navigation references from all 17 pages: 84 references and 70 unique page destinations. Every actual tool, blog article, homepage, informational and legal destination maps to a registered page. The four apparent unregistered paths were two blog SVG image assets referenced from the Blog index and article cards, not page links; both SVGs return HTTP 200.
+- All 7 generated Open Graph PNGs (homepage plus six tool images) return HTTP 200 with `image/png`.
+- The article image assets sampled (`/blog/jpg-to-pdf-guide.svg`, `/blog/reduce-image-file-size.svg`, and `/photosize-brand-hero.svg`) return HTTP 200.
+- Trailing-slash variants of `/tool/image-resizer/`, `/blog/`, `/about/` and `/privacy-policy/` return HTTP 200 and retain the canonical without trailing slash. These are canonicalized by metadata, not HTTP redirects.
+- Unknown tool and article routes return HTTP 404 and the Page Not Found title.
+- `/privacy` alias returns HTTP 200; its HTML canonical points to `/privacy-policy`. This is canonicalization rather than a confirmed HTTP redirect.
+- Schema inspection: homepage uses WebSite, Organization and WebPage; Blog index uses Blog with four BlogPosting entries; tool pages use WebPage and BreadcrumbList; articles use Article; informational/legal pages use WebPage.
+- Article JSON-LD fields are generated from the article source data: headline, description, publication/modification dates, author, publisher, section, keywords and mainEntityOfPage. When dateModified is absent, the publication date is used for both date fields. Existing Article image is the same shared 1200×630 social image used for OG/Twitter, while the visible article hero is the article-specific SVG. Keep this distinction documented; do not change schema image without checking supported rich-result image formats and the asset pipeline.
+
+### Remaining Phase 2 exit item
+
+- Compare actual hydrated client DOM with prerendered HTML for metadata, H1, main content, breadcrumbs, Related Tools placement and article body. The Vercel fetch-based audit only proves the delivered prerender HTML and assets; it does not execute the browser JavaScript. Do not claim runtime parity until an actual browser-based test is run.
+
+**Next exact action:** Add or use an automated browser test that loads each representative page with JavaScript enabled and asserts the hydrated DOM preserves the prerendered SEO-critical content. Keep all work on `seo/unified-five-layer-architecture`; rerun CI after any code changes. Production remains unchanged.
