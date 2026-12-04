@@ -1,6 +1,7 @@
 import React from 'react';
-import { TOOLS_SEO_CONTENT, TOOLS_FAQ } from '../toolContent';
+import { TOOLS_SEO_CONTENT, TOOLS_FAQ, TOOL_SEO_META } from '../toolContent';
 import { TOOLS, Tool } from '../constants';
+import { createPageRegistry, findPageByRoute } from '../seo/pageRegistry';
 import { AdUnit } from './AdUnit';
 import FAQSection from './FAQSection';
 
@@ -17,8 +18,11 @@ export default function ToolLayout({ children, title, description, toolId, onToo
   const faqs = TOOLS_FAQ[toolId] || [];
 
   const currentTool = TOOLS.find(t => t.id === toolId);
-  const sameCategoryTools = TOOLS.filter(t => t.category === currentTool?.category && t.id !== toolId);
-  const relatedTools = (sameCategoryTools.length ? sameCategoryTools : TOOLS.filter(t => t.id !== toolId)).slice(0, 3);
+  const pageRegistry = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
+  const pageDefinition = findPageByRoute(pageRegistry, '/tool/' + toolId);
+  const relatedTools = (pageDefinition?.relatedPageIds || [])
+    .map((pageId) => TOOLS.find((tool) => 'tool:' + tool.id === pageId))
+    .filter((tool): tool is Tool => Boolean(tool));
   const adsAllowed = (() => {
     try { return import.meta.env.PROD && import.meta.env.VITE_DISABLE_ADS !== 'true' && localStorage.getItem('cookie-consent') === 'accepted'; }
     catch { return false; }
