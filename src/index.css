@@ -1,0 +1,1328 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+  --ps-primary: #0066cc;
+  --ps-primary-hover: #0057b8;
+  --ps-background: #ffffff;
+  --ps-surface: #fafafa;
+  --ps-text: #1d1d1f;
+  --ps-muted: #6e6e73;
+  --ps-border: #e5e7eb;
+  --ps-radius-card: 16px;
+  --ps-radius-section: 24px;
+  --ps-container: 1200px;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hiA.woff2") format("woff2");
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+  background: var(--ps-background);
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--ps-background);
+  color: var(--ps-text);
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection { background: #dbeafe; color: #123b68; }
+button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+button, input, textarea, select { font: inherit; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid rgb(0 102 204 / 28%);
+  outline-offset: 3px;
+}
+button:disabled { cursor: not-allowed; }
+img { max-width: 100%; height: auto; }
+main { min-height: 60vh; }
+#app-root > .min-h-screen { background: var(--ps-background) !important; color: var(--ps-text); }
+
+/* Shared site frame and navigation */
+#app-root > .min-h-screen > nav {
+  background: rgb(255 255 255 / 88%) !important;
+  border-color: var(--ps-border) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+#app-root > .min-h-screen > nav > div > div { height: 64px !important; }
+#app-root > .min-h-screen > nav .w-12.h-12 {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  box-shadow: none;
+}
+#app-root > .min-h-screen > nav .text-2xl { font-size: 20px; font-weight: 700; color: var(--ps-text) !important; }
+#app-root > .min-h-screen > nav button { border-radius: 999px; }
+.ps-mega-bar {
+  top: 64px !important;
+  background: rgb(255 255 255 / 94%) !important;
+  border-color: var(--ps-border) !important;
+  box-shadow: 0 1px 0 rgb(29 29 31 / 3%) !important;
+  -webkit-backdrop-filter: saturate(180%) blur(18px);
+  backdrop-filter: saturate(180%) blur(18px);
+}
+.ps-mega-bar > div { max-width: var(--ps-container); min-height: 48px; }
+.ps-mega-bar button { border-radius: 999px; }
+#app-root > .min-h-screen > main {
+  max-width: var(--ps-container) !important;
+  padding-top: 48px;
+  padding-bottom: 64px;
+}
+#app-root > .min-h-screen > footer { border-color: var(--ps-border) !important; }
+
+/* Minimalist homepage */
+.ps-hero {
+  border-color: var(--ps-border) !important;
+  border-radius: var(--ps-radius-section) !important;
+  box-shadow: none !important;
+  background: var(--ps-background) !important;
+}
+.ps-hero > .pointer-events-none { display: none; }
+.ps-hero h1 {
+  color: var(--ps-text) !important;
+  font-size: clamp(2.6rem, 5.4vw, 4rem) !important;
+  line-height: 1.04 !important;
+  letter-spacing: -.065em !important;
+  font-weight: 650 !important;
+}
+.ps-hero h1 span { color: var(--ps-primary) !important; }
+.ps-hero p { color: var(--ps-muted) !important; }
+.ps-hero .rounded-3xl,
+.ps-hero .rounded-2xl { border-radius: var(--ps-radius-card) !important; box-shadow: none !important; }
+.ps-hero .bg-blue-600 { background: var(--ps-primary) !important; }
+.ps-hero .bg-blue-50\/70 { background: var(--ps-surface) !important; }
+.ps-hero .border-dashed { border-style: solid !important; border-color: var(--ps-border) !important; }
+
+.ps-tool-card { border: 1px solid var(--ps-border); border-radius: var(--ps-radius-card); background: #fff; }
+#all-tools > div:first-child h2 { color: var(--ps-text) !important; letter-spacing: -.045em; }
+#all-tools input[type="search"] { border-color: var(--ps-border); border-radius: 999px; min-height: 48px; }
+#all-tools > div:nth-of-type(3) { border-color: var(--ps-border); border-radius: 12px; box-shadow: none; }
+#all-tools .grid > button {
+  min-height: 0 !important;
+  border-color: var(--ps-border) !important;
+  border-radius: var(--ps-radius-card) !important;
+  box-shadow: none !important;
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease !important;
+}
+#all-tools .grid > button:hover {
+  border-color: #b8d5f5 !important;
+  background: #fcfdff;
+  transform: translateY(-2px);
+}
+#all-tools .grid > button:focus-visible { outline-offset: 3px; }
+
+/* Tool workspaces, blog, legal and editorial content */
+.photosize-tool-page { max-width: 100%; margin-inline: auto; }
+.photosize-tool-page > div > div > div,
+.photosize-tool-page .bg-white,
+.photosize-blog article {
+  border-color: var(--ps-border) !important;
+  border-radius: var(--ps-radius-card) !important;
+  box-shadow: none !important;
+}
+.photosize-tool-page .tool-container {
+  min-height: 360px;
+  border-color: var(--ps-border);
+  border-radius: var(--ps-radius-card);
+}
+.photosize-tool-page h1,
+.photosize-tool-page h2,
+.photosize-blog h1,
+main .prose h1, main .prose h2, main .prose h3 {
+  color: var(--ps-text);
+  letter-spacing: -.04em;
+}
+.photosize-tool-page button,
+.photosize-blog button { -webkit-tap-highlight-color: transparent; }
+.photosize-blog article { overflow: hidden; }
+main .prose, main .seo-content {
+  color: var(--ps-muted);
+  line-height: 1.8;
+}
+main .prose a, main .seo-content a {
+  color: var(--ps-primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+main .prose img { border-radius: 1rem; }
+main .prose blockquote {
+  border-left: 3px solid var(--ps-primary);
+  background: var(--ps-surface);
+  border-radius: 0 1rem 1rem 0;
+  padding: 1rem 1.25rem;
+}
+.seo-content h2 { margin-top: 3rem; margin-bottom: 1.25rem; font-size: 1.5rem; font-weight: 650; }
+.seo-content p { color: var(--ps-muted); line-height: 1.8; margin-bottom: 1.25rem; }
+.seo-content ol, .seo-content ul { margin-bottom: 2rem; padding-left: 1.5rem; }
+.seo-content ol { list-style: decimal; }
+.seo-content ul { list-style: disc; }
+.seo-content li { color: var(--ps-muted); margin-block: .5rem; }
+.seo-content strong { color: var(--ps-text); font-weight: 650; }
+.seo-content code { background: var(--ps-surface); border: 1px solid var(--ps-border); padding: .15rem .4rem; border-radius: .4rem; color: var(--ps-primary); }
+.faq-item {
+  background: #fff;
+  border: 1px solid var(--ps-border);
+  border-radius: 14px;
+  padding: 1.25rem;
+  margin-bottom: 1rem;
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+.faq-item:hover { border-color: #c8ddf4; box-shadow: 0 4px 16px rgb(29 29 31 / 4%); }
+.faq-item h3 { color: var(--ps-text); font-size: 1rem; font-weight: 650; margin-bottom: .5rem; }
+.faq-item h3::before { content: "Q:"; color: var(--ps-primary); font-weight: 700; }
+.faq-item p { color: var(--ps-muted); font-size: .9rem; line-height: 1.7; }
+
+/* Retain marquee utility and accessible motion behavior */
+@keyframes marquee-left { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+@keyframes marquee-right { 0% { transform: translateX(-50%); } 100% { transform: translateX(0); } }
+.animate-marquee-left { animation: marquee-left linear infinite; }
+.animate-marquee-right { animation: marquee-right linear infinite; }
+
+@media (max-width: 767px) {
+  #app-root > .min-h-screen > main { padding-top: 28px; padding-bottom: 40px; }
+  #app-root > .min-h-screen > nav > div > div { height: 60px !important; }
+  .ps-mega-bar { top: 60px !important; }
+  #app-root > .min-h-screen > nav .text-2xl { font-size: 18px; }
+  .ps-hero { border-radius: 18px !important; }
+  .ps-hero > div.relative { padding: 2rem 1.25rem !important; }
+  .ps-hero h1 { font-size: clamp(2.25rem, 10vw, 3.1rem) !important; }
+  #all-tools .grid > button { min-height: 0; padding: 1.1rem; }
+  .photosize-tool-page { overflow-wrap: anywhere; }
+  .photosize-tool-page .p-10 { padding: 1.25rem; }
+  .faq-item { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* Dark mode remains available; light mode is the default. */
+.dark { color-scheme: dark; }
+.dark body, .dark #app-root > .min-h-screen { background: #111113 !important; color: #f5f5f7; }
+.dark #app-root > .min-h-screen > nav,
+.dark .ps-mega-bar { background: rgb(28 28 30 / 92%) !important; border-color: #343438 !important; }
+.dark .ps-hero,
+.dark #all-tools .grid > button,
+.dark .faq-item,
+.dark .photosize-tool-page .bg-white,
+.dark .photosize-blog article { background: #1c1c1e !important; border-color: #343438 !important; }
+.dark .ps-hero h1,
+.dark #all-tools > div:first-child h2,
+.dark .photosize-tool-page h1,
+.dark .photosize-tool-page h2,
+.dark .photosize-blog h1 { color: #f5f5f7 !important; }
+.dark .ps-hero p,
+.dark main .prose,
+.dark main .seo-content,
+.dark .faq-item p { color: #a1a1a6 !important; }
+.dark .ps-hero .bg-white,
+.dark .ps-hero .bg-blue-50\/70 { background: #242428 !important; }
+.dark .faq-item h3 { color: #f5f5f7; }
+
+/* Keep the mobile drawer aligned with the compact navigation height. */
+#app-root > .min-h-screen > div[class*='fixed'][class*='top-20'] { top: 60px !important; }
+
+/* Unify legacy utility colors with the PhotoSize blue-and-neutral palette. */
+.bg-indigo-600, .bg-blue-600 { background-color: var(--ps-primary) !important; }
+.text-indigo-600, .text-indigo-700, .text-blue-600, .text-blue-700 { color: var(--ps-primary) !important; }
+.bg-indigo-50, .bg-indigo-100, .bg-blue-50, .bg-blue-100 { background-color: #eff6ff !important; }
+.border-indigo-100, .border-indigo-200, .border-blue-100, .border-blue-200 { border-color: #dbeafe !important; }
+.hover\:bg-indigo-500:hover, .hover\:bg-blue-700:hover { background-color: var(--ps-primary-hover) !important; }
+.hover\:text-indigo-600:hover, .hover\:text-blue-700:hover { color: var(--ps-primary-hover) !important; }
+.bg-violet-50, .bg-rose-50 { background-color: var(--ps-surface) !important; }
+.text-violet-600, .text-rose-600 { color: var(--ps-muted) !important; }
+
+/* Shared PhotoSize palette for every route except the main homepage.
+   Blue is the primary action color; Journal coral is the accent. */
+.ps-editorial-theme {
+  --ps-primary: #0066cc;
+  --ps-primary-hover: #0057b8;
+  --ps-accent: #FF684A;
+  --ps-background: #FAF8F5;
+  --ps-surface: #ffffff;
+  --ps-text: #20242B;
+  --ps-muted: #666D76;
+  --ps-border: #E8E2DA;
+  background: var(--ps-background) !important;
+  color: var(--ps-text) !important;
+}
+.ps-editorial-theme > main { background: transparent; }
+.ps-editorial-theme > footer {
+  background: #ffffff !important;
+  border-color: var(--ps-border) !important;
+}
+.ps-editorial-theme > footer h4 { color: var(--ps-text) !important; }
+.ps-editorial-theme > footer a:hover,
+.ps-editorial-theme > footer button:hover { color: var(--ps-accent) !important; }
+.ps-editorial-theme nav,
+.ps-editorial-theme .ps-mega-bar {
+  background: rgb(255 255 255 / 94%) !important;
+  border-color: var(--ps-border) !important;
+}
+.ps-editorial-theme .photosize-tool-page > div > div > div,
+.ps-editorial-theme .photosize-tool-page .bg-white,
+.ps-editorial-theme .photosize-tool-page .bg-slate-50,
+.ps-editorial-theme .photosize-tool-page .bg-slate-50\/80,
+.ps-editorial-theme .photosize-tool-page .bg-slate-900 {
+  background-color: #ffffff !important;
+  border-color: var(--ps-border) !important;
+}
+.ps-editorial-theme .photosize-tool-page h1,
+.ps-editorial-theme .photosize-tool-page h2,
+.ps-editorial-theme .photosize-tool-page h3,
+.ps-editorial-theme main .prose h1,
+.ps-editorial-theme main .prose h2,
+.ps-editorial-theme main .prose h3 { color: var(--ps-text) !important; }
+.ps-editorial-theme .photosize-tool-page .text-indigo-600,
+.ps-editorial-theme .photosize-tool-page .text-indigo-700,
+.ps-editorial-theme .photosize-tool-page .text-blue-700 { color: var(--ps-primary) !important; }
+.ps-editorial-theme .photosize-tool-page button[class*="bg-indigo-600"],
+.ps-editorial-theme .photosize-tool-page button[class*="bg-blue-600"] {
+  background-color: var(--ps-primary) !important;
+  color: #ffffff !important;
+}
+.ps-editorial-theme main .prose a,
+.ps-editorial-theme main .seo-content a { color: var(--ps-primary); }
+.ps-editorial-theme main .prose blockquote { border-left-color: var(--ps-accent); }
+.ps-editorial-theme .faq-item { border-color: var(--ps-border); }
+.ps-editorial-theme .faq-item h3::before { color: var(--ps-accent); }
+.ps-editorial-theme .bg-indigo-600,
+.ps-editorial-theme .bg-blue-600 { background-color: var(--ps-primary) !important; }
+.ps-editorial-theme .text-indigo-600,
+.ps-editorial-theme .text-indigo-700,
+.ps-editorial-theme .text-blue-600,
+.ps-editorial-theme .text-blue-700 { color: var(--ps-primary) !important; }
+.ps-editorial-theme .bg-indigo-50,
+.ps-editorial-theme .bg-blue-50 { background-color: #EFF6FF !important; }
+.ps-editorial-theme .border-indigo-100,
+.ps-editorial-theme .border-blue-100 { border-color: #DBEAFE !important; }
+.ps-editorial-theme .text-rose-500,
+.ps-editorial-theme .text-rose-600 { color: var(--ps-accent) !important; }
+.ps-editorial-theme .bg-rose-50 { background-color: #FFF0EB !important; }
+.ps-editorial-theme .border-rose-100 { border-color: #FFD8CD !important; }
+.dark .ps-editorial-theme {
+  --ps-background: #18191B;
+  --ps-surface: #242629;
+  --ps-text: #F5F5F5;
+  --ps-muted: #B2B5BA;
+  --ps-border: #393B3F;
+  background: var(--ps-background) !important;
+  color: var(--ps-text) !important;
+}
+.dark .ps-editorial-theme > footer,
+.dark .ps-editorial-theme .photosize-tool-page .bg-white,
+.dark .ps-editorial-theme .photosize-tool-page .bg-slate-50 {
+  background: var(--ps-surface) !important;
+  border-color: var(--ps-border) !important;
+}
+.dark .ps-editorial-theme .photosize-tool-page h1,
+.dark .ps-editorial-theme .photosize-tool-page h2,
+.dark .ps-editorial-theme .photosize-tool-page h3 { color: var(--ps-text) !important; }
+
+
+/* Preview refresh: Coral + Cream + Charcoal editorial system.
+   Scoped only to non-home routes and tool workspaces. */
+.ps-editorial-theme {
+  --ps-accent: #FF684A;
+  --ps-accent-soft: #FFF0EB;
+  --ps-background: #FAF8F5;
+  --ps-surface: #FFFFFF;
+  --ps-text: #20242B;
+  --ps-muted: #666D76;
+  --ps-border: #E8E2DA;
+}
+.ps-editorial-theme > main {
+  background: transparent !important;
+}
+.ps-editorial-theme > footer {
+  background: #20242B !important;
+  color: #F8F6F2 !important;
+  border-top: 4px solid #FF684A !important;
+}
+.ps-editorial-theme > footer h4,
+.ps-editorial-theme > footer .text-\[\#20242B\],
+.ps-editorial-theme > footer .text-slate-900 {
+  color: #FFFFFF !important;
+}
+.ps-editorial-theme > footer p,
+.ps-editorial-theme > footer li,
+.ps-editorial-theme > footer a,
+.ps-editorial-theme > footer .text-slate-500,
+.ps-editorial-theme > footer .text-slate-600 {
+  color: #C8CDD4 !important;
+}
+.ps-editorial-theme > footer a:hover,
+.ps-editorial-theme > footer button:hover {
+  color: #FF8A70 !important;
+}
+.ps-editorial-theme nav button[class*="bg-indigo-600"],
+.ps-editorial-theme nav button[class*="bg-blue-600"],
+.ps-editorial-theme main button[class*="bg-rose-600"],
+.ps-editorial-theme main button[class*="bg-orange-600"] {
+  background: #C7432A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 8px 20px rgb(255 104 74 / 18%) !important;
+}
+.ps-editorial-theme nav button[class*="bg-indigo-600"]:hover,
+.ps-editorial-theme nav button[class*="bg-blue-600"]:hover,
+.ps-editorial-theme main button[class*="bg-rose-600"]:hover,
+.ps-editorial-theme main button[class*="bg-orange-600"]:hover {
+  background: #B83D26 !important;
+}
+.ps-editorial-theme main a:not([class*="bg-"]) {
+  text-underline-offset: 3px;
+}
+.ps-editorial-theme main h1,
+.ps-editorial-theme main h2 {
+  letter-spacing: -.045em;
+}
+.ps-editorial-theme main h1 span,
+.ps-editorial-theme main h2 span {
+  color: #B83D26;
+}
+.ps-editorial-theme .ps-journal h1 span {
+  color: #B83D26 !important;
+}
+.ps-editorial-theme .photosize-blog article,
+.ps-editorial-theme .faq-item,
+.ps-editorial-theme .photosize-tool-page .bg-white,
+.ps-editorial-theme main .prose > div,
+.ps-editorial-theme main section > div[class*="rounded"] {
+  border-color: #E8E2DA !important;
+  box-shadow: 0 8px 26px rgb(32 36 43 / 5%) !important;
+}
+.ps-editorial-theme .photosize-blog article:hover,
+.ps-editorial-theme .faq-item:hover {
+  border-color: #FFB6A5 !important;
+  box-shadow: 0 12px 30px rgb(255 104 74 / 10%) !important;
+}
+.ps-editorial-theme .photosize-blog button,
+.ps-editorial-theme .photosize-blog a[class*="bg-"] {
+  border-radius: 999px !important;
+}
+.ps-editorial-theme .photosize-tool-page .tool-container {
+  background: #FFFFFF !important;
+  border: 1px solid #E8E2DA !important;
+  border-radius: 22px !important;
+  box-shadow: 0 12px 32px rgb(32 36 43 / 5%) !important;
+}
+.ps-editorial-theme .photosize-tool-page button[class*="bg-indigo-600"],
+.ps-editorial-theme .photosize-tool-page button[class*="bg-blue-600"] {
+  background: #0066CC !important;
+  box-shadow: 0 8px 18px rgb(0 102 204 / 16%) !important;
+}
+.ps-editorial-theme main .prose blockquote {
+  background: #FFF0EB !important;
+  border-left: 4px solid #FF684A !important;
+}
+.ps-editorial-theme .faq-item h3::before {
+  color: #FF684A !important;
+}
+.ps-editorial-theme .ps-mega-bar button:hover,
+.ps-editorial-theme nav button:hover {
+  color: #FF684A;
+}
+.dark .ps-editorial-theme > footer {
+  background: #111315 !important;
+  border-top-color: #FF684A !important;
+}
+.dark .ps-editorial-theme main .prose blockquote {
+  background: #33231F !important;
+}
+@media (max-width: 767px) {
+  .ps-editorial-theme > footer { border-top-width: 3px !important; }
+  .ps-editorial-theme .photosize-tool-page .tool-container { border-radius: 16px !important; }
+}
+
+
+/* Premium Royal & Tech palette — Tailwind CSS v4 tokens */
+@theme {
+  --color-sapphire-dark: #0F172A;
+  --color-sapphire: #1E293B;
+  --color-royal: #2563EB;
+  --color-cybercyan: #06B6D4;
+  --color-iceblue: #F0F5FA;
+  --color-coral: #F97316;
+}
+
+:root {
+  --ps-sapphire-dark: #0F172A;
+  --ps-sapphire: #1E293B;
+  --ps-royal: #2563EB;
+  --ps-royal-hover: #1D4ED8;
+  --ps-cybercyan: #06B6D4;
+  --ps-iceblue: #F0F5FA;
+  --ps-coral: #F97316;
+  --ps-white: #FFFFFF;
+}
+
+/* Dark mode is the default visual system; the existing toggle can still switch to light. */
+.dark {
+  color-scheme: dark;
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-background: #0F172A;
+  --ps-surface: #1E293B;
+  --ps-text: #F8FAFC;
+  --ps-muted: #CBD5E1;
+  --ps-border: #334155;
+  --ps-accent-soft: rgb(6 182 212 / 12%);
+}
+.dark body,
+.dark #root,
+.dark #app-root > .min-h-screen {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+.dark #app-root > .min-h-screen > nav,
+.dark #app-root > .min-h-screen .ps-mega-bar {
+  background: rgb(15 23 42 / 92%) !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+  -webkit-backdrop-filter: saturate(150%) blur(18px);
+  backdrop-filter: saturate(150%) blur(18px);
+}
+.dark #app-root > .min-h-screen > nav .text-2xl,
+.dark #app-root > .min-h-screen > nav .text-\[\#20242B\],
+.dark #app-root > .min-h-screen > nav .text-slate-800,
+.dark #app-root > .min-h-screen > nav .text-slate-700,
+.dark #app-root > .min-h-screen > nav .text-slate-600,
+.dark .ps-mega-bar button {
+  color: #F8FAFC !important;
+}
+.dark .ps-mega-bar button:hover,
+.dark .ps-mega-bar button[aria-expanded="true"] {
+  color: #06B6D4 !important;
+  background: rgb(6 182 212 / 12%) !important;
+}
+.dark #app-root > .min-h-screen > main { color: #F8FAFC; }
+.dark .ps-hero,
+.dark #all-tools .grid > button,
+.dark #all-tools > div:nth-of-type(3),
+.dark .photosize-tool-page .bg-white,
+.dark .photosize-tool-page .bg-slate-50,
+.dark .photosize-tool-page .bg-slate-50\/80,
+.dark .photosize-tool-page .tool-container,
+.dark .photosize-blog article,
+.dark .faq-item,
+.dark .ps-editorial-theme main section > div[class*="rounded"],
+.dark .ps-editorial-theme main .prose > div {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 10px 30px rgb(2 6 23 / 18%) !important;
+}
+.dark .ps-hero h1,
+.dark #all-tools h2,
+.dark #all-tools h3,
+.dark #all-tools .text-slate-950,
+.dark #all-tools .text-slate-900,
+.dark #all-tools .text-slate-800,
+.dark .photosize-tool-page h1,
+.dark .photosize-tool-page h2,
+.dark .photosize-tool-page h3,
+.dark .photosize-blog h1,
+.dark .faq-item h3,
+.dark main .prose h1,
+.dark main .prose h2,
+.dark main .prose h3,
+.dark .ps-editorial-theme main h1,
+.dark .ps-editorial-theme main h2,
+.dark .ps-editorial-theme main h3 {
+  color: #F8FAFC !important;
+}
+.dark .ps-hero p,
+.dark #all-tools p,
+.dark #all-tools .text-slate-500,
+.dark #all-tools .text-slate-600,
+.dark .photosize-tool-page p,
+.dark .photosize-blog p,
+.dark .faq-item p,
+.dark main .prose,
+.dark main .seo-content {
+  color: #CBD5E1 !important;
+}
+.dark .ps-hero .bg-white,
+.dark .ps-hero .bg-blue-50\/70,
+.dark #all-tools input,
+.dark .photosize-tool-page input,
+.dark .photosize-tool-page textarea,
+.dark .photosize-tool-page select,
+.dark .photosize-tool-page .bg-slate-100 {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #475569 !important;
+}
+.dark input::placeholder,
+.dark textarea::placeholder { color: #94A3B8 !important; }
+.dark #all-tools .grid > button:hover,
+.dark .faq-item:hover {
+  border-color: #06B6D4 !important;
+  background: #243449 !important;
+}
+.dark .ps-hero .bg-blue-600,
+.dark #root .bg-blue-600,
+.dark #root .bg-indigo-600,
+.dark #root button[class*="bg-indigo-600"],
+.dark #root button[class*="bg-blue-600"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+.dark #root button[class*="bg-indigo-600"]:hover,
+.dark #root button[class*="bg-blue-600"]:hover,
+.dark #root .hover\:bg-blue-700:hover,
+.dark #root .hover\:bg-indigo-700:hover {
+  background: #1D4ED8 !important;
+}
+.dark #root a.text-blue-600,
+.dark #root a.text-indigo-600,
+.dark #root .text-blue-600,
+.dark #root .text-indigo-600,
+.dark #root .text-blue-700,
+.dark #root .text-indigo-700,
+.dark #root .ps-hero h1 span {
+  color: #06B6D4 !important;
+}
+.dark #root .border-blue-200,
+.dark #root .border-indigo-200,
+.dark #root .border-blue-100,
+.dark #root .border-indigo-100 {
+  border-color: rgb(6 182 212 / 45%) !important;
+}
+.dark #root .bg-blue-50,
+.dark #root .bg-indigo-50,
+.dark #root .bg-blue-100,
+.dark #root .bg-indigo-100 {
+  background: rgb(6 182 212 / 12%) !important;
+  color: #67E8F9 !important;
+}
+.dark #root .text-slate-400 { color: #94A3B8 !important; }
+.dark #root .text-slate-500,
+.dark #root .text-slate-600 { color: #CBD5E1 !important; }
+.dark #root .text-slate-700,
+.dark #root .text-slate-800,
+.dark #root .text-slate-900,
+.dark #root .text-slate-950 { color: #F8FAFC !important; }
+.dark #root .border-slate-100,
+.dark #root .border-slate-200,
+.dark #root .border-slate-300 { border-color: #334155 !important; }
+.dark #root .bg-slate-50,
+.dark #root .bg-slate-100,
+.dark #root .bg-gray-50,
+.dark #root .bg-gray-100 { background: #1E293B !important; }
+.dark #root .bg-white { background-color: #1E293B !important; }
+.dark #root .ps-editorial-theme {
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-accent-soft: rgb(6 182 212 / 12%);
+  --ps-background: #0F172A;
+  --ps-surface: #1E293B;
+  --ps-text: #F8FAFC;
+  --ps-muted: #CBD5E1;
+  --ps-border: #334155;
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+.dark .ps-editorial-theme > footer,
+.dark #app-root > .min-h-screen > footer {
+  background: #0B1220 !important;
+  color: #CBD5E1 !important;
+  border-color: #334155 !important;
+}
+.dark .ps-editorial-theme > footer h2,
+.dark .ps-editorial-theme > footer h4,
+.dark #app-root > .min-h-screen > footer h2,
+.dark #app-root > .min-h-screen > footer h4 {
+  color: #FFFFFF !important;
+}
+.dark .ps-editorial-theme > footer a,
+.dark #app-root > .min-h-screen > footer a { color: #CBD5E1 !important; }
+.dark .ps-editorial-theme > footer a:hover,
+.dark #app-root > .min-h-screen > footer a:hover { color: #06B6D4 !important; }
+.dark .ps-editorial-theme .photosize-tool-page .tool-container {
+  background: #1E293B !important;
+  border-color: #06B6D4 !important;
+}
+.dark .ps-editorial-theme main .prose blockquote {
+  background: rgb(6 182 212 / 10%) !important;
+  border-left-color: #06B6D4 !important;
+}
+.dark #root .text-rose-500,
+.dark #root .text-rose-600,
+.dark #root .text-orange-500,
+.dark #root .text-orange-600 { color: #F97316 !important; }
+.dark #root .bg-rose-50,
+.dark #root .bg-orange-50,
+.dark #root .bg-rose-100,
+.dark #root .bg-orange-100 {
+  background: rgb(249 115 22 / 13%) !important;
+  color: #FDBA74 !important;
+}
+.dark #root .border-rose-200,
+.dark #root .border-orange-200 { border-color: rgb(249 115 22 / 48%) !important; }
+.dark #root button[class*="bg-orange-"],
+.dark #root button[class*="bg-rose-"] {
+  background: #F97316 !important;
+  color: #FFFFFF !important;
+}
+.dark #root button[class*="bg-orange-"]:hover,
+.dark #root button[class*="bg-rose-"]:hover { background: #EA580C !important; }
+.dark #root .ps-editorial-theme .text-\[\#20242B\] { color: #F8FAFC !important; }
+.dark #root .ps-editorial-theme .ring-\[\#E8E2DA\] { --tw-ring-color: #475569 !important; }
+.dark #root .ps-mega-bar > div > div > div > div {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+}
+.dark #app-root > .min-h-screen > footer { border-top-color: #334155 !important; }
+.dark #root .shadow-blue-600\/20,
+.dark #root .shadow-indigo-100 { --tw-shadow-color: rgb(37 99 235 / 20%) !important; }
+.dark :focus-visible { outline-color: rgb(6 182 212 / 65%) !important; }
+
+@media (max-width: 767px) {
+  .dark #app-root > .min-h-screen > nav { background: rgb(15 23 42 / 96%) !important; }
+  .dark #app-root > .min-h-screen > div[id="mobile-navigation"] {
+    background: #0F172A !important;
+    border-color: #334155 !important;
+  }
+}
+
+
+/* FINAL OVERRIDE — consistent Sapphire / Royal / Cyan contrast across every route.
+   Main canvas stays Deep Sapphire; content cards use Soft Ice Blue with dark readable text. */
+:root.dark {
+  color-scheme: dark;
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-background: #0F172A;
+  --ps-surface: #1E293B;
+  --ps-text: #F8FAFC;
+  --ps-muted: #CBD5E1;
+  --ps-border: #334155;
+}
+html.dark,
+html.dark body,
+html.dark #root,
+html.dark #app-root > .min-h-screen,
+html.dark #app-root > .min-h-screen > main,
+html.dark #app-root > .min-h-screen > .ps-editorial-theme {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > nav,
+html.dark #app-root > .min-h-screen .ps-mega-bar {
+  background: rgb(15 23 42 / 96%) !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #app-root > .min-h-screen > nav *,
+html.dark #app-root > .min-h-screen .ps-mega-bar button {
+  color: #F8FAFC;
+}
+html.dark #app-root > .min-h-screen > nav a:hover,
+html.dark #app-root > .min-h-screen > nav button:hover,
+html.dark #app-root > .min-h-screen .ps-mega-bar button:hover,
+html.dark #app-root > .min-h-screen .ps-mega-bar button[aria-expanded="true"] {
+  color: #06B6D4 !important;
+}
+html.dark #app-root > .min-h-screen > main h1,
+html.dark #app-root > .min-h-screen > main h2,
+html.dark #app-root > .min-h-screen > main h3,
+html.dark #app-root > .min-h-screen > main h4,
+html.dark #app-root > .min-h-screen > main .text-slate-900,
+html.dark #app-root > .min-h-screen > main .text-slate-800,
+html.dark #app-root > .min-h-screen > main .text-slate-950,
+html.dark #app-root > .min-h-screen > main .text-\[\#20242B\] {
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main p,
+html.dark #app-root > .min-h-screen > main li,
+html.dark #app-root > .min-h-screen > main label,
+html.dark #app-root > .min-h-screen > main .text-slate-500,
+html.dark #app-root > .min-h-screen > main .text-slate-600,
+html.dark #app-root > .min-h-screen > main .text-slate-700,
+html.dark #app-root > .min-h-screen > main .prose,
+html.dark #app-root > .min-h-screen > main .seo-content {
+  color: #CBD5E1 !important;
+}
+
+/* Pale content surfaces always use dark ink: prevents white-on-white text. */
+html.dark #app-root > .min-h-screen > main .ps-hero .bg-white,
+html.dark #app-root > .min-h-screen > main #all-tools .grid > button,
+html.dark #app-root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #app-root > .min-h-screen > main .faq-item,
+html.dark #app-root > .min-h-screen > main .photosize-blog article,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-white,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #app-root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #app-root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+  background: #F0F5FA !important;
+  border-color: #D7E3F0 !important;
+  color: #0F172A !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools .grid > button *,
+html.dark #app-root > .min-h-screen > main .faq-item *,
+html.dark #app-root > .min-h-screen > main .photosize-blog article *,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container * {
+  color: #0F172A !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools .grid > button .text-blue-600,
+html.dark #app-root > .min-h-screen > main #all-tools .grid > button .text-blue-700,
+html.dark #app-root > .min-h-screen > main .photosize-blog article a,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page a {
+  color: #2563EB !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools input,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page input,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page textarea,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > main input::placeholder,
+html.dark #app-root > .min-h-screen > main textarea::placeholder {
+  color: #64748B !important;
+}
+
+/* Royal blue actions, cyan active states, coral only for small attention accents. */
+html.dark #root button[class*="bg-blue-600"],
+html.dark #root button[class*="bg-indigo-600"],
+html.dark #root .ps-hero button.bg-blue-600 {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+html.dark #root button[class*="bg-blue-600"]:hover,
+html.dark #root button[class*="bg-indigo-600"]:hover {
+  background: #1D4ED8 !important;
+}
+html.dark #root a.text-blue-600,
+html.dark #root a.text-indigo-600,
+html.dark #root .text-cyan-600,
+html.dark #root .text-cyan-500 {
+  color: #06B6D4 !important;
+}
+html.dark #app-root > .min-h-screen > footer {
+  background: #0B1220 !important;
+  color: #CBD5E1 !important;
+  border-color: #334155 !important;
+}
+html.dark #app-root > .min-h-screen > footer h2,
+html.dark #app-root > .min-h-screen > footer h4 {
+  color: #FFFFFF !important;
+}
+html.dark #app-root > .min-h-screen > footer p,
+html.dark #app-root > .min-h-screen > footer a,
+html.dark #app-root > .min-h-screen > footer li {
+  color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > footer a:hover {
+  color: #06B6D4 !important;
+}
+html.dark #root #mobile-navigation {
+  background: #0F172A !important;
+  border-color: #334155 !important;
+}
+
+
+/* Contrast-first content surfaces: dark text always sits on light canvas/cards;
+   white text is reserved for dark navigation, footer and primary buttons. */
+html.dark body,
+html.dark #root,
+html.dark #app-root > .min-h-screen {
+  background: #F0F5FA !important;
+  color: #0F172A !important;
+}
+html.dark #app-root > .min-h-screen > main,
+html.dark #app-root > .min-h-screen > .ps-editorial-theme,
+html.dark #app-root > .min-h-screen > .ps-editorial-theme > main {
+  background: #F0F5FA !important;
+  color: #0F172A !important;
+}
+html.dark #app-root > .min-h-screen > main h1,
+html.dark #app-root > .min-h-screen > main h2,
+html.dark #app-root > .min-h-screen > main h3,
+html.dark #app-root > .min-h-screen > main h4,
+html.dark #app-root > .min-h-screen > main p,
+html.dark #app-root > .min-h-screen > main li,
+html.dark #app-root > .min-h-screen > main label,
+html.dark #app-root > .min-h-screen > main span:not(.bg-blue-600 *):not(.bg-indigo-600 *) {
+  color: #0F172A;
+}
+html.dark #app-root > .min-h-screen > main .text-slate-400,
+html.dark #app-root > .min-h-screen > main .text-slate-500,
+html.dark #app-root > .min-h-screen > main .text-slate-600,
+html.dark #app-root > .min-h-screen > main .text-slate-700 {
+  color: #475569 !important;
+}
+html.dark #app-root > .min-h-screen > main .ps-hero,
+html.dark #app-root > .min-h-screen > main #all-tools .grid > button,
+html.dark #app-root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #app-root > .min-h-screen > main .photosize-blog article,
+html.dark #app-root > .min-h-screen > main .faq-item,
+html.dark #app-root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #app-root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #D7E3F0 !important;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 7%) !important;
+}
+html.dark #app-root > .min-h-screen > main .ps-hero h1,
+html.dark #app-root > .min-h-screen > main .ps-hero h2,
+html.dark #app-root > .min-h-screen > main #all-tools h2,
+html.dark #app-root > .min-h-screen > main #all-tools h3,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page h1,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page h2,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page h3,
+html.dark #app-root > .min-h-screen > main .photosize-blog h1,
+html.dark #app-root > .min-h-screen > main .faq-item h3,
+html.dark #app-root > .min-h-screen > main .prose h1,
+html.dark #app-root > .min-h-screen > main .prose h2,
+html.dark #app-root > .min-h-screen > main .prose h3 {
+  color: #0F172A !important;
+}
+html.dark #app-root > .min-h-screen > main .ps-hero p,
+html.dark #app-root > .min-h-screen > main #all-tools p,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page p,
+html.dark #app-root > .min-h-screen > main .photosize-blog p,
+html.dark #app-root > .min-h-screen > main .faq-item p,
+html.dark #app-root > .min-h-screen > main .prose,
+html.dark #app-root > .min-h-screen > main .seo-content {
+  color: #334155 !important;
+}
+html.dark #app-root > .min-h-screen > main a:not([class*="bg-"]) {
+  color: #1D4ED8 !important;
+}
+html.dark #app-root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #app-root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #app-root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+html.dark #app-root > .min-h-screen > main input,
+html.dark #app-root > .min-h-screen > main textarea,
+html.dark #app-root > .min-h-screen > main select {
+  background: #FFFFFF !important;
+  color: #0F172A !important;
+  border-color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > nav,
+html.dark #app-root > .min-h-screen .ps-mega-bar,
+html.dark #app-root > .min-h-screen > footer {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+}
+html.dark #app-root > .min-h-screen > nav *,
+html.dark #app-root > .min-h-screen .ps-mega-bar *,
+html.dark #app-root > .min-h-screen > footer h2,
+html.dark #app-root > .min-h-screen > footer h3,
+html.dark #app-root > .min-h-screen > footer h4 {
+  color: #FFFFFF;
+}
+html.dark #app-root > .min-h-screen > footer p,
+html.dark #app-root > .min-h-screen > footer a,
+html.dark #app-root > .min-h-screen > footer li {
+  color: #CBD5E1 !important;
+}
+
+
+/* Final typography pass: use rich midnight ink instead of flat pure black.
+   Keep secondary copy dark enough to read on the Ice Blue / white surfaces. */
+html.dark #app-root > .min-h-screen > main,
+html.dark #app-root > .min-h-screen > main h1,
+html.dark #app-root > .min-h-screen > main h2,
+html.dark #app-root > .min-h-screen > main h3,
+html.dark #app-root > .min-h-screen > main h4,
+html.dark #app-root > .min-h-screen > main h5,
+html.dark #app-root > .min-h-screen > main p,
+html.dark #app-root > .min-h-screen > main li,
+html.dark #app-root > .min-h-screen > main label,
+html.dark #app-root > .min-h-screen > main .text-black,
+html.dark #app-root > .min-h-screen > main .text-slate-950,
+html.dark #app-root > .min-h-screen > main .text-slate-900,
+html.dark #app-root > .min-h-screen > main .text-slate-800 {
+  color: #0B1220 !important;
+}
+html.dark #app-root > .min-h-screen > main .text-slate-700,
+html.dark #app-root > .min-h-screen > main .text-slate-600,
+html.dark #app-root > .min-h-screen > main .text-slate-500,
+html.dark #app-root > .min-h-screen > main .text-gray-700,
+html.dark #app-root > .min-h-screen > main .text-gray-600,
+html.dark #app-root > .min-h-screen > main .text-gray-500 {
+  color: #334155 !important;
+}
+/* Keep intentional white text on saturated action controls and dark navigation. */
+html.dark #app-root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #app-root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #app-root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
+  color: #FFFFFF !important;
+}
+
+
+/* PhotoSize interaction system: restrained Press Scale + Soft Blue Glow. */
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+) {
+  transform: translateZ(0);
+  transition:
+    transform 140ms cubic-bezier(.2,.8,.2,1),
+    box-shadow 180ms ease,
+    filter 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+):hover {
+  box-shadow: 0 0 0 3px rgb(0 102 204 / 8%), 0 5px 16px rgb(0 102 204 / 12%);
+}
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+):active {
+  transform: scale(.97);
+  box-shadow: 0 0 0 3px rgb(0 102 204 / 13%), 0 2px 8px rgb(0 102 204 / 16%);
+}
+:where(
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[class*="bg-blue-"],
+  a[class*="bg-indigo-"]
+):focus-visible {
+  outline: 2px solid rgb(0 102 204 / 65%);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(
+    button:not(:disabled),
+    [role="button"]:not([aria-disabled="true"]),
+    a[class*="bg-blue-"],
+    a[class*="bg-indigo-"]
+  ) {
+    transition: none;
+  }
+}
+
+
+/* Tool pages: collapse unfilled ad slots so they do not leave large blank panels. */
+.photosize-tool-page .ad-container {
+  min-height: 100px !important;
+  margin-block: 1rem !important;
+}
+.photosize-tool-page .ad-container:has(> ins.adsbygoogle[data-ad-status="unfilled"]) {
+  display: none !important;
+}
+.photosize-tool-page .ad-container > ins.adsbygoogle[data-ad-status="unfilled"] {
+  display: none !important;
+}
+
+
+/* Final unified PhotoSize palette: Royal Blue + Sapphire + Ice Blue.
+   Replaces legacy coral/cream editorial overrides while retaining the same layout. */
+.ps-editorial-theme {
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+  --ps-accent-soft: #E0F2FE;
+  --ps-background: #F0F5FA;
+  --ps-surface: #FFFFFF;
+  --ps-text: #0F172A;
+  --ps-muted: #475569;
+  --ps-border: #D7E3F0;
+  background: var(--ps-background) !important;
+  color: var(--ps-text) !important;
+}
+.ps-editorial-theme > main,
+.ps-editorial-theme .ps-journal {
+  background: var(--ps-background) !important;
+  color: var(--ps-text) !important;
+}
+.ps-editorial-theme nav,
+.ps-editorial-theme .ps-mega-bar {
+  background: rgb(255 255 255 / 92%) !important;
+  border-color: var(--ps-border) !important;
+}
+.ps-editorial-theme > footer {
+  background: #0F172A !important;
+  color: #CBD5E1 !important;
+  border-top: 3px solid #2563EB !important;
+}
+.ps-editorial-theme > footer h2,
+.ps-editorial-theme > footer h3,
+.ps-editorial-theme > footer h4 { color: #FFFFFF !important; }
+.ps-editorial-theme > footer p,
+.ps-editorial-theme > footer a,
+.ps-editorial-theme > footer li { color: #CBD5E1 !important; }
+.ps-editorial-theme .photosize-tool-page .bg-white,
+.ps-editorial-theme .photosize-tool-page .bg-slate-50,
+.ps-editorial-theme .photosize-tool-page .bg-slate-50\/80,
+.ps-editorial-theme .ps-journal article,
+.ps-editorial-theme .faq-item,
+.ps-editorial-theme main section > div[class*="rounded"] {
+  background: #FFFFFF !important;
+  border-color: #D7E3F0 !important;
+  color: #0F172A !important;
+}
+.ps-editorial-theme main h1,
+.ps-editorial-theme main h2,
+.ps-editorial-theme main h3,
+.ps-editorial-theme main h4,
+.ps-editorial-theme .ps-journal h1,
+.ps-editorial-theme .ps-journal h2,
+.ps-editorial-theme .ps-journal h3 { color: #0F172A !important; }
+.ps-editorial-theme main p,
+.ps-editorial-theme main li,
+.ps-editorial-theme main label,
+.ps-editorial-theme .ps-journal p { color: #475569 !important; }
+.ps-editorial-theme main button[class*="bg-blue-"],
+.ps-editorial-theme main button[class*="bg-indigo-"],
+.ps-editorial-theme main a[class*="bg-blue-"],
+.ps-editorial-theme main a[class*="bg-indigo-"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+.ps-editorial-theme main a:not([class*="bg-"]) { color: #1D4ED8 !important; }
+.ps-editorial-theme .ps-journal .bg-\[\#0F172A\] {
+  background: #0F172A !important;
+  color: #FFFFFF !important;
+}
+
+/* A real dark theme: deep sapphire canvas, raised slate surfaces, readable text. */
+html.dark body,
+html.dark #root,
+html.dark #app-root > .min-h-screen,
+html.dark #app-root > .min-h-screen > main,
+html.dark #app-root > .min-h-screen > .ps-editorial-theme,
+html.dark #app-root > .min-h-screen > .ps-editorial-theme > main,
+html.dark .ps-editorial-theme,
+html.dark .ps-editorial-theme .ps-journal {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > nav,
+html.dark #app-root > .min-h-screen .ps-mega-bar,
+html.dark #app-root > .min-h-screen > footer {
+  background: #0B1220 !important;
+  color: #F8FAFC !important;
+  border-color: #334155 !important;
+}
+html.dark #app-root > .min-h-screen > nav *,
+html.dark #app-root > .min-h-screen .ps-mega-bar button,
+html.dark #app-root > .min-h-screen > footer h2,
+html.dark #app-root > .min-h-screen > footer h3,
+html.dark #app-root > .min-h-screen > footer h4 { color: #F8FAFC !important; }
+html.dark #app-root > .min-h-screen > footer p,
+html.dark #app-root > .min-h-screen > footer a,
+html.dark #app-root > .min-h-screen > footer li { color: #CBD5E1 !important; }
+
+html.dark #app-root > .min-h-screen > main .ps-hero,
+html.dark #app-root > .min-h-screen > main #all-tools .grid > button,
+html.dark #app-root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-white,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-slate-50\/80,
+html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #app-root > .min-h-screen > main .photosize-blog article,
+html.dark #app-root > .min-h-screen > main .ps-journal article,
+html.dark #app-root > .min-h-screen > main .faq-item,
+html.dark #app-root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #app-root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 10px 28px rgb(2 6 23 / 20%) !important;
+}
+html.dark #app-root > .min-h-screen > main h1,
+html.dark #app-root > .min-h-screen > main h2,
+html.dark #app-root > .min-h-screen > main h3,
+html.dark #app-root > .min-h-screen > main h4,
+html.dark #app-root > .min-h-screen > main .text-slate-900,
+html.dark #app-root > .min-h-screen > main .text-slate-800,
+html.dark #app-root > .min-h-screen > main .text-slate-950,
+html.dark #app-root > .min-h-screen > main .text-\[\#0F172A\],
+html.dark #app-root > .min-h-screen > main .text-\[\#20242B\] {
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main p,
+html.dark #app-root > .min-h-screen > main li,
+html.dark #app-root > .min-h-screen > main label,
+html.dark #app-root > .min-h-screen > main .text-slate-500,
+html.dark #app-root > .min-h-screen > main .text-slate-600,
+html.dark #app-root > .min-h-screen > main .text-slate-700,
+html.dark #app-root > .min-h-screen > main .text-\[\#475569\],
+html.dark #app-root > .min-h-screen > main .seo-content,
+html.dark #app-root > .min-h-screen > main .prose {
+  color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > main input,
+html.dark #app-root > .min-h-screen > main textarea,
+html.dark #app-root > .min-h-screen > main select {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #475569 !important;
+}
+html.dark #app-root > .min-h-screen > main input::placeholder,
+html.dark #app-root > .min-h-screen > main textarea::placeholder { color: #94A3B8 !important; }
+html.dark #app-root > .min-h-screen > main .bg-slate-100,
+html.dark #app-root > .min-h-screen > main .bg-slate-50 { background: #0B1220 !important; }
+html.dark #app-root > .min-h-screen > main .bg-blue-50,
+html.dark #app-root > .min-h-screen > main .bg-indigo-50 {
+  background: rgb(6 182 212 / 12%) !important;
+  color: #67E8F9 !important;
+}
+html.dark #app-root > .min-h-screen > main a:not([class*="bg-"]) { color: #67E8F9 !important; }
+html.dark #app-root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #app-root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #app-root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+}
+html.dark #app-root > .min-h-screen > main .ps-journal .bg-\[\#0F172A\] {
+  background: #070D18 !important;
+  color: #FFFFFF !important;
+}
+html.dark #root #mobile-navigation {
+  background: #0B1220 !important;
+  border-color: #334155 !important;
+}
+html.dark .ps-editorial-theme > footer {
+  background: #070D18 !important;
+  border-top-color: #2563EB !important;
+}
+
+/* Keep upload and primary action controls readable in every theme.
+   Tool-page label buttons inherit the global dark-mode label color unless
+   their foreground is explicitly restored here. */
+.photosize-tool-page label[class*="bg-blue-600"],
+.photosize-tool-page label[class*="bg-indigo-600"],
+.photosize-tool-page button[class*="bg-blue-600"],
+.photosize-tool-page button[class*="bg-indigo-600"] {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+.photosize-tool-page label[class*="bg-blue-600"] *,
+.photosize-tool-page label[class*="bg-indigo-600"] *,
+.photosize-tool-page button[class*="bg-blue-600"] *,
+.photosize-tool-page button[class*="bg-indigo-600"] * {
+  color: #FFFFFF !important;
+  fill: currentColor;
+}
+
+/* Settings panels: consistent contrast in both color schemes. */
+.photosize-settings-panel { color: #334155; }
+.photosize-settings-panel input,
+.photosize-settings-panel select,
+.photosize-settings-panel textarea { background-color: #FFFFFF; }
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel {
+  background: #1E293B !important;
+  border-color: #475569 !important;
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel label,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel h2,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel p {
+  color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel input,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel select,
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel textarea {
+  background: #0F172A !important;
+  color: #F8FAFC !important;
+  border-color: #64748B !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::placeholder {
+  color: #94A3B8 !important;
+}
+
+
+/* Larger, touch-friendly breadcrumb navigation shared by all six tool pages. */
+.photosize-tool-page .photosize-breadcrumb {
+  color: #1D1D1F;
+  font-size: 17px;
+  line-height: 1.45;
+}
+.photosize-tool-page .photosize-breadcrumb-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding-block: 6px;
+  color: #2563EB !important;
+  font-weight: 500;
+  text-decoration: none;
+  border-radius: 6px;
+}
+.photosize-tool-page .photosize-breadcrumb-link:hover {
+  color: #1D4ED8 !important;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.photosize-tool-page .photosize-breadcrumb-link:focus-visible {
+  outline: 2px solid rgb(37 99 235 / 45%);
+  outline-offset: 2px;
+}
+.photosize-tool-page .photosize-breadcrumb-separator {
+  display: inline-flex;
+  align-items: center;
+  color: #86868B;
+}
+.photosize-tool-page .photosize-breadcrumb-separator svg {
+  width: 17px;
+  height: 17px;
+}
+.photosize-tool-page .photosize-breadcrumb-current {
+  color: #1D1D1F;
+  font-size: inherit;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 767px) {
+  .photosize-tool-page .photosize-breadcrumb {
+    font-size: 19px;
+    line-height: 1.4;
+  }
+  .photosize-tool-page .photosize-breadcrumb-link {
+    min-height: 44px;
+  }
+  .photosize-tool-page .photosize-breadcrumb-current {
+    font-size: 19px;
+  }
+}

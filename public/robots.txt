@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://photosize.vercel.app/sitemap.xml

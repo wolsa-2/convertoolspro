@@ -1,0 +1,32 @@
+{
+  "ci": {
+    "collect": {
+      "url": [
+        "http://localhost:4173/",
+        "http://localhost:4173/blog",
+        "http://localhost:4173/tool/image-compressor",
+        "http://localhost:4173/tool/image-resizer",
+        "http://localhost:4173/tool/image-cropper",
+        "http://localhost:4173/tool/image-converter",
+        "http://localhost:4173/tool/bulk-image-resizer",
+        "http://localhost:4173/tool/jpg-to-pdf",
+        "http://localhost:4173/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide",
+        "http://localhost:4173/blog/how-to-reduce-image-file-size-without-guessing",
+        "http://localhost:4173/about",
+        "http://localhost:4173/contact",
+        "http://localhost:4173/privacy",
+        "http://localhost:4173/terms",
+        "http://localhost:4173/disclaimer"
+      ],
+      "numberOfRuns": 1,
+      "startServerCommand": "npm run preview -- --host 127.0.0.1",
+      "startServerReadyPattern": "Local:",
+      "settings": {
+        "saveAssets": true
+      }
+    },
+    "upload": {
+      "target": "temporary-public-storage"
+    }
+  }
+}
