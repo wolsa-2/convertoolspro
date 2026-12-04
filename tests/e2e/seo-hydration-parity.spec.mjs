@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test';
+
+const routes = [
+  { path: '/', title: 'Free Online Image Tools for Every Task | PhotoSize', heading: /The Right Size\. Every Time\./ },
+  { path: '/blog', title: 'PhotoSize Journal: Image and PDF Guides | PhotoSize', heading: /Make more of your\s*digital workflow\./ },
+  { path: '/tool/image-compressor', title: 'Compress Image Online Free in Your Browser | PhotoSize', heading: /^Compress Image$/ },
+  { path: '/tool/image-resizer', title: 'Resize Image Online in Pixels, CM and Inches | PhotoSize', heading: /^Resize Image$/ },
+  { path: '/tool/image-cropper', title: 'Crop Image Online Free with Manual Selection | PhotoSize', heading: /^Crop Image$/ },
+  { path: '/tool/image-converter', title: 'Convert JPG, PNG and WebP Images Online | PhotoSize', heading: /^Convert Image$/ },
+  { path: '/tool/bulk-image-resizer', title: 'Bulk Image Resizer Online for Multiple Photos | PhotoSize', heading: /^Bulk Resize Images$/ },
+  { path: '/tool/jpg-to-pdf', title: 'JPG to PDF Converter Online Free for Photos | PhotoSize', heading: /^Image to PDF$/ },
+  { path: '/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide', title: 'JPG to PDF: Step-by-Step Guide for Photos | PhotoSize', heading: /^How to Convert JPG to PDF: A Step-by-Step Guide$/ },
+  { path: '/blog/how-to-reduce-image-size-without-losing-quality', title: 'Reduce Image File Size Without Quality Loss | PhotoSize', heading: /^How to Reduce Image Size Without Losing Quality$/ },
+  { path: '/blog/photo-and-signature-sizes-for-passport-aadhaar-pan-and-ssc-forms', title: 'Photo and Signature Sizes for Online Forms | PhotoSize', heading: /^Photo and Signature Sizes for Passport, Aadhaar, PAN and SSC Forms$/ },
+  { path: '/blog/jpg-vs-png-vs-webp-which-image-format-should-you-use', title: 'JPG vs PNG vs WebP: Image Format Guide | PhotoSize', heading: /^JPG vs PNG vs WebP: Which Image Format Should You Use\?$/ },
+  { path: '/about', title: 'About PhotoSize: Our Tools and Approach | PhotoSize', heading: /^About PhotoSize$/ },
+  { path: '/contact', title: 'Contact PhotoSize Support: Help and Feedback | PhotoSize', heading: /^Contact PhotoSize$/ },
+  { path: '/privacy-policy', title: 'PhotoSize Privacy Policy: Cookies, Data and Advertising', heading: /^Privacy Policy$/ },
+  { path: '/terms', title: 'PhotoSize Terms of Service: User Rights and Site Rules', heading: /^Terms of Service$/ },
+  { path: '/disclaimer', title: 'PhotoSize Disclaimer: Tool Accuracy, Safety and Use', heading: /^Disclaimer$/ },
+];
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cookie-consent', 'rejected'));
+});
+
+test('all registered routes preserve SEO-critical content and metadata after React hydration', async ({ page }) => {
+  for (const route of routes) {
+    await page.goto(route.path);
+    await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
+    await expect(page.locator('#app-root')).toBeVisible();
+    await expect(page.locator('#app-root h1').first()).toContainText(route.heading);
+    await expect(page).toHaveTitle(route.title);
+
+    const expectedCanonical = 'https://photosize.vercel.app' + route.path;
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', expectedCanonical);
+    await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', route.title);
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute('content', expectedCanonical);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /^https:\/\/photosize\.vercel\.app\/og\/.+\.png$/);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /^https:\/\/photosize\.vercel\.app\/og\/.+\.png$/);
+
+    const schema = await page.locator('script[type="application/ld+json"]').last().textContent();
+    expect(() => JSON.parse(schema || '')).not.toThrow();
+  }
+});
+
+test('hydrated tool pages keep Related Tools above the long SEO content section', async ({ page }) => {
+  for (const route of routes.filter((item) => item.path.startsWith('/tool/'))) {
+    await page.goto(route.path);
+    await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
+    const related = page.getByRole('heading', { name: 'Related Tools You Might Find Useful' });
+    const seoContent = page.locator('.seo-content').first();
+    await expect(related).toBeVisible();
+    await expect(seoContent).toBeVisible();
+    const order = await page.evaluate(() => {
+      const relatedHeading = [...document.querySelectorAll('h2,h3')].find((node) => node.textContent?.includes('Related Tools You Might Find Useful'));
+      const seo = document.querySelector('.seo-content');
+      return relatedHeading && seo ? relatedHeading.compareDocumentPosition(seo) : 0;
+    });
+    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+});
