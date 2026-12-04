@@ -5,6 +5,7 @@ import { TOOLS } from '../src/constants.ts';
 import { BLOG_POSTS } from '../src/blogData.ts';
 import { TOOL_SEO_META, TOOLS_SEO_CONTENT, TOOLS_FAQ } from '../src/toolContent.ts';
 import { STATIC_PAGES_CONTENT } from '../src/content.ts';
+import { PHOTOSIZE_BRAND_PROFILE } from '../src/seo/brandProfile.ts';
 import {
   SITE_ORIGIN,
   BLOG_INDEX_META,
@@ -124,9 +125,16 @@ writeRoute('/', {
 }, homeBody, {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'WebSite', name: 'PhotoSize', url: baseUrl, description: 'Free browser-based image tools for compression, resizing, cropping, conversion and JPG to PDF.' },
-    { '@type': 'Organization', name: 'PhotoSize', url: baseUrl, logo: baseUrl + '/favicon-512.png' },
-    { '@type': 'WebPage', name: 'Free Online Image Tools for Every Task | PhotoSize', description: 'Use free online image tools to compress, resize, crop and convert JPG, PNG and WebP files. Process images in your browser with no account required.', url: baseUrl + '/', isPartOf: { '@type': 'WebSite', name: 'PhotoSize', url: baseUrl } }
+    { '@type': 'WebSite', name: PHOTOSIZE_BRAND_PROFILE.name, url: PHOTOSIZE_BRAND_PROFILE.url, description: PHOTOSIZE_BRAND_PROFILE.description },
+    {
+      '@type': 'Organization',
+      name: PHOTOSIZE_BRAND_PROFILE.name,
+      url: PHOTOSIZE_BRAND_PROFILE.url,
+      logo: PHOTOSIZE_BRAND_PROFILE.logo,
+      description: PHOTOSIZE_BRAND_PROFILE.description,
+      contactPoint: [{ '@type': 'ContactPoint', contactType: 'customer support', email: PHOTOSIZE_BRAND_PROFILE.supportEmail }],
+    },
+    { '@type': 'WebPage', name: homePage.title, description: homePage.description, url: homePage.canonical, isPartOf: { '@type': 'WebSite', name: PHOTOSIZE_BRAND_PROFILE.name, url: PHOTOSIZE_BRAND_PROFILE.url } }
   ]
 });
 
