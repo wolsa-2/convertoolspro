@@ -33,7 +33,7 @@ for (const route of routes) {
       const parsed = new DOMParser().parseFromString(html, 'text/html');
       const sourceHeading = parsed.querySelector('[data-seo-prerender="true"] h1');
       const headingText = document.createElement('div');
-      headingText.innerHTML = (sourceHeading?.innerHTML || '').replace(/<br\\s*\\/?>/gi, ' ');
+      headingText.innerHTML = (sourceHeading?.innerHTML || '').replace(/<br\s*\/?>/gi, ' ');
       const schema = parsed.querySelector('script[type="application/ld+json"]')?.textContent || '';
       let schemaType = '';
       try {
@@ -42,7 +42,7 @@ for (const route of routes) {
       } catch {}
       return {
         title: parsed.title,
-        heading: headingText.textContent?.replace(/\\s+/g, ' ').trim() || '',
+        heading: headingText.textContent?.replace(/\s+/g, ' ').trim() || '',
         canonical: parsed.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
         description: parsed.querySelector('meta[name="description"]')?.getAttribute('content') || '',
         ogTitle: parsed.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
