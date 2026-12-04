@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code, MousePointerClick, ImagePlus, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { TOOL_SEO_META } from './toolContent';
+import { createPageRegistry, findPageByRoute } from './seo/pageRegistry';
 import { cn } from './lib/utils';
 import ToolLayout from './components/ToolLayout';
 import { AdUnit } from './components/AdUnit';
@@ -24,6 +25,7 @@ import { Suspense } from 'react';
 
 
 type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | '404';
+const APP_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
 
 const readStorage = (key: string): string | null => {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -100,44 +102,23 @@ export default function App() {
     // Scroll to top on page change
     window.scrollTo(0, 0);
 
-    // Dynamic Title, Description & Social Meta Updates
-    let title = 'Free Online Image Tools for Every Task | PhotoSize';
-    let description = 'Use free online image tools to compress, resize, crop and convert JPG, PNG and WebP files. Process images in your browser with no account required.';
-    let canonical = 'https://photosize.vercel.app/';
-
-    if (activeTool) {
-      title = TOOL_SEO_META[activeTool.id]?.title || `${activeTool.name} Online Tool | PhotoSize`;
-      description = TOOL_SEO_META[activeTool.id]?.description || activeTool.description;
-      canonical = `https://photosize.vercel.app/tool/${activeTool.id}`;
-    } else if (currentPage === 'blog') {
-      // Blog.tsx owns listing and article metadata, including article-specific titles and descriptions.
+    // Dynamic metadata comes from the shared page registry.
+    if (currentPage === 'blog') {
+      // Blog.tsx owns article-specific metadata while using the same route contract at build time.
       return;
-    } else if (currentPage === 'about') {
-      title = 'About PhotoSize: Our Tools and Approach | PhotoSize';
-      description = 'Learn what PhotoSize does, how its image and PDF tools work, and why the project focuses on clear controls, browser processing and practical help.';
-      canonical = 'https://photosize.vercel.app/about';
-    } else if (currentPage === 'contact') {
-      title = 'Contact PhotoSize Support: Help and Feedback | PhotoSize';
-      description = 'Contact PhotoSize for tool questions, technical support, bug reports or feature suggestions. Find the support email and details for useful reports.';
-      canonical = 'https://photosize.vercel.app/contact';
-    } else if (currentPage === 'privacy') {
-      title = 'PhotoSize Privacy Policy: Cookies, Data and Advertising';
-      description = 'Read how PhotoSize handles browser-based image processing, storage, analytics, Google AdSense, third-party ad cookies and privacy choices on this site.';
-      canonical = 'https://photosize.vercel.app/privacy-policy';
-    } else if (currentPage === 'terms') {
-      title = 'PhotoSize Terms of Service: User Rights and Site Rules';
-      description = 'Review the PhotoSize terms for acceptable use, processed content, intellectual property, service availability, warranties and liability limitations.';
-      canonical = 'https://photosize.vercel.app/terms';
-    } else if (currentPage === 'disclaimer') {
-      title = 'PhotoSize Disclaimer: Tool Accuracy, Safety and Use';
-      description = 'Read the PhotoSize disclaimer about tool output, general information, external websites, availability and your responsibility to check downloaded files.';
-      canonical = 'https://photosize.vercel.app/disclaimer';
-    } else if (currentPage === '404') {
-      title = 'Page Not Found | PhotoSize';
-      description = 'The page you requested could not be found on PhotoSize.';
-      canonical = 'https://photosize.vercel.app/404';
     }
 
+    const route = activeTool
+      ? '/tool/' + activeTool.id
+      : currentPage === 'privacy'
+        ? '/privacy-policy'
+        : currentPage === 'home'
+          ? '/'
+          : '/' + currentPage;
+    const pageMeta = findPageByRoute(APP_PAGE_REGISTRY, route);
+    const title = pageMeta?.title || 'Free Online Image Tools for Every Task | PhotoSize';
+    const description = pageMeta?.description || 'Use free online image tools to compress, resize, crop and convert JPG, PNG and WebP files. Process images in your browser with no account required.';
+    const canonical = pageMeta?.canonical || 'https://photosize.vercel.app/';
     // Apply basic metadata
     document.title = title;
     
@@ -171,10 +152,10 @@ export default function App() {
       robots.setAttribute('name', 'robots');
       document.head.appendChild(robots);
     }
-    robots.setAttribute('content', currentPage === '404' ? 'noindex, follow' : 'index, follow');
+    robots.setAttribute('content', pageMeta?.robots || (currentPage === '404' ? 'noindex, follow' : 'index, follow'));
 
     // Fix Issue 2: Branded OG Image
-    const brandedImage = activeTool ? `https://photosize.vercel.app/og/${activeTool.id}.png` : 'https://photosize.vercel.app/og/photosize-home.png';
+    const brandedImage = pageMeta?.ogImage || 'https://photosize.vercel.app/og/photosize-home.png';
     if (ogImage) ogImage.setAttribute('content', brandedImage);
     if (twitterImage) twitterImage.setAttribute('content', brandedImage);
 
