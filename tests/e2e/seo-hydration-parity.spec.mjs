@@ -128,6 +128,41 @@ for (const route of routes) {
   });
 }
 
+test('all registered pages have valid same-origin anchor destinations', async ({ page }) => {
+  const registeredRoutes = new Set(routes.map((route) => route.path));
+  registeredRoutes.add('/privacy'); // intentional legacy alias to /privacy-policy
+  const destinations = new Map();
+
+  for (const route of routes) {
+    await page.goto(route.path);
+    await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
+    const hrefs = await page.locator('a[href]').evaluateAll((anchors) =>
+      anchors.map((anchor) => anchor.getAttribute('href')).filter(Boolean)
+    );
+
+    for (const href of hrefs) {
+      if (href.startsWith('#') || /^(mailto:|tel:|javascript:|data:)/i.test(href)) continue;
+      const target = new URL(href, page.url());
+      if (target.origin !== new URL(page.url()).origin) continue;
+      const pathname = decodeURIComponent(target.pathname).replace(/\\/$/, '') || '/';
+      if (registeredRoutes.has(pathname)) {
+        destinations.set(pathname, { kind: 'route', source: route.path });
+      } else {
+        destinations.set(target.pathname + target.search, { kind: 'asset', source: route.path });
+      }
+    }
+  }
+
+  for (const [destination, info] of destinations) {
+    if (info.kind === 'route') {
+      expect(registeredRoutes.has(destination), 'unregistered internal route: ' + destination).toBeTruthy();
+      continue;
+    }
+    const response = await page.request.get(destination);
+    expect(response.status(), 'broken same-origin asset ' + destination + ' referenced by ' + info.source).toBe(200);
+  }
+});
+
 test('hydrated tool pages keep Related Tools above the long SEO content section', async ({ page }) => {
   for (const route of routes.filter((item) => item.path.startsWith('/tool/'))) {
     await page.goto(route.path);
