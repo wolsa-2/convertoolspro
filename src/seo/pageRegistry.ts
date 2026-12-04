@@ -84,7 +84,7 @@ export const STATIC_PAGE_META: SeoPageRecord[] = [
     ogImage: SITE_ORIGIN + '/og/photosize-home.png',
     sitemap: { include: true, priority: 0.5 },
     breadcrumbs: [{ name: 'Home', route: '/' }, { name: 'About PhotoSize', route: '/about' }],
-    schemaType: 'AboutPage',
+    schemaType: 'WebPage',
   },
   {
     id: 'contact', route: '/contact', type: 'informational',
@@ -94,7 +94,7 @@ export const STATIC_PAGE_META: SeoPageRecord[] = [
     ogImage: SITE_ORIGIN + '/og/photosize-home.png',
     sitemap: { include: true, priority: 0.5 },
     breadcrumbs: [{ name: 'Home', route: '/' }, { name: 'Contact PhotoSize', route: '/contact' }],
-    schemaType: 'ContactPage',
+    schemaType: 'WebPage',
   },
   {
     id: 'privacy', route: '/privacy-policy', type: 'legal',
@@ -173,7 +173,7 @@ export function createPageRegistry({ tools, toolSeoMeta, blogPosts = [] }: PageR
       ],
       sourceId: tool.id,
       relatedPageIds: related.map((candidate) => 'tool:' + candidate.id),
-      schemaType: 'SoftwareApplication',
+      schemaType: 'WebPage',
     };
   });
 
