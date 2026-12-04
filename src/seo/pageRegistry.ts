@@ -66,7 +66,7 @@ export const BLOG_INDEX_META = {
   route: '/blog',
   type: 'blog-index' as const,
   title: 'PhotoSize Journal: Image and PDF Guides | PhotoSize',
-  description: 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows, online forms and everyday file basics for everyday users.',
+  description: 'Practical guides for image resizing, photo formats, PDF workflows and photo requirements for online applications.',
   canonical: SITE_ORIGIN + '/blog',
   robots: 'index, follow' as const,
   ogImage: SITE_ORIGIN + '/og/photosize-home.png',
