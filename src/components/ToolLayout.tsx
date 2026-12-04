@@ -87,7 +87,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
           <article className="photosize-editorial-card">
              <div className="photosize-editorial-content seo-content" 
                   dangerouslySetInnerHTML={{ __html: seoContent }} />
-          </div>
+          </article>
 
           {/* Reusable FAQ Section */}
           <div className="photosize-faq-card">
