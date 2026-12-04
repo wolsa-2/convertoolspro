@@ -288,3 +288,45 @@ test('About and Contact pages load through the lazy info-page chunk', async ({ p
   await expect(page.locator('main h1').first()).toContainText('experience better.');
   await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute('href', 'mailto:b605649@gmail.com');
 });
+
+
+test('photo-size preset routes prerender unique SEO metadata and sitemap entries', async () => {
+  const root = path.join(process.cwd(), 'dist');
+  const presets = [
+    { slug: 'resize-3.5x4.5-cm', title: 'Resize Photo to 3.5 × 4.5 cm at 300 DPI | PhotoSize', width: 413, height: 531 },
+    { slug: 'resize-2x2-inch', title: 'Resize Photo to 2 × 2 Inches at 300 DPI | PhotoSize', width: 600, height: 600 },
+    { slug: 'resize-600x600', title: 'Resize Image to 600 × 600 Pixels Online | PhotoSize', width: 600, height: 600 },
+    { slug: 'resize-4x6-inch', title: 'Resize Photo to 4 × 6 Inches at 300 DPI | PhotoSize', width: 1200, height: 1800 },
+  ];
+  const sitemap = await readFile(path.join(root, 'sitemap.xml'), 'utf8');
+  for (const preset of presets) {
+    const route = '/tool/' + preset.slug;
+    const html = await readFile(path.join(root, 'tool', preset.slug, 'index.html'), 'utf8');
+    expect(html).toContain('<title>' + preset.title + '</title>');
+    expect(html).toContain('<link rel="canonical" href="https://photosize.vercel.app' + route + '" />');
+    expect(html).toContain('data-seo-prerender="true"');
+    expect(html).toContain(preset.width + ' × ' + preset.height + ' pixels');
+    expect(sitemap).toContain('<loc>https://photosize.vercel.app' + route + '</loc>');
+  }
+});
+
+test('3.5 × 4.5 cm preset exports an exact 413 × 531 PNG', async ({ page }) => {
+  await page.goto('/tool/resize-3.5x4.5-cm');
+  await expect(page.locator('main h1').first()).toContainText('3.5 × 4.5 cm Photo Resizer');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'preset-source.png',
+    mimeType: 'image/png',
+    buffer: await createImageBuffer(page, 'image/png'),
+  });
+  await expect(page.getByText('1 image selected')).toBeVisible();
+  await page.getByLabel('Output format').selectOption('image/png');
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Resize image' }).click();
+  const download = await downloadPromise;
+  const filePath = await download.path();
+  expect(filePath).not.toBeNull();
+  const png = await readFile(filePath);
+  expect(png.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect(png.readUInt32BE(16)).toBe(413);
+  expect(png.readUInt32BE(20)).toBe(531);
+});
