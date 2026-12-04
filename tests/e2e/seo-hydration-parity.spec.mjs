@@ -40,15 +40,28 @@ for (const route of routes) {
       const sourceHeading = parsed.querySelector('[data-seo-prerender="true"] h1');
       const headingText = document.createElement('div');
       headingText.innerHTML = (sourceHeading?.innerHTML || '').replace(/<br\s*\/?>/gi, '');
+      const intro = sourceHeading?.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim() || '';
       const schema = parsed.querySelector('script[type="application/ld+json"]')?.textContent || '';
       let schemaType = '';
       try {
         const data = JSON.parse(schema);
         schemaType = data['@type'] || data['@graph']?.[0]?.['@type'] || '';
       } catch {}
+      const breadcrumbNav = parsed.querySelector('nav[aria-label="Breadcrumb"]');
+      const breadcrumbs = breadcrumbNav ? {
+        links: [...breadcrumbNav.querySelectorAll('a')].map((link) => ({
+          text: link.textContent?.replace(/\s+/g, ' ').trim() || '',
+          href: link.getAttribute('href') || '',
+        })),
+        current: breadcrumbNav.querySelector('[aria-current="page"]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      } : null;
       return {
         title: parsed.title,
         heading: headingText.textContent?.replace(/\s+/g, ' ').trim() || '',
+        intro,
+        breadcrumbs,
+        seoText: parsed.querySelector('.seo-content')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        articleText: parsed.querySelector('.ps-blog-content')?.textContent?.replace(/\s+/g, ' ').trim() || '',
         canonical: parsed.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
         description: parsed.querySelector('meta[name="description"]')?.getAttribute('content') || '',
         ogTitle: parsed.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
@@ -65,6 +78,30 @@ for (const route of routes) {
     await expect(hydratedHeading).toBeVisible();
     await expect(hydratedHeading).toHaveText(before.heading);
     await expect(hydratedHeading).toContainText(route.heading);
+    const hydratedContent = await page.evaluate(() => {
+      const heading = document.querySelector('#app-root h1');
+      const breadcrumbNav = document.querySelector('#app-root nav[aria-label="Breadcrumb"]');
+      return {
+        intro: heading?.nextElementSibling?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        breadcrumbs: breadcrumbNav ? {
+          links: [...breadcrumbNav.querySelectorAll('a')].map((link) => ({
+            text: link.textContent?.replace(/\s+/g, ' ').trim() || '',
+            href: link.getAttribute('href') || '',
+          })),
+          current: breadcrumbNav.querySelector('[aria-current="page"]')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        } : null,
+        seoText: document.querySelector('#app-root .seo-content')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+        articleText: document.querySelector('#app-root .ps-blog-content')?.textContent?.replace(/\s+/g, ' ').trim() || '',
+      };
+    });
+    expect(hydratedContent.intro).toBe(before.intro);
+    if (route.path.startsWith('/tool/')) {
+      expect(hydratedContent.breadcrumbs).toEqual(before.breadcrumbs);
+      expect(hydratedContent.seoText).toBe(before.seoText);
+    }
+    if (route.path.startsWith('/blog/')) {
+      expect(hydratedContent.articleText).toBe(before.articleText);
+    }
     await expect(page).toHaveTitle(before.title);
     await expect(page).toHaveTitle(route.title);
 
