@@ -319,7 +319,7 @@ test('3.5 × 4.5 cm preset exports an exact 413 × 531 PNG', async ({ page }) =>
     buffer: await createImageBuffer(page, 'image/png'),
   });
   await expect(page.getByText('1 image selected')).toBeVisible();
-  await page.getByLabel('Output format').selectOption('image/png');
+  await page.getByLabel('Format').selectOption('image/png');
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Resize image' }).click();
   const download = await downloadPromise;
