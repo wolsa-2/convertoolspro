@@ -1,10 +1,10 @@
 # PhotoSize — Next-Phase Execution Roadmap
 
 **Document status:** Active working plan  
-**Last updated:** 2026-12-04  
+**Last updated:** 2026-12-05
 **Repository:** `wolsa-2/convertoolspro`  
 **Working branch:** `seo/unified-five-layer-architecture`  
-**Current branch HEAD at latest implementation checkpoint:** `60f4dd553280fdd1022d68b0f338c860b91d36fb`  
+**Current branch HEAD at latest implementation checkpoint:** `2be4eb746b7639824c8a15146e3912336afb916d` (implementation; roadmap checkpoint commit follows)
 **Production status:** Unchanged; production deployment is NOT approved.
 
 > Resume rule: Before doing any further PhotoSize work, read this document and `docs/SEO_UNIFIED_ARCHITECTURE.md`. Then inspect the current branch HEAD, changed files, latest CI run and Preview deployment. Do not rely on an old chat summary if repository state has moved.
@@ -74,6 +74,36 @@ This is a successful automated run, not a substitute for manual review of every 
 The latest Preview deployment was checked for homepage, tool pages, blog index/article, About, Contact, Privacy, Terms, Disclaimer and an unknown tool route. The tested valid routes returned HTTP 200 and canonical URLs; the unknown tool route returned HTTP 404. An earlier sitemap check on this implementation work confirmed 17 sitemap URLs with matching canonical URLs. Re-run the complete sitemap check against the current Preview before considering the release gate complete.
 
 ---
+
+
+
+### Phase 2 verification checkpoint — 2026-12-05
+
+**Current branch implementation commit:** `2be4eb746b7639824c8a15146e3912336afb916d`  
+**Latest CI run:** `47406541746` — all 10 workflow steps passed, including security audit, TypeScript, production build, image/PDF/QR browser smoke tests, SEO hydration/content-parity checks and mobile Lighthouse.  
+**Latest Preview:** https://photosize-alej82rs2-wolsa-2s-projects.vercel.app  
+**Production:** unchanged; no promotion or production deployment.
+
+Verified against the latest Preview:
+
+- Sitemap contains 17 URLs; all 17 returned HTTP 200 and each canonical matched its expected production URL.
+- Four article routes, six tool routes, homepage, blog index, About, Contact and all three legal routes were checked across the full sitemap set.
+- Unknown paths, unknown tool routes, unknown article routes and `/404` returned HTTP 404 with `noindex`.
+- `/privacy` resolves with canonical `/privacy-policy`; a trailing slash on a tool route resolves with the slashless canonical.
+- Homepage, Blog index, all six tool pages, four articles and static/legal pages expose Open Graph and Twitter image metadata.
+- Seven referenced OG PNG assets (homepage plus six tool images) returned HTTP 200 with `image/png` content type.
+- Sampled structured data parsed successfully: homepage graph (`WebSite`, `Organization`, `WebPage`), Blog (`Blog`), tool (`WebPage` + `BreadcrumbList`), article (`Article`) and informational page (`WebPage`).
+- Internal links were sampled across homepage, tool pages, blog index, articles and static pages. This is not yet an exhaustive destination crawl.
+- Article OG metadata intentionally still reuses the homepage social image, as documented in `src/seo/pageRegistry.ts`; unique article OG artwork is a future enhancement, not a broken asset.
+
+**Phase 2 status: in progress — not accepted as complete.**
+
+Remaining exit-gate work:
+1. Exhaustively crawl every internal anchor on every sitemap page and verify each local destination/status.
+2. Parse and semantically validate every JSON-LD block against its visible page content, including all Article fields, breadcrumb trails and canonical identifiers.
+3. Compare client-hydrated page content against prerendered output for every page type; preserve the passing automated parity suite.
+4. Review social image dimensions/content and verify article social-preview suitability; do not create unique article assets unless the content/design review justifies them.
+5. Re-run the full acceptance suite after any fixes and record the final Preview evidence before starting Phase 3.
 
 ## 3. What is not finished
 
