@@ -48,7 +48,7 @@ for (const page of STATIC_PAGE_META) {
   assert.ok(byRoute.has(page.route), 'Missing static/legal route: ' + page.route);
 }
 
-const invalidFixture = [
+// The first fixture deliberately reuses the homepage canonical to exercise duplicate detection.\nconst invalidFixture = [
   {
     ...HOME_PAGE_META,
     id: 'duplicate-home',
