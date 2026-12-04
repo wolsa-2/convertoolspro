@@ -181,3 +181,18 @@ A page may be released to Preview only when:
 - No paid AI API dependency for core SEO/GEO/AEO functionality.
 - No fabricated backlinks, fake author credentials, fake reviews, or guaranteed AI citations/rankings.
 - No keyword stuffing or article length targets detached from user intent.
+
+## 13. Initial implementation notes
+
+The isolated implementation branch now contains:
+
+- `src/seo/pageRegistry.ts`: typed route metadata, canonical URLs, robots policy, sitemap priorities, breadcrumbs and related-tool relationships.
+- `src/seo/brandProfile.ts`: one fact-based PhotoSize identity profile used by the homepage Organization/WebSite structured data.
+- `scripts/prerender-seo.mjs`: imports the typed sources through `tsx`; no longer regex-parses TypeScript files or assumes exactly six tools.
+- `src/App.tsx`: client-side route metadata is read from the page registry.
+- `src/components/ToolLayout.tsx`: tool breadcrumbs and related-tool relationships are registry-driven.
+- `src/components/ToolLayout.tsx` and the prerenderer are being kept aligned so source HTML presents the related-tools block before long SEO content, matching the rendered page order.
+
+The current source contains an older unused About copy in `src/content.ts` with claims about unrelated tools and WebAssembly. It must be reconciled or retired only after confirming all consumers; the live About route currently uses `StaticInfoPage` and a separate prerender body.
+
+Initial preview verification before the latest follow-up commits confirmed all 17 sitemap URLs returned HTTP 200 with matching canonical URLs; the intentional unknown tool route returned HTTP 404. The first CI run passed dependency audit, TypeScript and production build, plus Playwright image/PDF/QR smoke tests. Its Lighthouse step was cancelled when a newer commit superseded the run; the latest branch commit must complete its own CI and Preview verification before this phase is considered accepted.
