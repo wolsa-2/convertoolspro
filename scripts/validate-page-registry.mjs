@@ -53,7 +53,7 @@ const invalidFixture = [
     ...HOME_PAGE_META,
     id: 'duplicate-home',
     route: '/duplicate-home',
-    canonical: 'https://photosize.vercel.app/duplicate-home',
+    canonical: HOME_PAGE_META.canonical,
     title: '',
     breadcrumbs: [{ name: 'Missing parent', route: '/not-registered' }, { name: 'Home', route: '/duplicate-home' }],
     sitemap: { include: true },
