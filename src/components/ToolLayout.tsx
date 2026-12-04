@@ -84,19 +84,19 @@ export default function ToolLayout({ children, title, description, toolId, onToo
           <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
 
           {/* SEO Content Section - The "Publisher Content" */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8 space-y-6">
-             <div className="prose prose-indigo prose-lg dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-8 seo-content" 
+          <article className="photosize-editorial-card">
+             <div className="photosize-editorial-content seo-content" 
                   dangerouslySetInnerHTML={{ __html: seoContent }} />
           </div>
 
           {/* Reusable FAQ Section */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8">
+          <div className="photosize-faq-card">
             <FAQSection items={faqs} />
           </div>
 
           {/* Related Tools Section */}
           {relatedTools.length > 0 && (
-            <div className="rounded-3xl border-2 border-[#4B5563] bg-[#F3F4F6] p-5 shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] sm:p-7">
+            <div className="photosize-related-tools">
               <h2 className="mb-5 text-2xl font-black text-[#1A1A3A] sm:mb-6">Related Tools You Might Find Useful</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4">
                 {relatedTools.map(tool => (
@@ -104,7 +104,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
                     key={tool.id}
                     href={`/tool/${tool.id}`}
                     onClick={(event) => { event.preventDefault(); onToolNavigate(tool); }}
-                    className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
+                    className="photosize-related-tool-link"
                   >
                     <div className="w-12 h-12 overflow-hidden bg-white dark:bg-slate-700 rounded-2xl flex items-center justify-center shadow-sm group-hover:scale-110 transition-transform">
                       <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
