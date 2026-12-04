@@ -315,8 +315,8 @@ Phase 0 is verified. Phase 1 is in progress: all six current tools, published ar
   - `66984350b084c47bd062380762adca42ca64fec2` — add the registry validation command to the build.
   - `3b31049a31704831243121bf84e9148ee5ba8939` — include blog articles in the App registry and reject unregistered blog slugs.
   - `3ca265ab33bba3ebfeeb84ae185210b28b10a87c` — add `scripts/validate-page-registry.mjs`, including route coverage assertions and a negative validation fixture.
-- **Latest branch HEAD at checkpoint:** `3ca265ab33bba3ebfeeb84ae185210b28b10a87c`.
-- **Latest CI:** GitHub Actions run `47390575769`, run 819; TypeScript/production-build job was still in progress at checkpoint.
+- **Latest branch HEAD at checkpoint:** `b120a99c27a22961a392d250cb8f07db27434bdd`.
+- **Latest CI:** GitHub Actions run `47390643472`, run 820; dependency audit and TypeScript passed, but the new negative test fixture failed because it did not actually duplicate a canonical URL. Corrected the fixture in commit `b120a99c27a22961a392d250cb8f07db27434bdd`; a fresh CI run is required.
 - **Latest Preview:** Vercel Preview deployment for the branch was requested; inspect the newest deployment before using any Preview URL.
 - **Production:** unchanged; latest production deployment still points to `b08bddd707b1db04940182d1dd84610a16dd20e1`.
-- **Next exact action:** Poll CI, inspect test/build logs if needed, then test every registry route and sitemap on the new Preview. Mark Phase 1 complete only when all checks pass.
+- **Next exact action:** Verify the corrected negative fixture passes on fresh CI, then test every registry route and sitemap on the new Preview. Mark Phase 1 complete only when all checks pass.
