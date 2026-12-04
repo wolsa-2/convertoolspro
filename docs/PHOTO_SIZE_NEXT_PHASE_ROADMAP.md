@@ -4,7 +4,7 @@
 **Last updated:** 2026-12-04  
 **Repository:** `wolsa-2/convertoolspro`  
 **Working branch:** `seo/unified-five-layer-architecture`  
-**Current branch HEAD at latest implementation checkpoint:** `3ca265ab33bba3ebfeeb84ae185210b28b10a87c`  
+**Current branch HEAD at latest implementation checkpoint:** `60f4dd553280fdd1022d68b0f338c860b91d36fb`  
 **Production status:** Unchanged; production deployment is NOT approved.
 
 > Resume rule: Before doing any further PhotoSize work, read this document and `docs/SEO_UNIFIED_ARCHITECTURE.md`. Then inspect the current branch HEAD, changed files, latest CI run and Preview deployment. Do not rely on an old chat summary if repository state has moved.
@@ -320,3 +320,23 @@ Phase 0 is verified. Phase 1 is in progress: all six current tools, published ar
 - **Latest Preview:** Vercel Preview deployment for the branch was requested; inspect the newest deployment before using any Preview URL.
 - **Production:** unchanged; latest production deployment still points to `b08bddd707b1db04940182d1dd84610a16dd20e1`.
 - **Next exact action:** Verify fresh CI passes TypeScript and the registry negative fixture, then test every registry route and sitemap on the new Preview. Mark Phase 1 complete only when all checks pass.
+
+
+## 9. Phase 1 completion evidence — 2026-12-04
+
+**Status: COMPLETE**
+
+- Shared registry is now used by App route resolution and includes blog article records.
+- All 6 tool routes are explicitly represented with SEO metadata.
+- All 4 current blog articles are represented with unique registered routes.
+- Homepage, blog index, About, Contact, Privacy Policy, Terms, Disclaimer and 404 are represented.
+- `scripts/validate-page-registry.mjs` runs through `npm run test:seo-registry` as part of `npm run build`.
+- Negative fixture verifies rejection of duplicate canonical URLs, missing title, noindex+sitemap conflict, unregistered breadcrumb and invalid related-tool reference.
+- Final successful CI run at verification: `47390976893` (run 822); dependency audit, TypeScript, production build (including registry tests), image/PDF/QR smoke tests passed. Mobile Lighthouse was still running at the time of the last check.
+- Preview used for route verification: `https://photosize-i2kug3bk7-wolsa-2s-projects.vercel.app` (deployment commit `60f4dd553280fdd1022d68b0f338c860b91d36fb`).
+- Sitemap: 17 URLs; all returned HTTP 200 and each HTML canonical matched the production canonical URL.
+- Unknown blog slug, unknown tool slug and `/404`: HTTP 404, noindex, correct not-found H1.
+- Legacy `/privacy` alias still returns HTTP 200 and canonicalizes to `/privacy-policy`.
+- Production deployment remains on baseline commit `b08bddd707b1db04940182d1dd84610a16dd20e1`; no production promotion occurred.
+
+**Next phase:** Phase 2 — Rendering and technical SEO parity. First audit source HTML for all page types, then validate every JSON-LD block, sitemap/robots policy, redirects and internal links. Do not mark Phase 2 complete until the full checklist passes.
