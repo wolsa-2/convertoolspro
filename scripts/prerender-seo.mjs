@@ -245,7 +245,7 @@ for (const post of posts) {
     tocMarkup + '<div class="ps-blog-content">' + post.content + '</div><div class="mt-10 border-t border-[#EEEAE5] pt-6 text-sm text-[#626870]">Filed under <strong class="text-[#20242B]">' + esc(post.category) + '</strong></div></div></article>' + relatedMarkup + '</main>';
   writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
-    image, datePublished, dateModified: datePublished, author: { '@type': 'Organization', name: post.author },
+    image, datePublished, dateModified, author: { '@type': 'Organization', name: post.author },
     publisher: { '@type': 'Organization', name: 'PhotoSize' }, articleSection: post.category, keywords: post.keywords,
     mainEntityOfPage: baseUrl + route
   });
