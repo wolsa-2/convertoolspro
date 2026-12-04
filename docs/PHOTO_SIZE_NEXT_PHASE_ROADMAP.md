@@ -429,3 +429,37 @@ Phase 0 is verified. Phase 1 is in progress: all six current tools, published ar
 - Compare actual hydrated client DOM with prerendered HTML for metadata, H1, main content, breadcrumbs, Related Tools placement and article body. The Vercel fetch-based audit only proves the delivered prerender HTML and assets; it does not execute the browser JavaScript. Do not claim runtime parity until an actual browser-based test is run.
 
 **Next exact action:** Add or use an automated browser test that loads each representative page with JavaScript enabled and asserts the hydrated DOM preserves the prerendered SEO-critical content. Keep all work on `seo/unified-five-layer-architecture`; rerun CI after any code changes. Production remains unchanged.
+
+
+## 12. Latest Preview verification — 2026-12-05
+
+**Current branch HEAD:** `c3e098e6eb0f36f7921c09b711350e79b8c32802` (roadmap-only checkpoint commit)  
+**Latest Preview deployment:** https://photosize-kkfbco34i-wolsa-2s-projects.vercel.app  
+**Vercel deployment:** `dpl_eYUDSLYTzpPwPf6gkpucvcwV2FUK` — READY  
+**Implementation under test:** `2be4eb746b7639824c8a15146e3912336afb916d`  
+**Production:** unchanged; no production deployment or promotion.
+
+### Latest verification results
+
+- Latest Preview smoke checks: homepage, Blog index, Image Resizer, `sitemap.xml` and `robots.txt` all returned HTTP 200.
+- Current sitemap contains 17 URLs. All 17 pages were fetched successfully (HTTP 200) and each exposed a unique page title, H1, expected production-origin canonical and a parseable JSON-LD block.
+- Page schema types observed: homepage `WebSite`, `Organization`, `WebPage`; Blog index `Blog`; all six tool pages `WebPage` + `BreadcrumbList`; four articles `Article`; About, Contact and legal pages `WebPage`.
+- All four Article JSON-LD objects were inspected. Each contains headline, description, image, publication date, modification date, author, publisher, article section, keywords and `mainEntityOfPage`. The article image currently uses the shared PhotoSize OG image; the visible article hero remains its own article-specific image. This is valid as the current fallback, but per-article social image suitability remains a content/design review item.
+- Internal page href targets discovered across all 17 page HTML documents map to registered sitemap pages; all 17 registered page routes were independently verified HTTP 200. This verifies route destinations but does not yet constitute a click-by-click browser crawl of every anchor.
+- All discovered page-linked static resources checked in this pass returned HTTP 200: favicon, web manifest, JS/CSS bundles, blog guide SVGs and brand hero SVG.
+- `robots.txt` remains permissive for public crawling and points to the production sitemap. Preview responses carry `X-Robots-Tag: noindex`, which is expected for Preview isolation; do not copy that Preview-only header behaviour into production.
+- Sitemap `lastmod` is source-commit-derived by `sourceLastmod()` in `scripts/prerender-seo.mjs`; it is not blindly set to the build date.
+- The Preview homepage retains the AdSense account meta tag and existing on-demand AdSense loading comment. No monetization or analytics code was changed in this checkpoint.
+
+### CI and browser parity
+
+The implementation commit `2be4eb7` has successful CI run `47406541746` (10/10 workflow steps, including security, TypeScript, build, image/PDF/QR browser smoke tests, SEO hydration/content-parity checks and mobile Lighthouse). The docs-only checkpoint commit `c3e098e` did not trigger a CI run; do not represent the implementation CI result as a CI run on the docs commit.
+
+### Phase 2 remaining work
+
+1. Confirm browser parity test coverage includes every page type and all SEO-critical regions; inspect test source and failure modes rather than relying only on a green result.
+2. Complete a browser-executed internal-anchor crawl (click/resolve every same-origin anchor) if the existing tests do not already cover this.
+3. Review all social images visually and verify article share-preview suitability; unique article OG assets remain optional unless the review identifies a concrete deficiency.
+4. Run the final full acceptance suite against a fresh implementation commit/Preview after any fixes.
+
+**Phase 2 remains IN PROGRESS.** Do not begin Phase 3 until these remaining checks are either passed or explicitly documented as accepted limitations. Production remains unchanged.
