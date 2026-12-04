@@ -427,6 +427,19 @@ export default function App() {
           ) : null}
         </section>
 
+        <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-slate-950">Popular photo size presets</h2>
+          <p className="text-sm leading-6 text-slate-600">Start with common print and upload dimensions. Each preset opens the resizer with the target size loaded.</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {IMAGE_SIZE_PRESETS.map((preset) => (
+              <a key={preset.slug} href={`/tool/${preset.slug}`} onClick={(event) => { event.preventDefault(); window.history.pushState({}, '', `/tool/${preset.slug}`); const route = getRouteFromLocation(); setActiveTool(route.tool); setCurrentPage(route.page); window.scrollTo({ top: 0, behavior: 'auto' }); }} className="rounded-xl border border-slate-200 p-4 transition hover:border-blue-300 hover:bg-blue-50/40">
+                <h3 className="font-semibold text-slate-900">{preset.label}</h3>
+                <p className="mt-1 text-sm text-slate-500">{preset.width} × {preset.height} px · {preset.dpi} DPI</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
           <h2 className="text-2xl font-bold tracking-tight text-slate-950">Why PhotoSize</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-3">
