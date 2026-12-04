@@ -4,7 +4,7 @@
 **Last updated:** 2026-12-04  
 **Repository:** `wolsa-2/convertoolspro`  
 **Working branch:** `seo/unified-five-layer-architecture`  
-**Current branch HEAD:** `12308bd781072797c733714e03b31d764882c94a`  
+**Current branch HEAD at latest implementation checkpoint:** `3ca265ab33bba3ebfeeb84ae185210b28b10a87c`  
 **Production status:** Unchanged; production deployment is NOT approved.
 
 > Resume rule: Before doing any further PhotoSize work, read this document and `docs/SEO_UNIFIED_ARCHITECTURE.md`. Then inspect the current branch HEAD, changed files, latest CI run and Preview deployment. Do not rely on an old chat summary if repository state has moved.
@@ -301,4 +301,22 @@ For every continuation:
 
 ## 7. Immediate next action
 
-Start at **Phase 0**, verify the current repository state, then begin **Phase 1: Complete the single page registry**. Do not start a new visual redesign, add unrelated features, or deploy production while this architecture work is in progress.
+Phase 0 is verified. Phase 1 is in progress: all six current tools, published articles, blog index, homepage, informational pages and legal routes are now assembled into the shared registry for validation; App route resolution now uses registered blog article routes and rejects unknown article slugs. A dedicated registry test script checks route coverage and a deliberately invalid fixture, and runs as part of the production build. The latest CI run is `47390575769` (run 819) and was still in progress at the last check. Wait for this run to finish, fix any failure, then verify the Preview route inventory and sitemap before marking Phase 1 complete. Do not start Phase 2 until Phase 1 exit criteria pass. Do not start a new visual redesign, add unrelated features, or deploy production while this architecture work is in progress.
+
+
+---
+
+## 8. Live progress checkpoint — 2026-12-04
+
+- **Current phase:** Phase 1 — Complete the single page registry.
+- **Phase 0:** Completed; correct repository, branch, production baseline and Preview workflow were rechecked.
+- **Current task:** Validate route coverage and enforce registry checks in CI/build.
+- **Implementation commits:**
+  - `66984350b084c47bd062380762adca42ca64fec2` — add the registry validation command to the build.
+  - `3b31049a31704831243121bf84e9148ee5ba8939` — include blog articles in the App registry and reject unregistered blog slugs.
+  - `3ca265ab33bba3ebfeeb84ae185210b28b10a87c` — add `scripts/validate-page-registry.mjs`, including route coverage assertions and a negative validation fixture.
+- **Latest branch HEAD at checkpoint:** `3ca265ab33bba3ebfeeb84ae185210b28b10a87c`.
+- **Latest CI:** GitHub Actions run `47390575769`, run 819; TypeScript/production-build job was still in progress at checkpoint.
+- **Latest Preview:** Vercel Preview deployment for the branch was requested; inspect the newest deployment before using any Preview URL.
+- **Production:** unchanged; latest production deployment still points to `b08bddd707b1db04940182d1dd84610a16dd20e1`.
+- **Next exact action:** Poll CI, inspect test/build logs if needed, then test every registry route and sitemap on the new Preview. Mark Phase 1 complete only when all checks pass.
