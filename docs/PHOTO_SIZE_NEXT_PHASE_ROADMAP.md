@@ -1,0 +1,304 @@
+# PhotoSize — Next-Phase Execution Roadmap
+
+**Document status:** Active working plan  
+**Last updated:** 2026-12-04  
+**Repository:** `wolsa-2/convertoolspro`  
+**Working branch:** `seo/unified-five-layer-architecture`  
+**Current branch HEAD:** `12308bd781072797c733714e03b31d764882c94a`  
+**Production status:** Unchanged; production deployment is NOT approved.
+
+> Resume rule: Before doing any further PhotoSize work, read this document and `docs/SEO_UNIFIED_ARCHITECTURE.md`. Then inspect the current branch HEAD, changed files, latest CI run and Preview deployment. Do not rely on an old chat summary if repository state has moved.
+
+---
+
+## 1. Mission and scope lock
+
+Build a permanent, reusable architecture for all five disciplines across the complete PhotoSize website and every future page:
+
+1. **SEO** — crawlability, indexing signals, metadata, canonical URLs, sitemap, internal linking and valid structured data.
+2. **GEO** — clear, useful, attributable information that generative search systems can understand and potentially cite.
+3. **AIO** — consistent and verifiable PhotoSize brand/product identity across the site and machine-readable sources. AIO is a working discipline, not a guaranteed ranking factor.
+4. **AEO** — direct answers, semantic content structure, useful FAQs and only eligible structured data.
+5. **SXO** — fast, accessible, mobile-first experiences that help visitors complete the actual image/PDF task.
+
+**Applies to:** homepage, all existing tools, blog index, every article, About, Contact, legal pages, future category pages and every future page type.
+
+**Preserve:** existing tool functionality, current Mac OS Minimalist design direction, Related Tools section directly beneath each tool, long-form SEO content below it, AdSense, consent behaviour, analytics, legal pages and working URLs unless a verified defect and migration plan justify a change.
+
+**Do not:** promise rankings or AI citations; add thin pages; invent reviews, authors, facts or statistics; introduce paid AI APIs for core functionality; remove working features; or deploy to production without explicit user approval.
+
+---
+
+## 2. Verified starting point
+
+### Repository and deployment
+
+- Production site: https://photosize.vercel.app/
+- Repository: `wolsa-2/convertoolspro`
+- Production baseline commit recorded in the architecture document: `b08bddd707b1db04940182d1dd84610a16dd20e1`
+- Isolated implementation branch: `seo/unified-five-layer-architecture`
+- Latest verified branch HEAD at this document's creation: `12308bd781072797c733714e03b31d764882c94a`
+- Preview URL: https://photosize-e2tuivilw-wolsa-2s-projects.vercel.app/
+- Vercel Preview deployment ID: `dpl_8VihoCknYrdMmQBoxuBLCWCJsj2i`
+- Deployment state checked: `READY`
+- Production was not promoted or changed.
+
+### Latest CI result
+
+GitHub Actions run `47387896815` completed successfully. The following steps all passed:
+
+- Dependency security audit
+- TypeScript type check
+- Production build
+- Browser smoke tests for image, PDF and QR workflows
+- Mobile Lighthouse audit
+
+This is a successful automated run, not a substitute for manual review of every page and interaction.
+
+### Architecture work already committed on the working branch
+
+- `src/seo/pageRegistry.ts`: typed page metadata, route definitions, canonical URLs, robots policy, breadcrumbs, sitemap metadata and related-page relationships.
+- `src/seo/brandProfile.ts`: central factual PhotoSize brand profile.
+- `scripts/prerender-seo.mjs`: uses typed source data rather than regex-parsing TypeScript and assuming a fixed number of tools.
+- `src/App.tsx`: resolves registered static and tool routes from the page registry.
+- `src/components/ToolLayout.tsx`: uses registry-backed tool breadcrumbs and related-tool relationships.
+- `src/components/Blog.tsx`: uses the page registry for client-side article/index metadata and schema.
+- Registry validation: checks duplicate IDs/routes/canonicals, route/canonical consistency, breadcrumb routes and related-tool references.
+- Legacy About copy was corrected to remove unrelated tool and unsupported WebAssembly claims.
+- Blog description and article modification-date schema were corrected.
+- Tool breadcrumb/schema output was aligned with registry data.
+- Related Tools ordering was aligned between client rendering and prerendered HTML.
+
+### Preview checks already performed
+
+The latest Preview deployment was checked for homepage, tool pages, blog index/article, About, Contact, Privacy, Terms, Disclaimer and an unknown tool route. The tested valid routes returned HTTP 200 and canonical URLs; the unknown tool route returned HTTP 404. An earlier sitemap check on this implementation work confirmed 17 sitemap URLs with matching canonical URLs. Re-run the complete sitemap check against the current Preview before considering the release gate complete.
+
+---
+
+## 3. What is not finished
+
+The typed foundation is in place, but the five optimization systems are **not yet fully implemented or accepted site-wide**.
+
+Outstanding work includes:
+
+- Full inventory and audit of every current page against the registry.
+- Confirm registry content, visible H1, title, description, canonical, robots and sitemap rules for every route.
+- Check client-rendered content against prerendered HTML for all page types.
+- Audit the factual quality, uniqueness and usefulness of every tool's long-form content and FAQ.
+- Add reliable source attribution to claims that need evidence.
+- Verify image alt text, image dimensions, social previews and internal links.
+- Audit category-page requirements; create no category page unless it serves a distinct intent with enough useful content.
+- Verify brand facts and file-processing/privacy claims against actual tool code and policies.
+- Audit consent/AdSense/GA4 behaviour without weakening existing consent safeguards.
+- Define privacy-safe analytics events and avoid duplicate page views.
+- Establish a repeatable AI visibility baseline; do not claim GEO/AIO success without measurements.
+- Manually review mobile usability and tool task completion.
+- Complete full sitemap, schema, legal, accessibility and regression checks on the latest Preview.
+
+---
+
+## 4. Execution order — follow sequentially
+
+Do not skip ahead. Finish the acceptance criteria of one phase before starting the next. Keep commits small and focused.
+
+### Phase 0 — Resume and repository safety
+
+**Tasks**
+1. Read this roadmap and `docs/SEO_UNIFIED_ARCHITECTURE.md`.
+2. Confirm the branch and latest HEAD.
+3. Confirm production branch/commit is unchanged.
+4. Inspect latest Preview deployment and CI status.
+5. Review current diff and identify any commits made after this roadmap.
+
+**Exit criteria**
+- Correct repository and branch confirmed.
+- No accidental production changes.
+- Existing user-facing functionality and design constraints understood.
+
+### Phase 1 — Complete the single page registry
+
+**Tasks**
+1. Enumerate every real route from the app, tool data, blog data and legal/static content.
+2. Compare the registry against that inventory; add missing real routes and remove stale entries only after verification.
+3. Verify every page's title, description, canonical, robots, page type, breadcrumbs, sitemap rule and related links.
+4. Ensure every tool registry entry maps to a real working tool implementation.
+5. Add automated tests for missing/duplicate metadata, invalid links, noindex/sitemap conflicts and unregistered routes.
+6. Confirm new pages can be registered without editing several unrelated route lists.
+
+**Exit criteria**
+- One authoritative registry covers all existing routes.
+- Automated validation fails on a deliberately invalid fixture.
+- Existing route behaviour is preserved.
+
+### Phase 2 — Rendering and technical SEO parity
+
+**Tasks**
+1. Verify client-side metadata and prerendered metadata for every page type.
+2. Verify H1 and main content exist in source HTML, not only after client hydration.
+3. Check title, description, canonical, robots, Open Graph and Twitter tags for uniqueness and correctness.
+4. Generate sitemap and robots rules only from registry policy.
+5. Validate canonical URLs, redirects, status codes, trailing-slash behaviour and 404s.
+6. Parse every JSON-LD block; confirm it matches visible page content and the correct schema type.
+7. Check breadcrumbs and internal links across tools, articles, legal and static pages.
+8. Keep Related Tools directly below each tool, before long SEO content, in both client and prerendered output.
+
+**Exit criteria**
+- Every indexable page returns the intended status and canonical.
+- Sitemap contains only intended canonical HTTP 200 pages.
+- No invalid JSON-LD or broken internal links.
+- Client/prerender metadata and content order agree.
+
+### Phase 3 — Content quality: GEO + AEO + AIO
+
+**Tasks**
+1. Audit every tool page against its real code: supported formats, limits, output, processing method and failure cases.
+2. Remove unsupported, outdated, duplicated or generic claims.
+3. Put a concise, accurate answer near the start of each relevant page.
+4. Improve heading hierarchy and FAQs based on real user questions, not keyword repetition.
+5. Add examples and practical guidance where they genuinely help the task.
+6. Cite trustworthy primary sources for factual claims that need evidence, especially official application/photo specifications.
+7. Make About, Contact, brand profile, tool content, structured data and Privacy Policy factually consistent.
+8. Record a review date and source for important change-sensitive claims.
+9. Do not impose arbitrary word counts or fixed answer lengths.
+
+**Exit criteria**
+- Each page answers its actual search/task intent.
+- No unsupported product, privacy, author or performance claims remain.
+- Structured data accurately represents visible content.
+- Content is useful without relying on keyword stuffing.
+
+### Phase 4 — Images, UX and SXO
+
+**Tasks**
+1. Review mobile layouts for homepage, all tools, articles and legal pages.
+2. Test upload, file selection, validation, progress, success, error and download states.
+3. Check keyboard navigation, focus states, labels, contrast and screen-reader semantics.
+4. Check image alt text, width/height, responsive loading and social preview images.
+5. Preserve the current PhotoSize minimalist visual system.
+6. Preserve Related Tools placement and the established long-article image/content style.
+7. Confirm ads do not obstruct tool controls, file workflows or downloads.
+8. Measure Core Web Vitals/Lighthouse and fix the highest-impact real bottlenecks first.
+
+**Exit criteria**
+- Core tasks work on mobile and desktop.
+- No critical accessibility or layout blocker.
+- Existing tool workflows remain reliable.
+- Performance changes do not break image/PDF processing.
+
+### Phase 5 — Analytics, consent and monetization safety
+
+**Tasks**
+1. Inspect current AdSense publisher ID, ad slots, ads.txt and lazy-loading behaviour.
+2. Verify the existing consent flow before changing any advertising or analytics integration.
+3. Check current EEA/UK consent/CMP requirements against official Google documentation before making changes.
+4. Preserve GA4 and Google Ads configuration.
+5. Define privacy-safe events: `tool_open`, `file_selected`, `process_started`, `process_succeeded`, `process_failed`, `download_completed`, `related_tool_clicked`, `article_to_tool_click`.
+6. Do not send filenames, image contents or sensitive file data to analytics.
+7. Prevent duplicate `page_view` events on client navigation.
+8. Verify Privacy Policy, Terms, Disclaimer and Contact match actual behaviour.
+
+**Exit criteria**
+- Consent controls work as intended.
+- Ads and analytics do not load contrary to the applicable consent state.
+- No sensitive file content is collected.
+- Legal pages accurately describe actual integrations and processing.
+
+### Phase 6 — GEO/AIO measurement baseline
+
+**Tasks**
+1. Create a fixed set of real user questions covering PhotoSize brand, each tool, supported formats and common tasks.
+2. Record baseline answers and whether PhotoSize is cited, linked or omitted across selected AI/search surfaces.
+3. Record date, query, platform and evidence for every observation.
+4. Configure available SEO/AI visibility tools only after checking account connection and data access.
+5. Separate measured citations from unverified assumptions.
+6. Repeat the same question set after material content changes.
+
+**Exit criteria**
+- A reproducible baseline exists.
+- Visibility claims are supported by dated observations.
+- No ranking or citation guarantees are made.
+
+### Phase 7 — Full Preview release audit
+
+**Tasks**
+1. Run the complete quality workflow on the latest branch HEAD.
+2. Test every sitemap URL and every registered route.
+3. Test invalid routes and redirects.
+4. Validate metadata, canonicals, robots, sitemap and all JSON-LD.
+5. Run image/PDF/QR browser smoke tests and manually inspect representative tools.
+6. Check mobile Lighthouse, accessibility, consent, AdSense, analytics and legal routes.
+7. Compare Preview with current production for unintended changes.
+8. Prepare a concise release report with passed, failed and unresolved checks.
+
+**Exit criteria**
+- CI fully green on the final commit.
+- Full Preview regression passes.
+- No critical or high-severity unresolved issue.
+- User receives the Preview URL and a clear change summary.
+
+### Phase 8 — Production approval gate
+
+**This phase requires explicit user approval.**
+
+Before asking for approval:
+- State the exact commit to release.
+- State the exact Preview URL tested.
+- List test results and any known limitations.
+- Confirm production rollback path.
+- Confirm that existing URLs, tools, ads, analytics and legal pages are preserved.
+
+**Never merge, promote or deploy to production merely because the user said “continue” for Preview work.** Production release requires a clear, separate approval.
+
+---
+
+## 5. Rules for every future page
+
+Every new page must:
+
+1. Be registered in `src/seo/pageRegistry.ts` (or its approved successor).
+2. Have a unique stable ID, route, title, description and canonical.
+3. Declare robots and sitemap inclusion intentionally.
+4. Have an accurate H1, useful page summary and real content.
+5. Use registered breadcrumbs and relevant internal/related links.
+6. Have schema only when eligible and supported by visible content.
+7. Have appropriate image alt text and social metadata where relevant.
+8. Pass registry validation, prerender parity, route, schema and link tests.
+9. Follow the same UX, accessibility, consent and analytics safeguards.
+10. Pass Preview QA before any production release.
+
+No page should be created solely to target a keyword or inflate sitemap count.
+
+---
+
+## 6. Working protocol — prevent context drift
+
+For every continuation:
+
+1. Read this roadmap first.
+2. Inspect the live branch HEAD and working diff.
+3. Check whether the current phase's exit criteria are satisfied.
+4. Work on only the next unfinished phase/task.
+5. Make focused commits with descriptive messages.
+6. Run the relevant tests immediately after each meaningful change.
+7. Update this roadmap after completing a phase or changing scope.
+8. Record commit SHA, CI run, Preview deployment and test evidence.
+9. Do not repeat already completed work unless a regression is found.
+10. If repository evidence contradicts this document, inspect the code and update the document before proceeding.
+
+**Progress tracking format**
+
+- Current phase:
+- Current task:
+- Last completed task:
+- Latest branch HEAD:
+- Latest CI run/result:
+- Latest Preview URL/deployment:
+- Failed or blocked checks:
+- Next exact action:
+- Production status: unchanged / explicitly approved release
+
+---
+
+## 7. Immediate next action
+
+Start at **Phase 0**, verify the current repository state, then begin **Phase 1: Complete the single page registry**. Do not start a new visual redesign, add unrelated features, or deploy production while this architecture work is in progress.
