@@ -1,10 +1,22 @@
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
+import { TOOLS } from '../src/constants.ts';
+import { BLOG_POSTS } from '../src/blogData.ts';
+import { TOOL_SEO_META, TOOLS_SEO_CONTENT, TOOLS_FAQ } from '../src/toolContent.ts';
+import { STATIC_PAGES_CONTENT } from '../src/content.ts';
+import {
+  SITE_ORIGIN,
+  BLOG_INDEX_META,
+  createPageRegistry,
+  findPageByRoute,
+  slugifyArticleTitle,
+  validatePageRegistry,
+} from '../src/seo/pageRegistry.ts';
 
 const root = process.cwd();
 const dist = path.join(root, 'dist');
-const baseUrl = 'https://photosize.vercel.app';
+const baseUrl = SITE_ORIGIN;
 const indexPath = path.join(dist, 'index.html');
 if (!fs.existsSync(indexPath)) throw new Error('dist/index.html is missing. Run Vite build first.');
 const template = fs.readFileSync(indexPath, 'utf8');
@@ -29,42 +41,21 @@ function blogModulePreloads() {
   files.add(manifest[entryKey].file);
   return [...files].map((file) => '<link rel="modulepreload" href="/' + esc(file) + '" />').join(newline);
 }
-const constants = fs.readFileSync(path.join(root, 'src/constants.ts'), 'utf8');
-const blogSource = fs.readFileSync(path.join(root, 'src/blogData.ts'), 'utf8');
-const contentSource = fs.readFileSync(path.join(root, 'src/toolContent.ts'), 'utf8');
-const staticContentSource = fs.readFileSync(path.join(root, 'src/content.ts'), 'utf8');
+const tools = TOOLS.map(({ id, name, description, category }) => ({ id, name, description, category }));
+const posts = BLOG_POSTS;
+const toolSeoContent = TOOLS_SEO_CONTENT;
+const toolMeta = TOOL_SEO_META;
+const toolFaqs = TOOLS_FAQ;
+const staticPageContent = STATIC_PAGES_CONTENT;
 
-function parseTemplateMap(source, exportName) {
-  const declaration = 'export const ' + exportName;
-  const start = source.indexOf(declaration);
-  if (start < 0) throw new Error('Could not locate ' + exportName + ' in src/content.ts');
-  const open = source.indexOf('{', start);
-  const close = source.indexOf('\n};', open);
-  if (open < 0 || close < 0) throw new Error('Could not parse ' + exportName + ' in src/content.ts');
-  const block = source.slice(open + 1, close);
-  const entries = [...block.matchAll(/^\s*[\"']?([a-z0-9-]+)[\"']?\s*:\s*\x60([\s\S]*?)\x60\s*,?/gm)];
-  return Object.fromEntries(entries.map((match) => [match[1], match[2].trim()]));
-}
+if (tools.length === 0) throw new Error('Expected at least one tool route.');
+if (posts.length < 1) throw new Error('Expected at least one blog post for SEO prerendering.');
 
-const toolSeoContent = parseTemplateMap(contentSource, 'TOOLS_SEO_CONTENT');
-const toolMetaBlock = contentSource.slice(contentSource.indexOf('export const TOOL_SEO_META'), contentSource.indexOf('export const TOOLS_SEO_CONTENT'));
-const toolMeta = Object.fromEntries([...toolMetaBlock.matchAll(/"([^"]+)":\s*\{\s*title:\s*"([^"]+)",\s*description:\s*"([^"]+)"\s*\}/g)].map((m) => [m[1], { title: m[2], description: m[3] }]));
-const faqBlock = contentSource.slice(contentSource.indexOf('export const TOOLS_FAQ'));
-const toolFaqs = Object.fromEntries([...faqBlock.matchAll(/"([^"]+)":\s*\[([\s\S]*?)\n\s*\]/g)].map((entry) => [entry[1], [...entry[2].matchAll(/\{\s*question:\s*"([^"]+)",\s*answer:\s*"([^"]+)"\s*\}/g)].map((m) => ({ question: m[1], answer: m[2] }))]));
+const pageRegistry = createPageRegistry({ tools, toolSeoMeta: toolMeta, blogPosts: posts });
+const registryErrors = validatePageRegistry(pageRegistry);
+if (registryErrors.length) throw new Error('Page registry validation failed:\\n' + registryErrors.join('\\n'));
 
-const staticPageContent = parseTemplateMap(staticContentSource, 'STATIC_PAGES_CONTENT');
-
-const tools = [...constants.matchAll(/\{ id: '([^']+)', name: '([^']+)', description: '([^']+)', category: '([^']+)'/g)]
-  .map((m) => ({ id: m[1], name: m[2], description: m[3], category: m[4] }));
-const blogArrayStart = blogSource.indexOf('= [', blogSource.indexOf('export const BLOG_POSTS')) + 2;
-const blogArrayEnd = blogSource.lastIndexOf('];');
-if (blogArrayStart < 0 || blogArrayEnd < blogArrayStart) throw new Error('Could not locate BLOG_POSTS array.');
-const posts = JSON.parse(blogSource.slice(blogArrayStart, blogArrayEnd + 1).replace(/,\s*\]$/, ']'));
-
-if (tools.length !== 6) throw new Error(`Expected 6 tool routes, found ${tools.length}`);
-if (posts.length < 1) throw new Error('Expected at least 1 blog post for SEO prerendering.');
-
-const slugify = (value) => value.toLowerCase().normalize('NFKD').replace(/[’']/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slugify = slugifyArticleTitle;
 const imageDimensions = (src) => src.endsWith('.svg') ? { width: 1200, height: 675 } : src.endsWith('/jpg-to-pdf.jpg') ? { width: 998, height: 738 } : { width: 1321, height: 738 };
 const esc = (value) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const jsonLd = (value) => JSON.stringify(value).replace(/</g, '\\u003c');
@@ -124,10 +115,12 @@ const toolDirectory = categories.map((category) => {
 }).join(newline);
 const categoryNavigation = '<nav aria-label="Tool categories"><h2>Browse tool categories</h2><ul>' + categories.map((category) => '<li><a href="#category-' + slugify(category) + '">' + esc(category) + ' Tools</a></li>').join('') + '</ul></nav>';
 const homeBody = '<main class="ps-home mx-auto max-w-7xl space-y-12 px-4 py-8 sm:px-6 lg:px-8"><section class="mx-auto max-w-4xl py-6 text-center"><p class="text-xs font-bold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</p><h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">The Right Size. Every Time.</h1><p class="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-600">Free online image compressor, resizer and converter for JPG, PNG and WebP. Crop images and process files in your browser for free, without signing up.</p></section><section id="all-tools" class="space-y-5"><div><h2 class="text-2xl font-bold tracking-tight text-slate-950">Choose an image tool</h2><p class="mt-2 text-sm leading-6 text-slate-600">Select the task you want to complete. Each tool has its own controls, format options and practical limits.</p></div><div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">' + tools.map((tool) => '<article class="ps-tool-card rounded-2xl border border-slate-200 bg-white p-5"><a href="/tool/' + esc(tool.id) + '" class="block no-underline"><h3 class="text-lg font-bold text-slate-900">' + esc(tool.name) + '</h3><p class="mt-2 text-sm leading-6 text-slate-600">' + esc(tool.description) + '</p><span class="mt-4 inline-flex text-sm font-semibold text-blue-700">Open ' + esc(tool.name) + ' →</span></a></article>').join('') + '</div></section><section class="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8"><h2 class="text-2xl font-bold text-slate-950">Why PhotoSize</h2><div class="mt-4 grid gap-5 sm:grid-cols-3"><div><h3 class="font-semibold text-slate-900">Browser-based processing</h3><p class="mt-2 text-sm leading-6 text-slate-600">The image tools process selected files locally in your browser rather than intentionally uploading them to PhotoSize application servers.</p></div><div><h3 class="font-semibold text-slate-900">Clear controls and limits</h3><p class="mt-2 text-sm leading-6 text-slate-600">Each tool explains supported formats, settings and file limits so you can choose the right workflow before downloading.</p></div><div><h3 class="font-semibold text-slate-900">Everyday image tasks</h3><p class="mt-2 text-sm leading-6 text-slate-600">Use separate tools for compression, dimensions, cropping, format conversion, batch resizing and JPG-to-PDF work.</p></div></div></section><section class="space-y-4"><h2 class="text-2xl font-bold text-slate-950">Frequently asked questions</h2><div><h3 class="font-semibold text-slate-900">Are PhotoSize image tools free?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The six image tools are available to use without creating an account. Check each tool for its current file and processing limits.</p></div><div><h3 class="font-semibold text-slate-900">Are my images uploaded?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The image-processing workflows run in your browser and do not intentionally upload selected image files to PhotoSize application servers. Optional site analytics and advertising are separate services.</p></div><div><h3 class="font-semibold text-slate-900">Which image formats are supported?</h3><p class="mt-1 text-sm leading-6 text-slate-600">The image tools support JPG/JPEG, PNG and WebP. The Image to PDF tool currently accepts JPG/JPEG files only.</p></div></section><p class="text-sm text-slate-600"><a href="/blog">Read image guides</a> · <a href="/about">About PhotoSize</a> · <a href="/contact">Contact support</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms">Terms</a> · <a href="/disclaimer">Disclaimer</a></p></main>';
+const homePage = findPageByRoute(pageRegistry, '/');
+if (!homePage) throw new Error('Homepage is missing from the page registry.');
 writeRoute('/', {
-  title: 'Free Online Image Tools for Every Task | PhotoSize',
-  description: 'Use free online image tools to compress, resize, crop and convert JPG, PNG and WebP files. Process images in your browser with no account required.',
-  image: baseUrl + '/og/photosize-home.png'
+  title: homePage.title,
+  description: homePage.description,
+  image: homePage.ogImage
 }, homeBody, {
   '@context': 'https://schema.org',
   '@graph': [
@@ -139,10 +132,11 @@ writeRoute('/', {
 
 for (const tool of tools) {
   const route = '/tool/' + tool.id;
-  const metadata = toolMeta[tool.id];
+  const page = findPageByRoute(pageRegistry, route);
+  if (!page) throw new Error('Tool route is missing from the page registry: ' + route);
   const faqs = toolFaqs[tool.id] || [];
-  const title = metadata?.title || (tool.name + ' Online Tool | PhotoSize');
-  const description = metadata?.description || tool.description;
+  const title = page.title;
+  const description = page.description;
   const detailedContent = toolSeoContent[tool.id] || '';
   const wordCount = detailedContent.replace(/<[^>]*>/g, ' ').replace(/&[a-z]+;/gi, ' ').trim().split(/\s+/).filter(Boolean).length;
   if (wordCount < 300) throw new Error('Tool SEO content is under 300 words for ' + tool.id + ': ' + wordCount);
@@ -157,10 +151,10 @@ for (const tool of tools) {
     { '@type': 'WebPage', name: title, description, url: baseUrl + route, isPartOf: { '@type': 'WebSite', name: 'PhotoSize', url: baseUrl } },
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl + '/' }, { '@type': 'ListItem', position: 2, name: 'Image tools', item: baseUrl + '/#all-tools' }, { '@type': 'ListItem', position: 3, name: tool.name, item: baseUrl + route }] },
   ];
-  writeRoute(route, { title, description, image: baseUrl + '/og/' + tool.id + '.png' }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
+  writeRoute(route, { title, description, image: page.ogImage }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
 }
 
-const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows, online forms and everyday file basics for everyday users.';
+const blogDescription = BLOG_INDEX_META.description;
 const blogCategories = ['All', ...new Set(posts.map((post) => post.category))];
 const blogCategoryMarkup = blogCategories.map((category, index) =>
   '<span aria-current="' + (index === 0 ? 'true' : 'false') + '" class="shrink-0 rounded-full px-4 py-2.5 text-sm font-semibold ' +
@@ -203,15 +197,19 @@ const blogBody = '<main class="ps-journal mx-auto max-w-7xl space-y-10 px-4 py-8
   '<div class="mt-2 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between"><div><h2 class="text-xl font-bold sm:text-2xl">Put the guides into practice.</h2>' +
   '<p class="mt-2 text-sm text-white/65">Open the free tools and work with your images and files in one place.</p></div>' +
   '<a href="/" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#C7432A] px-5 py-3 text-sm font-bold text-white">Explore tools</a></div></section></main>';
-writeRoute('/blog', { title: 'PhotoSize Journal: Image and PDF Guides | PhotoSize', description: blogDescription, image: baseUrl + '/og/photosize-home.png' }, blogBody, {
+const blogIndexPage = findPageByRoute(pageRegistry, '/blog');
+if (!blogIndexPage) throw new Error('Blog index is missing from the page registry.');
+writeRoute('/blog', { title: blogIndexPage.title, description: blogIndexPage.description, image: blogIndexPage.ogImage }, blogBody, {
   '@context': 'https://schema.org', '@type': 'Blog', name: 'PhotoSize Journal', description: blogDescription,
   url: baseUrl + '/blog', blogPost: posts.map((post) => ({ '@type': 'BlogPosting', headline: post.title, url: baseUrl + '/blog/' + slugify(post.title) }))
 });
 
 for (const post of posts) {
   const route = '/blog/' + slugify(post.title);
-  const image = baseUrl + '/og/photosize-home.png';
-  const articleTitle = post.metaTitle || (post.title.slice(0, 38).trim() + ' | PhotoSize');
+  const page = findPageByRoute(pageRegistry, route);
+  if (!page) throw new Error('Article route is missing from the page registry: ' + route);
+  const image = page.ogImage;
+  const articleTitle = page.title;
   const date = new Date(post.date);
   if (Number.isNaN(date.getTime())) throw new Error('Invalid publication date for article: ' + post.title);
   const datePublished = date.toISOString();
@@ -242,7 +240,7 @@ for (const post of posts) {
     mainEntityOfPage: baseUrl + route
   });
 }
-const pages = [
+const pageDefinitions = [
   {
     slug: 'about',
     title: 'About PhotoSize: Our Tools and Approach | PhotoSize',
@@ -274,6 +272,13 @@ const pages = [
     body: staticPageContent.disclaimer
   }
 ];
+const pages = pageDefinitions.map((definition) => {
+  const route = '/' + definition.slug;
+  const page = findPageByRoute(pageRegistry, route);
+  if (!page) throw new Error('Static page is missing from the page registry: ' + route);
+  return { ...definition, title: page.title, description: page.description, canonical: page.canonical, priority: page.sitemap.priority ?? 0.5 };
+});
+
 for (const page of pages) {
   const { slug, title, description, body } = page;
   if (!body) throw new Error('Missing page content for /' + slug);
@@ -282,13 +287,12 @@ for (const page of pages) {
   );
 }
 
-const sitemapUrls = [
-  { loc: baseUrl + '/', priority: '1.0' },
-  { loc: baseUrl + '/blog', priority: '0.9' },
-  ...posts.map((post) => ({ loc: baseUrl + '/blog/' + slugify(post.title), priority: '0.8' })),
-  ...tools.map((tool) => ({ loc: baseUrl + '/tool/' + tool.id, priority: '0.8' })),
-  ...pages.map((page) => ({ loc: baseUrl + '/' + page.slug, priority: page.slug === 'privacy-policy' || page.slug === 'terms' ? '0.3' : '0.5' }))
-];
+const sitemapUrls = pageRegistry
+  .filter((page) => page.sitemap.include)
+  .map((page) => ({
+    loc: page.canonical,
+    priority: (page.sitemap.priority ?? 0.5).toFixed(1),
+  }));
 // Use the last Git commit that changed the source content for each route.
 // If Git history is unavailable in the build environment, omit lastmod rather than
 // publishing a misleading build date for content that did not change.
