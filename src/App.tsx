@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code, MousePointerClick, ImagePlus, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { TOOL_SEO_META } from './toolContent';
+import { BLOG_POSTS } from './blogData';
 import { createPageRegistry, findPageByRoute } from './seo/pageRegistry';
 import { cn } from './lib/utils';
 import ToolLayout from './components/ToolLayout';
@@ -25,7 +26,7 @@ import { Suspense } from 'react';
 
 
 type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | '404';
-const APP_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
+const APP_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META, blogPosts: BLOG_POSTS });
 
 const readStorage = (key: string): string | null => {
   try { return localStorage.getItem(key); } catch { return null; }
@@ -39,7 +40,12 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
   while (pathname.length > 1 && pathname.endsWith('/')) pathname = pathname.slice(0, -1);
   if (pathname === '/privacy') pathname = '/privacy-policy';
 
-  if (pathname === '/blog' || pathname.startsWith('/blog/')) return { page: 'blog', tool: null };
+  if (pathname === '/blog' || pathname.startsWith('/blog/')) {
+    const blogPage = findPageByRoute(APP_PAGE_REGISTRY, pathname);
+    return blogPage && (blogPage.type === 'blog-index' || blogPage.type === 'article')
+      ? { page: 'blog', tool: null }
+      : { page: '404', tool: null };
+  }
 
   const toolPrefix = '/tool/';
   if (pathname.startsWith(toolPrefix)) {
