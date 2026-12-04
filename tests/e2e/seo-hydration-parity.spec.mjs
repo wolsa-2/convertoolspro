@@ -26,33 +26,33 @@ test.beforeEach(async ({ page }) => {
 
 for (const route of routes) {
   test('hydration preserves prerendered SEO state: ' + route.path, async ({ page }) => {
-    // Block JavaScript on the first request to record the exact server-rendered state.
-    await page.route('**/*.js', (request) => request.abort());
-    await page.goto(route.path);
-    const prerender = page.locator('[data-seo-prerender="true"]');
-    await expect(prerender.locator('h1').first()).toBeVisible();
-    const before = await page.evaluate(() => {
-      const schema = document.querySelector('script[type="application/ld+json"]')?.textContent || '';
+    const response = await page.goto(route.path);
+    expect(response?.ok()).toBeTruthy();
+    const responseHtml = await response.text();
+    const before = await page.evaluate((html) => {
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
+      const sourceHeading = parsed.querySelector('[data-seo-prerender="true"] h1');
+      const headingText = document.createElement('div');
+      headingText.innerHTML = (sourceHeading?.innerHTML || '').replace(/<br\\s*\\/?>/gi, ' ');
+      const schema = parsed.querySelector('script[type="application/ld+json"]')?.textContent || '';
       let schemaType = '';
       try {
-        const parsed = JSON.parse(schema);
-        schemaType = parsed['@type'] || parsed['@graph']?.[0]?.['@type'] || '';
+        const data = JSON.parse(schema);
+        schemaType = data['@type'] || data['@graph']?.[0]?.['@type'] || '';
       } catch {}
       return {
-        title: document.title,
-        heading: document.querySelector('[data-seo-prerender="true"] h1')?.innerText?.replace(/\s+/g, ' ').trim() || '',
-        canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
-        description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
-        ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
-        ogUrl: document.querySelector('meta[property="og:url"]')?.getAttribute('content') || '',
-        ogImage: document.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
-        twitterImage: document.querySelector('meta[name="twitter:image"]')?.getAttribute('content') || '',
+        title: parsed.title,
+        heading: headingText.textContent?.replace(/\\s+/g, ' ').trim() || '',
+        canonical: parsed.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+        description: parsed.querySelector('meta[name="description"]')?.getAttribute('content') || '',
+        ogTitle: parsed.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
+        ogUrl: parsed.querySelector('meta[property="og:url"]')?.getAttribute('content') || '',
+        ogImage: parsed.querySelector('meta[property="og:image"]')?.getAttribute('content') || '',
+        twitterImage: parsed.querySelector('meta[name="twitter:image"]')?.getAttribute('content') || '',
         schemaType,
       };
-    });
+    }, responseHtml);
 
-    await page.unroute('**/*.js');
-    await page.reload();
     await expect(page.locator('[data-seo-prerender="true"]')).toHaveCount(0);
     await expect(page.locator('#app-root')).toBeVisible();
     const hydratedHeading = page.locator('#app-root h1').first();
