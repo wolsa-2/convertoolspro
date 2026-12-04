@@ -16,7 +16,7 @@ const routes = [
   { path: '/blog/photo-and-signature-sizes-for-passport-aadhaar-pan-and-ssc-forms', title: 'Photo and Signature Sizes for Online Forms | PhotoSize', heading: /^Photo and Signature Sizes for Passport, Aadhaar, PAN and SSC Forms$/ },
   { path: '/blog/jpg-vs-png-vs-webp-which-image-format-should-you-use', title: 'JPG vs PNG vs WebP: Image Format Guide | PhotoSize', heading: /^JPG vs PNG vs WebP: Which Image Format Should You Use\?$/ },
   { path: '/about', title: 'About PhotoSize: Our Tools and Approach | PhotoSize', heading: /^A little less digital clutter\. A lot more done\.$/ },
-  { path: '/contact', title: 'Contact PhotoSize Support: Help and Feedback | PhotoSize', heading: /^Contact PhotoSize$/ },
+  { path: '/contact', title: 'Contact PhotoSize Support: Help and Feedback | PhotoSize', heading: /^Let’s make your experience better\.$/ },
   { path: '/privacy-policy', title: 'PhotoSize Privacy Policy: Cookies, Data and Advertising', heading: /^Privacy Policy$/ },
   { path: '/terms', title: 'PhotoSize Terms of Service: User Rights and Site Rules', heading: /^Terms of Service$/ },
   { path: '/disclaimer', title: 'PhotoSize Disclaimer: Tool Accuracy, Safety and Use', heading: /^Disclaimer$/ },
