@@ -476,7 +476,7 @@ export default function ImageTools({ toolId, preset }: Props) {
 
   return (
     <div className="space-y-5">
-      <div role="button" tabIndex={0} aria-disabled={busy || loadingFiles} aria-label={bulk ? 'Choose multiple images to resize' : 'Choose an image to process'} onClick={e => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !loadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:min-h-[270px] sm:p-8">
+      <div role="button" tabIndex={0} aria-disabled={busy || loadingFiles} aria-label={bulk ? 'Choose multiple images to resize' : 'Choose an image to process'} onClick={e => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !loadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:min-h-[190px] sm:p-8">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
@@ -571,7 +571,7 @@ export default function ImageTools({ toolId, preset }: Props) {
         </section>
       )}
       {resize && (
-        <section className="photosize-settings-panel space-y-5 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm sm:p-6" aria-label="Resize settings">
+        <section className="photosize-settings-panel space-y-5 rounded-2xl border border-[#F2F2F2] bg-white p-4 shadow-sm sm:p-6" aria-label="Resize settings">
           <div className="border-t border-dashed border-slate-300 pt-4 text-center">
             <h2 className="text-lg font-bold tracking-tight text-slate-900">Choose new size and format</h2>
           </div>
@@ -630,10 +630,10 @@ export default function ImageTools({ toolId, preset }: Props) {
         </section>
       )}
       {crop && (
-        <div className="photosize-settings-panel space-y-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm">
+        <div className="photosize-settings-panel space-y-3 rounded-2xl border border-[#F2F2F2] bg-white p-4 shadow-sm">
           <div className="grid grid-cols-2 gap-3">
             <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
+              <div role="group" aria-label="Measurement unit" className="inline-flex flex-wrap rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-1">{([{ value: "px", label: "Pixels" }, { value: "mm", label: "MM" }, { value: "cm", label: "CM" }, { value: "in", label: "Inch" }] as const).map(option => <button key={option.value} type="button" disabled={busy || loadingFiles} aria-pressed={unit === option.value} onClick={() => changeUnit(option.value)} className={`min-h-9 rounded-lg px-3 text-sm font-medium ${unit === option.value ? "bg-white text-[#1D1D1F] shadow-sm" : "text-[#6E6E73]"}`}>{option.label}</button>)}</div>
             </label>
             <label className="max-w-[180px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
               <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
@@ -658,7 +658,7 @@ export default function ImageTools({ toolId, preset }: Props) {
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
-        <div className="photosize-settings-panel grid grid-cols-1 gap-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm sm:grid-cols-2">
+        <div className="photosize-settings-panel grid grid-cols-1 gap-3 rounded-2xl border border-[#F2F2F2] bg-white p-4 shadow-sm sm:grid-cols-2">
           <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
           <label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
             <span className="flex gap-2">
