@@ -144,8 +144,8 @@ test('all registered pages have valid same-origin anchor destinations', async ({
       if (href.startsWith('#') || /^(mailto:|tel:|javascript:|data:)/i.test(href)) continue;
       const target = new URL(href, page.url());
       if (target.origin !== new URL(page.url()).origin) continue;
-      const pathname = decodeURIComponent(target.pathname).replace(/\\/$/, '') || '/';
-      if (!/\\.[a-z0-9]{1,8}$/i.test(pathname)) {
+      const pathname = decodeURIComponent(target.pathname).replace(/\/$/, '') || '/';
+      if (!/\.[a-z0-9]{1,8}$/i.test(pathname)) {
         expect(registeredRoutes.has(pathname), 'unregistered same-origin route ' + pathname + ' linked from ' + route.path).toBeTruthy();
         destinations.set(pathname, { kind: 'route', source: route.path });
       } else {
