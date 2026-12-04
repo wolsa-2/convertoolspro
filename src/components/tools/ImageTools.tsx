@@ -3,7 +3,7 @@ import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
 
 type Props = { toolId: string; preset?: { slug: string; width: number; height: number; dpi: number; label: string; title: string; description: string } };
 type LoadedImage = { file: File; url: string; width: number; height: number };
-type DimensionUnit = 'px' | 'cm' | 'in';
+type DimensionUnit = 'px' | 'mm' | 'cm' | 'in';
 type CropRect = { x: number; y: number; w: number; h: number };
 type CropDrag = { mode: 'move' | 'draw' | 'resize'; handle?: string; startX: number; startY: number; startRect: CropRect };
 type OutputFile = { name: string; blob: Blob };
@@ -97,12 +97,14 @@ const labels: Record<string, string> = {
 const toPixels = (value: number, unit: DimensionUnit, dpi: number) => {
   if (unit === 'in') return value * dpi;
   if (unit === 'cm') return (value / 2.54) * dpi;
+  if (unit === 'mm') return (value / 25.4) * dpi;
   return value;
 };
 
 const fromPixels = (pixels: number, unit: DimensionUnit, dpi: number) => {
   if (unit === 'in') return pixels / dpi;
   if (unit === 'cm') return (pixels / dpi) * 2.54;
+  if (unit === 'mm') return (pixels / dpi) * 25.4;
   return pixels;
 };
 
@@ -574,14 +576,14 @@ export default function ImageTools({ toolId, preset }: Props) {
             <h2 className="text-lg font-bold tracking-tight text-slate-900">Choose new size and format</h2>
           </div>
 
-          <label className="inline-flex w-fit max-w-full flex-col space-y-1.5 text-sm font-semibold text-slate-700">
-            Measurement Unit
-            <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
-              <option value="px">Pixels (PX)</option>
-              <option value="cm">Centimetres (CM)</option>
-              <option value="in">Inches (IN)</option>
-            </select>
-          </label>
+          <div className="space-y-2">
+            <span className="block text-sm font-semibold text-slate-700">Image dimensions</span>
+            <div role="group" aria-label="Measurement unit" className="inline-flex flex-wrap rounded-xl border border-[#E5E5EA] bg-[#F5F5F7] p-1">
+              {([{ value: 'px', label: 'Pixels' }, { value: 'mm', label: 'MM' }, { value: 'cm', label: 'CM' }, { value: 'in', label: 'Inch' }] as const).map(option => (
+                <button key={option.value} type="button" disabled={busy || loadingFiles} aria-pressed={unit === option.value} onClick={() => changeUnit(option.value)} className={`min-h-9 rounded-lg px-3 text-sm font-medium transition ${unit === option.value ? 'bg-white text-[#1D1D1F] shadow-sm ring-1 ring-black/5' : 'text-[#6E6E73] hover:text-[#1D1D1F]'} disabled:opacity-50`}>{option.label}</button>
+              ))}
+            </div>
+          </div>
 
           <div className="grid max-w-sm grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
@@ -602,12 +604,18 @@ export default function ImageTools({ toolId, preset }: Props) {
             </span>
           </label>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 border-t border-slate-100 pt-4">
-            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
-              <select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
-                <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
-              </select>
-            </label>
+          <div className="grid grid-cols-1 gap-4 border-t border-[#F2F2F2] pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+            <fieldset className="min-w-0 space-y-2">
+              <legend className="text-sm font-semibold text-[#1D1D1F]">Output format</legend>
+              <div className="flex flex-wrap gap-x-4 gap-y-2">
+                {[{ value: 'image/jpeg', label: 'JPG' }, { value: 'image/png', label: 'PNG' }, { value: 'image/webp', label: 'WebP' }].map(option => (
+                  <label key={option.value} className="inline-flex cursor-pointer items-center gap-2 text-sm text-[#424245]">
+                    <input type="radio" name="photosize-output-format" value={option.value} checked={format === option.value} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="h-4 w-4 accent-[#0066CC]" />
+                    {option.label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Target File Size
               <span className="flex min-w-0 gap-2">
                 <input type="number" min="1" step="any" value={targetSize} placeholder={bulk ? "Per image" : "e.g. 100"} disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
@@ -618,7 +626,7 @@ export default function ImageTools({ toolId, preset }: Props) {
             </label>
           </div>
 
-          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
+          {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">MM, CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
         </section>
       )}
       {crop && (
