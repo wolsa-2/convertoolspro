@@ -80,6 +80,20 @@ export default function ToolLayout({ children, title, description, toolId, onToo
             </div>
           </div>
 
+          {/* Persistent Ad after the related tools */}
+          <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
+
+          {/* SEO Content Section - The "Publisher Content" */}
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8 space-y-6">
+             <div className="prose prose-indigo prose-lg dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-8 seo-content" 
+                  dangerouslySetInnerHTML={{ __html: seoContent }} />
+          </div>
+
+          {/* Reusable FAQ Section */}
+          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8">
+            <FAQSection items={faqs} />
+          </div>
+
           {/* Related Tools Section */}
           {relatedTools.length > 0 && (
             <div className="rounded-3xl border-2 border-[#4B5563] bg-[#F3F4F6] p-5 shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] sm:p-7">
@@ -102,19 +116,6 @@ export default function ToolLayout({ children, title, description, toolId, onToo
             </div>
           )}
 
-          {/* Persistent Ad after the related tools */}
-          <AdUnit slot="8344712956" className="max-w-4xl mx-auto" />
-
-          {/* SEO Content Section - The "Publisher Content" */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8 space-y-6">
-             <div className="prose prose-indigo prose-lg dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-8 seo-content" 
-                  dangerouslySetInnerHTML={{ __html: seoContent }} />
-          </div>
-
-          {/* Reusable FAQ Section */}
-          <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8">
-            <FAQSection items={faqs} />
-          </div>
 
           {/* Bottom Ad after content */}
           <AdUnit slot="3122948107" className="mt-8" />
