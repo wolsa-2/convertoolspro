@@ -58,6 +58,6 @@ test('hydrated tool pages keep Related Tools above the long SEO content section'
       const seo = document.querySelector('.seo-content');
       return relatedHeading && seo ? relatedHeading.compareDocumentPosition(seo) : 0;
     });
-    expect(order & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(order & 4).toBeTruthy();
   }
 });
