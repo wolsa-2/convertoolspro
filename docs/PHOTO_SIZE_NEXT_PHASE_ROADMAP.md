@@ -340,3 +340,39 @@ Phase 0 is verified. Phase 1 is in progress: all six current tools, published ar
 - Production deployment remains on baseline commit `b08bddd707b1db04940182d1dd84610a16dd20e1`; no production promotion occurred.
 
 **Next phase:** Phase 2 — Rendering and technical SEO parity. First audit source HTML for all page types, then validate every JSON-LD block, sitemap/robots policy, redirects and internal links. Do not mark Phase 2 complete until the full checklist passes.
+
+
+## 10. Phase 2 live checkpoint — 2026-12-05
+
+**Status: IN PROGRESS — do not mark Phase 2 complete yet.**
+
+- **Current phase:** Phase 2 — Rendering and technical SEO parity.
+- **Latest verified implementation commit:** `54db9d2ac597f88700050b1536a7a297c3171895` — runtime fallback for missing Related Tools thumbnails.
+- **Latest CI run:** `47396918938` (run 829), triggered by the implementation commit above; completed successfully. Dependency security audit, TypeScript, production build, browser smoke tests for image/PDF/QR, and mobile Lighthouse all passed.
+- **Latest Preview:** https://photosize-e3xiu40ww-wolsa-2s-projects.vercel.app
+- **Preview deployment state:** READY (verified in Vercel).
+- **Production:** unchanged; no production promotion or deployment is authorized.
+
+### Completed Phase 2 checks / evidence
+
+- Representative Preview checks completed for homepage, Image Resizer, Image Compressor, one article, About and Privacy Policy.
+- Sampled pages expose title, H1, canonical, Open Graph metadata, Twitter summary-large-image metadata and parseable JSON-LD in prerendered HTML.
+- Tool Preview pages have valid Related Tools thumbnail paths; no `src="undefined"` remains in the sampled HTML.
+- A real missing-image fallback now exists in both prerendered Related Tools markup and the React ToolLayout.
+- Preview `sitemap.xml` and `robots.txt` are accessible. The sitemap contains 17 URLs; earlier complete route verification on this branch found all 17 sitemap URLs returning HTTP 200 with canonicals matching the production origin.
+- Earlier route tests confirmed unknown tool/blog slugs and `/404` return HTTP 404 with noindex and the not-found H1; `/privacy` redirects/canonicalizes to `/privacy-policy`.
+- Source inspection confirms sitemap `lastmod` is derived from the latest Git commit affecting route source files; when Git history is unavailable, it is omitted instead of being replaced with the build date.
+- Source inspection confirms the generated social preview assets are 1200×630 PNGs; prerender metadata advertises 1200×630 dimensions.
+
+### Remaining Phase 2 work
+
+1. Complete a full internal-link crawl across all 17 sitemap pages, including tool-to-tool, article-to-tool, blog-to-article and legal/static navigation links.
+2. Validate every JSON-LD block semantically against its page's visible content, not merely JSON parsing. Review Article author/publisher fields, article dates, breadcrumbs and schema types.
+3. Verify every referenced OG/Twitter image URL actually resolves on the latest Preview, including all six tool-specific social images and the shared article/static image.
+4. Compare prerendered source HTML with hydrated client output for metadata, H1, primary content, breadcrumbs, Related Tools placement and article content.
+5. Recheck redirect and trailing-slash behaviour on the latest Preview rather than relying only on earlier deployment evidence.
+6. Run a complete current-Preview sitemap route/status/canonical check after the latest commit.
+
+**Known implementation note:** `scripts/prerender-seo.mjs` sets Open Graph image width/height to 1200×630; the asset generator also creates 1200×630 social PNGs. Blog article OG images intentionally continue to use the shared PhotoSize social image until per-article OG assets are introduced. Do not change that fallback without a clear benefit and a tested migration.
+
+**Next exact action:** Finish the six remaining Phase 2 checks above on the current READY Preview, fix only verified defects, then rerun CI and update this checkpoint before moving to Phase 3.
