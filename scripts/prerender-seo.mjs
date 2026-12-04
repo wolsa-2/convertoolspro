@@ -32,6 +32,7 @@ function blogModulePreloads() {
 const constants = fs.readFileSync(path.join(root, 'src/constants.ts'), 'utf8');
 const blogSource = fs.readFileSync(path.join(root, 'src/blogData.ts'), 'utf8');
 const contentSource = fs.readFileSync(path.join(root, 'src/toolContent.ts'), 'utf8');
+const presetSource = fs.readFileSync(path.join(root, 'src/imageSizePresets.ts'), 'utf8');
 const staticContentSource = fs.readFileSync(path.join(root, 'src/content.ts'), 'utf8');
 
 function parseTemplateMap(source, exportName) {
@@ -56,6 +57,9 @@ const staticPageContent = parseTemplateMap(staticContentSource, 'STATIC_PAGES_CO
 
 const tools = [...constants.matchAll(/\{ id: '([^']+)', name: '([^']+)', description: '([^']+)', category: '([^']+)'/g)]
   .map((m) => ({ id: m[1], name: m[2], description: m[3], category: m[4] }));
+const presets = [...presetSource.matchAll(/\{ slug: '([^']+)', width: (\d+), height: (\d+), dpi: (\d+), label: '([^']+)', title: '([^']+)', description: '([^']+)' \}/g)]
+  .map((m) => ({ slug: m[1], width: Number(m[2]), height: Number(m[3]), dpi: Number(m[4]), label: m[5], title: m[6], description: m[7] }));
+if (presets.length !== 4) throw new Error('Expected 4 image size presets, found ' + presets.length);
 const blogArrayStart = blogSource.indexOf('= [', blogSource.indexOf('export const BLOG_POSTS')) + 2;
 const blogArrayEnd = blogSource.lastIndexOf('];');
 if (blogArrayStart < 0 || blogArrayEnd < blogArrayStart) throw new Error('Could not locate BLOG_POSTS array.');
@@ -158,6 +162,34 @@ for (const tool of tools) {
     { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl + '/' }, { '@type': 'ListItem', position: 2, name: 'Image tools', item: baseUrl + '/#all-tools' }, { '@type': 'ListItem', position: 3, name: tool.name, item: baseUrl + route }] },
   ];
   writeRoute(route, { title, description, image: baseUrl + '/og/' + tool.id + '.png' }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
+}
+
+
+for (const preset of presets) {
+  const route = '/tool/' + preset.slug;
+  const pxLabel = preset.width + ' × ' + preset.height + ' pixels';
+  const physicalLabel = preset.slug === 'resize-3.5x4.5-cm' ? '3.5 × 4.5 cm' : preset.slug === 'resize-2x2-inch' ? '2 × 2 inches' : preset.slug === 'resize-4x6-inch' ? '4 × 6 inches' : pxLabel;
+  const faqItems = [
+    ['What output dimensions will I get?', 'The exported image is exactly ' + pxLabel + '. The source image is centre-cropped to match the target shape.'],
+    ['How do I resize a photo to ' + physicalLabel + '?', 'Upload a JPG, PNG or WebP image. This preset loads the target dimensions automatically; process the image and download the result.'],
+    ['Does 300 DPI get embedded in the image?', 'No. DPI is used to calculate print pixel dimensions. PhotoSize does not currently write print-DPI metadata into the exported image.'],
+    ['Are my images uploaded?', 'No. Image decoding, cropping and export run in your browser. Selected image files are not intentionally uploaded to PhotoSize application servers.'],
+    ['Can I change the crop?', 'This preset uses a centred crop to fill the requested dimensions without stretching the subject. Check the preview and keep your original if you need a different crop.']
+  ];
+  const intro = 'Use this PhotoSize preset when an upload form, photo requirement or design asks for ' + physicalLabel + '. The preset starts with ' + pxLabel + ' at ' + preset.dpi + ' DPI. Upload a JPG, PNG or WebP image and the shared image-resizer engine will create a new file with the exact pixel dimensions shown above. Processing happens locally in your browser, so the selected image is not intentionally sent to PhotoSize application servers.';
+  const content = '<h2>Resize to ' + esc(physicalLabel) + '</h2><p>' + esc(intro) + '</p>' +
+    '<h2>How to use this preset</h2><ol><li>Choose a JPG, PNG or WebP image from your device.</li><li>Review the automatically loaded target size of ' + esc(pxLabel) + '.</li><li>Check the centre-cropped preview and choose an output format.</li><li>Run the resize operation and download the generated image.</li><li>Open the downloaded file and confirm that it meets the destination requirements.</li></ol>' +
+    '<h2>Pixel dimensions and print size</h2><p>Print dimensions are calculated from pixel dimensions and resolution. At 300 pixels per inch, one inch corresponds to 300 pixels. Centimetres are converted using 2.54 centimetres per inch. Rounding to whole pixels means a physical size can be approximate even when the exported pixel dimensions are exact. Different application workflows may interpret print resolution differently, so verify the final file in the destination application.</p>' +
+    '<h2>How the crop works</h2><p>When the source image has a different shape from the target, the preset removes excess area from the centre to fill the output frame. It does not stretch the image, which helps preserve the proportions of faces and objects. A centre crop can remove details near the edges, so inspect the preview before downloading. If the important subject is off-centre, use the standard PhotoSize Crop Image tool to prepare a more suitable crop before using this preset.</p>' +
+    '<h2>Quality, formats and limitations</h2><p>JPG is a practical choice for photographs and broad compatibility. PNG is useful when lossless graphics or transparency matter, while WebP can reduce file size where the receiving service supports it. Resizing cannot restore detail that is absent from a small source image. The preset controls pixel dimensions; it does not guarantee a particular file size, improve source quality or embed print-DPI metadata. Keep the original file until the downloaded result has been checked.</p>' +
+    '<h2>Related image tools</h2><p>Use the <a href="/tool/image-resizer">standard Image Resizer</a> for custom dimensions, the <a href="/tool/image-cropper">Image Cropper</a> to adjust a composition manually, or the <a href="/tool/image-compressor">Image Compressor</a> when a destination also specifies a file-size limit.</p>';
+  const faqMarkup = '<section class="mt-10"><h2>Frequently asked questions</h2>' + faqItems.map(([q,a]) => '<div class="faq-item"><h3>' + esc(q) + '</h3><p>' + esc(a) + '</p></div>').join('') + '</section>';
+  const body = '<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#all-tools">Image tools</a> / <span>' + esc(preset.label) + '</span></nav><article><header><h1>' + esc(preset.label) + '</h1><p>' + esc(preset.description) + '</p></header><section class="seo-content">' + content + '</section>' + faqMarkup + '</article>';
+  const graph = [
+    { '@type': 'WebPage', name: preset.title, description: preset.description, url: baseUrl + route, isPartOf: { '@type': 'WebSite', name: 'PhotoSize', url: baseUrl } },
+    { '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Home', item: baseUrl + '/' }, { '@type': 'ListItem', position: 2, name: 'Image tools', item: baseUrl + '/#all-tools' }, { '@type': 'ListItem', position: 3, name: preset.label, item: baseUrl + route }] }
+  ];
+  writeRoute(route, { title: preset.title, description: preset.description, image: baseUrl + '/og/image-resizer.png' }, body, { '@context': 'https://schema.org', '@graph': graph });
 }
 
 const blogDescription = 'Practical guides for image resizing, photo formats, image optimisation, PDF workflows, online forms and everyday file basics for everyday users.';
@@ -287,6 +319,7 @@ const sitemapUrls = [
   { loc: baseUrl + '/blog', priority: '0.9' },
   ...posts.map((post) => ({ loc: baseUrl + '/blog/' + slugify(post.title), priority: '0.8' })),
   ...tools.map((tool) => ({ loc: baseUrl + '/tool/' + tool.id, priority: '0.8' })),
+  ...presets.map((preset) => ({ loc: baseUrl + '/tool/' + preset.slug, priority: '0.8' })),
   ...pages.map((page) => ({ loc: baseUrl + '/' + page.slug, priority: page.slug === 'privacy-policy' || page.slug === 'terms' ? '0.3' : '0.5' }))
 ];
 // Use the last Git commit that changed the source content for each route.
@@ -307,6 +340,7 @@ const routeSources = new Map([
   [baseUrl + '/blog', ['src/blogData.ts', 'src/components/Blog.tsx']],
   ...posts.map((post) => [baseUrl + '/blog/' + slugify(post.title), ['src/blogData.ts']]),
   ...tools.map((tool) => [baseUrl + '/tool/' + tool.id, ['src/toolContent.ts', 'src/constants.ts', 'src/components/ToolLayout.tsx']]),
+  ...presets.map((preset) => [baseUrl + '/tool/' + preset.slug, ['src/imageSizePresets.ts', 'src/components/tools/ImageTools.tsx', 'scripts/prerender-seo.mjs']]),
   ...pages.map((page) => [baseUrl + '/' + page.slug, page.slug === 'about' || page.slug === 'contact'
     ? ['src/components/StaticInfoPage.tsx', 'scripts/prerender-seo.mjs']
     : ['src/content.ts', 'src/components/StaticLegalPage.tsx']])
