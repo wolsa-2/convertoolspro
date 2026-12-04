@@ -13,13 +13,15 @@ interface ToolLayoutProps {
   onToolNavigate: (tool: Tool) => void;
 }
 
+const TOOL_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
+
 export default function ToolLayout({ children, title, description, toolId, onToolNavigate }: ToolLayoutProps) {
   const seoContent = TOOLS_SEO_CONTENT[toolId] || ''; 
   const faqs = TOOLS_FAQ[toolId] || [];
 
   const currentTool = TOOLS.find(t => t.id === toolId);
-  const pageRegistry = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
-  const pageDefinition = findPageByRoute(pageRegistry, '/tool/' + toolId);
+  const pageDefinition = findPageByRoute(TOOL_PAGE_REGISTRY, '/tool/' + toolId);
+  const breadcrumbs = pageDefinition?.breadcrumbs || [{ name: 'Home', route: '/' }, { name: 'Image tools', route: '/#all-tools' }, { name: title, route: '/tool/' + toolId }];
   const relatedTools = (pageDefinition?.relatedPageIds || [])
     .map((pageId) => TOOLS.find((tool) => 'tool:' + tool.id === pageId))
     .filter((tool): tool is Tool => Boolean(tool));
@@ -32,23 +34,23 @@ export default function ToolLayout({ children, title, description, toolId, onToo
     <div className="photosize-tool-page space-y-6 md:space-y-8">
       <nav aria-label="Breadcrumb" className="photosize-breadcrumb">
         <ol className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <li>
-            <a href="/" onClick={(event) => { event.preventDefault(); window.location.assign("/"); }} className="photosize-breadcrumb-link">Home</a>
-          </li>
-          <li aria-hidden="true" className="photosize-breadcrumb-separator">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </li>
-          <li>
-            <a href="/#all-tools" className="photosize-breadcrumb-link">Image tools</a>
-          </li>
-          <li aria-hidden="true" className="photosize-breadcrumb-separator">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </li>
-          <li aria-current="page" className="photosize-breadcrumb-current">{title}</li>
+          {breadcrumbs.map((crumb, index) => {
+            const isCurrent = index === breadcrumbs.length - 1;
+            return (
+              <React.Fragment key={crumb.route}>
+                {index > 0 && (
+                  <li aria-hidden="true" className="photosize-breadcrumb-separator">
+                    <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                      <path d="m7.5 4.5 5.5 5.5-5.5 5.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  </li>
+                )}
+                <li aria-current={isCurrent ? 'page' : undefined} className={isCurrent ? 'photosize-breadcrumb-current' : undefined}>
+                  {isCurrent ? crumb.name : <a href={crumb.route} className="photosize-breadcrumb-link">{crumb.name}</a>}
+                </li>
+              </React.Fragment>
+            );
+          })}
         </ol>
       </nav>
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
