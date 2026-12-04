@@ -10,6 +10,7 @@ export interface Tool {
   icon: any;
   component?: string;
   image: string;
+  preset?: { slug: string; width: number; height: number; dpi: number; label: string; title: string; description: string };
 }
 
 export const TOOLS: Tool[] = [

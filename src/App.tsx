@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code, MousePointerClick, ImagePlus, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { TOOL_SEO_META } from './toolContent';
+import { IMAGE_SIZE_PRESETS } from './imageSizePresets';
 import { cn } from './lib/utils';
 import ToolLayout from './components/ToolLayout';
 import { AdUnit } from './components/AdUnit';
@@ -43,6 +44,12 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
       id = decodeURIComponent(pathname.slice(toolPrefix.length));
     } catch {
       return { page: '404', tool: null };
+    }
+    const preset = IMAGE_SIZE_PRESETS.find(item => item.slug === id);
+    if (preset) {
+      const baseTool = TOOLS.find(item => item.id === 'image-resizer');
+      if (!baseTool) return { page: '404', tool: null };
+      return { page: 'home', tool: { ...baseTool, id: preset.slug, name: preset.label, description: preset.description, preset } };
     }
     const tool = TOOLS.find(item => item.id === id) || null;
     return tool ? { page: 'home', tool } : { page: '404', tool: null };
@@ -106,8 +113,8 @@ export default function App() {
     let canonical = 'https://photosize.vercel.app/';
 
     if (activeTool) {
-      title = TOOL_SEO_META[activeTool.id]?.title || `${activeTool.name} Online Tool | PhotoSize`;
-      description = TOOL_SEO_META[activeTool.id]?.description || activeTool.description;
+      title = activeTool.preset?.title || TOOL_SEO_META[activeTool.id]?.title || (activeTool.name + ' Online Tool | PhotoSize');
+      description = activeTool.preset?.description || TOOL_SEO_META[activeTool.id]?.description || activeTool.description;
       canonical = `https://photosize.vercel.app/tool/${activeTool.id}`;
     } else if (currentPage === 'blog') {
       // Blog.tsx owns listing and article metadata, including article-specific titles and descriptions.
@@ -290,7 +297,9 @@ export default function App() {
     if (!activeTool) return null;
     
     let component = null;
-    switch (activeTool.id) {
+    if (activeTool.preset) {
+      component = <ImageTools toolId="image-resizer" preset={activeTool.preset} />;
+    } else switch (activeTool.id) {
       case 'image-compressor':
       case 'image-resizer':
       case 'image-cropper':
@@ -306,7 +315,7 @@ export default function App() {
       <ToolLayout 
         title={activeTool.name} 
         description={activeTool.description} 
-        toolId={activeTool.id}
+        toolId={activeTool.preset ? 'image-resizer' : activeTool.id}
         onToolNavigate={navigateToTool}
       >
         <Suspense fallback={

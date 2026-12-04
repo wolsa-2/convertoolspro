@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
 
-type Props = { toolId: string };
+type Props = { toolId: string; preset?: { slug: string; width: number; height: number; dpi: number; label: string; title: string; description: string } };
 type LoadedImage = { file: File; url: string; width: number; height: number };
 type DimensionUnit = 'px' | 'cm' | 'in';
 type CropRect = { x: number; y: number; w: number; h: number };
@@ -109,21 +109,21 @@ const fromPixels = (pixels: number, unit: DimensionUnit, dpi: number) => {
 const displayDimension = (pixels: number, unit: DimensionUnit, dpi: number) =>
   unit === 'px' ? String(Math.round(pixels)) : fromPixels(pixels, unit, dpi).toFixed(2);
 
-export default function ImageTools({ toolId }: Props) {
+export default function ImageTools({ toolId, preset }: Props) {
   const bulk = toolId === 'bulk-image-resizer';
   const crop = toolId === 'image-cropper';
   const resize = toolId === 'image-resizer' || bulk;
   const convert = toolId === 'image-converter';
   const [images, setImages] = useState<LoadedImage[]>([]);
-  const [width, setWidth] = useState('1200');
-  const [height, setHeight] = useState('1200');
+  const [width, setWidth] = useState(preset ? String(preset.width) : '1200');
+  const [height, setHeight] = useState(preset ? String(preset.height) : '1200');
   const [unit, setUnit] = useState<DimensionUnit>('px');
-  const [dpi, setDpi] = useState('300');
+  const [dpi, setDpi] = useState(preset ? String(preset.dpi) : '300');
   const [quality, setQuality] = useState(0.9);
   const [targetSize, setTargetSize] = useState('');
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [format, setFormat] = useState('image/jpeg');
-  const [keepRatio, setKeepRatio] = useState(true);
+  const [keepRatio, setKeepRatio] = useState(!preset);
   const [busy, setBusy] = useState(false);
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [progress, setProgress] = useState('');
@@ -134,6 +134,11 @@ export default function ImageTools({ toolId }: Props) {
   const cropDrag = useRef<CropDrag | null>(null);
 
   const accept = useMemo(() => 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp', []);
+  useEffect(() => {
+    if (!preset) return;
+    setWidth(String(preset.width)); setHeight(String(preset.height)); setDpi(String(preset.dpi)); setUnit('px'); setKeepRatio(false);
+    setMessage('Preset loaded: exact output dimensions will be ' + preset.width + ' × ' + preset.height + ' pixels. The image is centre-cropped to fit.');
+  }, [preset?.slug]);
   const safeDpi = Math.max(1, Math.min(2400, Number(dpi) || 300));
 
   useEffect(() => {
@@ -358,6 +363,15 @@ export default function ImageTools({ toolId }: Props) {
         canvas.width = outW; canvas.height = outH;
         if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
         ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
+      } else if (preset) {
+        const targetAspect = targetW / targetH;
+        const sourceAspect = image.naturalWidth / image.naturalHeight;
+        let sx = 0, sy = 0, sw = image.naturalWidth, sh = image.naturalHeight;
+        if (sourceAspect > targetAspect) { sw = image.naturalHeight * targetAspect; sx = (image.naturalWidth - sw) / 2; }
+        else { sh = image.naturalWidth / targetAspect; sy = (image.naturalHeight - sh) / 2; }
+        canvas.width = targetW; canvas.height = targetH;
+        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, targetW, targetH); }
+        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, targetW, targetH);
       } else {
         let outW = targetW, outH = targetH;
         if (keepRatio && resize) {
