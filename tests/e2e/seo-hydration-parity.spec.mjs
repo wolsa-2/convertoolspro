@@ -40,7 +40,7 @@ for (const route of routes) {
       } catch {}
       return {
         title: document.title,
-        heading: document.querySelector('[data-seo-prerender="true"] h1')?.innerText?.replace(/\\s+/g, ' ').trim() || '',
+        heading: document.querySelector('[data-seo-prerender="true"] h1')?.innerText?.replace(/\s+/g, ' ').trim() || '',
         canonical: document.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
         description: document.querySelector('meta[name="description"]')?.getAttribute('content') || '',
         ogTitle: document.querySelector('meta[property="og:title"]')?.getAttribute('content') || '',
