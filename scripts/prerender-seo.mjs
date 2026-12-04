@@ -42,7 +42,7 @@ function blogModulePreloads() {
   files.add(manifest[entryKey].file);
   return [...files].map((file) => '<link rel="modulepreload" href="/' + esc(file) + '" />').join(newline);
 }
-const tools = TOOLS.map(({ id, name, description, category }) => ({ id, name, description, category }));
+const tools = TOOLS.map(({ id, name, description, category, image }) => ({ id, name, description, category, image }));
 const posts = BLOG_POSTS;
 const toolSeoContent = TOOLS_SEO_CONTENT;
 const toolMeta = TOOL_SEO_META;
