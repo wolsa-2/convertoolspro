@@ -463,3 +463,23 @@ The implementation commit `2be4eb7` has successful CI run `47406541746` (10/10 w
 4. Run the final full acceptance suite against a fresh implementation commit/Preview after any fixes.
 
 **Phase 2 remains IN PROGRESS.** Do not begin Phase 3 until these remaining checks are either passed or explicitly documented as accepted limitations. Production remains unchanged.
+
+
+## 13. Internal-anchor regression test added — 2026-12-05
+
+**Implementation change:** Added a Playwright regression test to `tests/e2e/seo-hydration-parity.spec.mjs` that visits all 17 registered pages, collects same-origin anchors, rejects unregistered extensionless route destinations (while allowing the intentional `/privacy` alias), and requests same-origin file assets to confirm HTTP 200.
+
+**Commits:**
+- `b180ad505d35a6db8531fa29a84e2263be9435c1` — initial anchor destination test.
+- `3931ade97e8183985d5e32a097599c8d897f5c56` — reject unregistered internal routes.
+- `2616bf586e8718c8cba4f102fc99b4d5e7a55fec` — fix regex literal escaping after Vercel build exposed a TypeScript parser error.
+- `91bb4c1e3d81e007634f51680811e6f73528c366` — use absolute URLs for asset requests in Playwright API checks.
+
+**Validation state at checkpoint:**
+- Vercel Preview for `91bb4c1`: READY — https://photosize-4m6durifn-wolsa-2s-projects.vercel.app
+- Preview smoke checks for homepage, Blog, Image Resizer and sitemap: HTTP 200.
+- GitHub Actions run `47415142827` (run 853): in progress. Dependency audit and TypeScript have passed; production build has passed; Playwright browser tooling installation is still in progress. Browser smoke tests and Lighthouse have not yet completed.
+- An earlier intermediate commit `3931ade` had a Vercel build failure due to a malformed regex literal; this was corrected in `2616bf5`. Do not treat the failed intermediate build as the current branch status.
+- Production remains unchanged.
+
+**Next exact action:** Wait for run `47415142827` to complete. If the new anchor crawl fails, inspect the exact failing destination and correct either the actual broken link or the test classification only when evidence supports it. Re-run CI and confirm the latest Preview is READY before marking this regression test accepted. Phase 2 remains IN PROGRESS.
