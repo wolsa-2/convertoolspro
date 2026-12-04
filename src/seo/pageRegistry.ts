@@ -32,6 +32,7 @@ export interface SeoPageRecord {
   };
   breadcrumbs: SeoBreadcrumb[];
   sourceId?: string;
+  relatedPageIds?: string[];
   schemaType?: string;
 }
 
@@ -153,6 +154,8 @@ export interface PageRegistryInput {
 export function createPageRegistry({ tools, toolSeoMeta, blogPosts = [] }: PageRegistryInput): SeoPageRecord[] {
   const toolPages: SeoPageRecord[] = tools.map((tool) => {
     const meta = toolSeoMeta[tool.id];
+    const sameCategory = tools.filter((candidate) => candidate.category === tool.category && candidate.id !== tool.id);
+    const related = (sameCategory.length ? sameCategory : tools.filter((candidate) => candidate.id !== tool.id)).slice(0, 3);
     return {
       id: 'tool:' + tool.id,
       route: '/tool/' + tool.id,
@@ -169,6 +172,7 @@ export function createPageRegistry({ tools, toolSeoMeta, blogPosts = [] }: PageR
         { name: tool.name, route: '/tool/' + tool.id },
       ],
       sourceId: tool.id,
+      relatedPageIds: related.map((candidate) => 'tool:' + candidate.id),
       schemaType: 'SoftwareApplication',
     };
   });
