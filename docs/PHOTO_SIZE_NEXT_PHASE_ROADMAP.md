@@ -2556,3 +2556,38 @@ All four article routes returned HTTP 200. Both `og:image:alt` and `twitter:imag
 2. Complete mobile and desktop interactive QA for image selection, tool controls, output/download, touch behavior and navigation.
 3. Recheck production deployment availability only after Vercel's daily deployment limit resets or the plan limit is resolved; do not point production at a Preview deployment.
 4. Keep production unchanged until a production deployment is available and the user explicitly approves it.
+
+
+## 67. CI #965 Lighthouse artifact analysis — 2026-12-05
+
+### CI #965 — passed for exact branch head
+
+- GitHub Actions run #965 (run ID `47551652590`) completed successfully for commit `17139e7c45bb86b9ba547830b85bc1d57010e05e`.
+- Dependency security audit, TypeScript check, production build, browser smoke tests for image/PDF/QR workflows and the Lighthouse mobile audit all passed.
+- Lighthouse executed against all 17 prerendered routes: homepage, blog index, six tools, four articles and five informational/legal pages.
+
+### Lighthouse results (17 mobile lab reports)
+
+- Performance: 97–99 (average 98).
+- Accessibility: 100 on all 17 routes.
+- Best Practices: 100 on all 17 routes.
+- SEO: 100 on all 17 routes.
+- LCP: approximately 2.10–2.57 seconds across the 17 lab runs.
+- FCP: approximately 1.44–1.63 seconds.
+- TBT: 0 ms on 16 routes; 76 ms on the image-compressor route.
+- CLS: 0 on all 17 routes.
+- Raw Lighthouse JSON/HTML reports are retained in GitHub Actions artifact `lighthouse-results` (artifact ID `15946645329`).
+
+These are single-run CI lab measurements, not CrUX/field data or a guarantee of real-user performance. The CI gate passed; no field-data claim is made.
+
+### Preview and production state
+
+- Exact-SHA Vercel Preview for `17139e7c45bb86b9ba547830b85bc1d57010e05e` remains READY at `https://photosize-f4i6g2014-wolsa-2s-projects.vercel.app`.
+- Latest production deployment history still points to commit `b08bddd707b1db04940182d1dd84610a16dd20e1`; production has not been updated to the current SEO branch.
+- Production deployment was not retried in this step because the previously confirmed Vercel daily deployment limit remains the known blocker. Do not alias a Preview to production as a workaround.
+
+### Remaining QA
+
+1. Visually inspect all four OG social-card PNGs for text fit, contrast, distinctiveness and social crop safety.
+2. Run actual mobile and desktop interactive QA for image selection, tool controls, generated output/download, touch behavior and navigation. CI smoke tests do not replace this.
+3. Recheck Vercel production deployment quota and deploy the approved branch only when Vercel accepts a production deployment.
