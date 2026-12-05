@@ -1,18 +1,18 @@
 export const TOOL_SEO_META: Record<string, { title: string; description: string }> = {
-  "image-compressor": { title: "Compress Image Online Free in Your Browser | PhotoSize", description: "Compress JPG, PNG and WebP images online in your browser. Choose an output format and quality, then download your processed image without uploading it." },
+  "image-compressor": { title: "Compress Image Online Free in Your Browser | PhotoSize", description: "Compress JPG, PNG and WebP images in your browser. Choose an output format and set a best-effort target file size for JPG or WebP, then download the result." },
   "image-resizer": { title: "Resize Image Online in Pixels, CM and Inches | PhotoSize", description: "Resize images online by pixels, centimetres or inches. Set DPI, adjust width and height, preserve proportions and download your resized image." },
   "image-cropper": { title: "Crop Image Online Free with Manual Selection | PhotoSize", description: "Crop images online with a mouse or touch. Draw, move and resize the crop area, set output dimensions and download your edited image in seconds, free." },
-  "image-converter": { title: "Convert JPG, PNG and WebP Images Online | PhotoSize", description: "Convert images between JPG, PNG and WebP online. Choose an output format and quality where available, then download the converted image file in seconds." },
+  "image-converter": { title: "Convert JPG, PNG and WebP Images Online | PhotoSize", description: "Convert JPG, PNG and WebP images in your browser. Choose an output format and set a best-effort target size for JPG or WebP, then download the result." },
   "bulk-image-resizer": { title: "Bulk Image Resizer Online for Multiple Photos | PhotoSize", description: "Resize multiple JPG, PNG and WebP images together. Apply shared dimensions, preserve proportions and download your processed files in a ZIP." },
-  "jpg-to-pdf": { title: "JPG to PDF Converter Online Free for Photos | PhotoSize", description: "Convert JPG images to one PDF online. Add multiple photos, arrange their page order and create a PDF in your browser without uploading the files." }
+  "jpg-to-pdf": { title: "Image to PDF Converter Online for JPG Photos | PhotoSize", description: "Convert JPG images to one PDF online. Add multiple photos, arrange their page order and create a PDF in your browser without uploading the files." }
 };
 
 export const TOOLS_SEO_CONTENT: Record<string, string> = {
   "jpg-to-pdf": `
-    <h2>About JPG to PDF</h2>
+    <h2>About Image to PDF</h2>
     <p>PhotoSize Image to PDF combines JPG/JPEG photos into one image-based PDF directly in your browser. Add up to 100 images, arrange their page order and download the result. The tool creates A4 pages and places each image on its page; it does not run OCR or create searchable text.</p>
     
-    <h2>How to Use the JPG to PDF Tool</h2>
+    <h2>How to Use the Image to PDF Tool</h2>
     <ol>
       <li>Select or drag and drop up to 100 JPG/JPEG files (25 MB per image, 100 MB total, 40 megapixels per image and 60 megapixels total across the PDF).</li>
       <li>Use the "Move Up" or "Move Down" buttons to arrange the images in your desired order.</li>
@@ -37,10 +37,10 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
  
   "image-compressor": `
     <h2>Compress images online</h2>
-    <p>PhotoSize Image Compressor reduces the file size of JPG, PNG and WebP images directly in your browser. Choose an output format and quality, then download the processed image. Compression results depend on image dimensions, format and visual content.</p>
-    <h2>How to compress an image</h2><ol><li>Select a JPG, PNG or WebP image.</li><li>Choose the output format and quality level.</li><li>Run the compressor and download the result.</li><li>Compare the output with your original before using it.</li></ol>
+    <p>PhotoSize Image Compressor can reduce the file size of JPG, PNG and WebP images directly in your browser. Choose an output format and, for JPG or WebP, optionally enter a target file size. The tool makes a best-effort size adjustment; exact results are not guaranteed. Compression results depend on image dimensions, format and visual content.</p>
+    <h2>How to compress an image</h2><ol><li>Select a JPG, PNG or WebP image.</li><li>Choose the output format. For JPG or WebP, you can also enter a target file size; matching is best-effort.</li><li>Run the compressor and download the result.</li><li>Compare the output with your original before using it.</li></ol>
     <h2>Tips for smaller image files</h2><p>Use dimensions close to the size needed on the page. WebP or JPEG can reduce photographic image sizes, while PNG is useful when lossless output or transparency is important. Keep an original copy before compressing.</p>
-  <h2>Understanding quality and file size</h2><p>Quality and file size are related, but they are not the same measurement. A quality value controls how much visual information a lossy encoder tries to retain; the resulting file weight also depends on dimensions, colours, texture and image noise. A smooth illustration and a detailed photograph can produce very different file sizes at the same setting. PNG uses lossless encoding, so changing its quality control may not have the same effect as changing JPG or WebP quality. There is no universal setting that guarantees the smallest file while keeping every detail.</p><h2>Practical ways to compare results</h2><p>For a website photo, compare the output at the actual display size instead of zooming far beyond its intended use. For a document or screenshot, inspect small lettering and thin lines. For a portrait, look at hair, skin texture and edges around the subject. If the result looks too soft or shows visible blocks, try a higher quality setting or another output format. If the image is much larger than necessary, resize it before compressing; removing unnecessary pixels can reduce file weight without relying only on stronger compression.</p><h2>What the compressor does not promise</h2><p>The tool does not guarantee a particular KB or MB target, remove metadata on every browser, or repair a low-resolution original. Always check the actual downloaded file size and keep your source image until the result has been accepted by its destination.</p>
+  <h2>Understanding quality and file size</h2><p>Quality and file size are related, but they are not the same measurement. A quality value controls how much visual information a lossy encoder tries to retain; the resulting file weight also depends on dimensions, colours, texture and image noise. A smooth illustration and a detailed photograph can produce very different file sizes at the same setting. PNG uses lossless encoding, so it cannot use the lossy quality-based target-size adjustment available for JPG and WebP. There is no universal setting that guarantees the smallest file while keeping every detail.</p><h2>Practical ways to compare results</h2><p>For a website photo, compare the output at the actual display size instead of zooming far beyond its intended use. For a document or screenshot, inspect small lettering and thin lines. For a portrait, look at hair, skin texture and edges around the subject. If the result looks too soft or shows visible blocks, try a higher quality setting or another output format. If the image is much larger than necessary, resize it before compressing; removing unnecessary pixels can reduce file weight without relying only on stronger compression.</p><h2>What the compressor does not promise</h2><p>The target-size field is a best-effort aid for JPG and WebP; PNG does not support target-size matching, and no exact file size is guaranteed. The tool does not remove metadata on every browser or repair a low-resolution original. Always check the actual downloaded file size and keep your source image until the result has been accepted by its destination.</p>
   `,
   "image-resizer": `
     <h2>Resize images online</h2>
@@ -59,7 +59,7 @@ export const TOOLS_SEO_CONTENT: Record<string, string> = {
   "image-converter": `
     <h2>Convert image formats online</h2>
     <p>PhotoSize Image Converter converts supported images between JPG, PNG and WebP using your browser. Choose the format that fits your use case and download the converted file.</p>
-    <h2>How to convert an image</h2><ol><li>Select an image file.</li><li>Choose JPG, PNG or WebP as the output format.</li><li>Adjust quality where applicable.</li><li>Convert and download the result.</li></ol>
+    <h2>How to convert an image</h2><ol><li>Select an image file.</li><li>Choose JPG, PNG or WebP as the output format.</li><li>Optionally enter a target file size for JPG or WebP; matching is best-effort.</li><li>Convert and download the result.</li></ol>
     <h2>Which image format should you choose?</h2><p>JPG is widely supported for photographs. PNG is useful for lossless graphics and transparency. WebP can provide efficient compression, but check that the destination supports it.</p>
   <h2>JPG, PNG and WebP: choosing an output</h2><p>JPG is commonly used for photographs and is supported by almost every device and website. It does not support transparent pixels, so transparent areas become white when exported as JPG. PNG is a good choice for screenshots, diagrams, logos and graphics where crisp edges or transparency matter, although its files can be larger for complex photographs. WebP is supported by many modern browsers and content platforms and can be efficient for both photographic and graphic images. Before choosing WebP, confirm that the application receiving the file accepts it.</p><h2>Conversion is different from renaming</h2><p>Changing a filename from photo.jpg to photo.png does not change the encoding inside the file. A valid conversion decodes the source image and writes new image data in the selected format. PhotoSize performs this conversion in the browser. The output may have a different file size, and lossy formats can change fine details depending on the quality setting. Always open the result to check that it is valid and displays correctly.</p><h2>When to convert</h2><p>Convert a photograph to JPG when broad compatibility matters, use PNG when transparency or lossless graphics are important, and consider WebP for supported web workflows. Keep the original if you might need another format later. Conversion does not automatically resize the image or guarantee a specific upload size; check those requirements separately.</p>
   `,
@@ -80,7 +80,7 @@ export interface FAQItem {
 export const TOOLS_FAQ: Record<string, FAQItem[]> = {
   "image-compressor": [
     { question: "Which image formats can I compress?", answer: "The compressor accepts JPG/JPEG, PNG and WebP images. You can choose JPG, PNG or WebP for the output." },
-    { question: "Can I compress an image to 20KB, 50KB or 100KB?", answer: "No. You can adjust the output format and quality, but the compressor cannot guarantee an exact 20KB, 50KB or 100KB result. The final size depends on image dimensions, content, format and quality. Check the downloaded file size and adjust the settings if needed." },
+    { question: "Can I set a target size such as 20KB, 50KB or 100KB?", answer: "Yes. Enter a target file size for JPG or WebP and the compressor will make several encoding attempts to reach or get below it. This is best-effort, not an exact guarantee; if the target cannot be reached, the smallest attempted result is returned. PNG does not support target-size matching. Check the downloaded file size before using it." },
     { question: "Are my images uploaded to PhotoSize?", answer: "No. Image decoding and compression happen in your browser. The selected image is not intentionally uploaded to PhotoSize's application servers." },
     { question: "What is the maximum image size?", answer: "One image can be up to 25 MB and 40 megapixels. Large images may still need substantial browser memory." },
     { question: "Will compression always look identical?", answer: "No. Lossy JPG or WebP compression can reduce detail. Compare the result with the original before using it." }
@@ -96,7 +96,7 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
     { question: "Can I crop with my finger on a phone?", answer: "Yes. The crop selection supports touch interaction on compatible mobile browsers, as well as mouse input on desktop." },
     { question: "Can I move and resize the crop area?", answer: "Yes. Draw a selection, move it and adjust its size with the visible corner and edge handles." },
     { question: "Will cropping change my original image?", answer: "No. The cropper creates a new output file. Your original file on the device is not overwritten." },
-    { question: "Which formats can I use?", answer: "The cropper accepts JPG/JPEG, PNG and WebP and offers JPG, PNG or WebP output." },
+    { question: "Which formats can I use?", answer: "The cropper accepts JPG/JPEG, PNG and WebP. The exported crop keeps the source image's format." },
     { question: "Can I keep the crop proportions?", answer: "Yes. Use the aspect-ratio preserve option. Stretch mode is available when you intentionally need exact dimensions that do not match the crop ratio." }
   ],
   "image-converter": [
@@ -107,7 +107,7 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
     { question: "Are images uploaded to a server?", answer: "No. Conversion uses browser-side image processing. The selected image is not intentionally uploaded to PhotoSize's application servers." }
   ],
   "bulk-image-resizer": [
-    { question: "How many images can I resize at once?", answer: "You can select up to 100 files, subject to the 25 MB per-file, 100 MB total and pixel-count limits." },
+    { question: "How many images can I resize at once?", answer: "You can select up to 100 files, subject to the 25 MB per-file, 100 MB total, 40-megapixel per-image and 50-megapixel per-batch limits." },
     { question: "How do I download the resized images?", answer: "The processed files are packaged into one ZIP archive. Download and extract it using your device's file manager." },
     { question: "Can I resize different image formats together?", answer: "Yes. A batch can include JPG/JPEG, PNG and WebP files." },
     { question: "Will every output have identical dimensions?", answer: "The same maximum width and height are applied to each file. With aspect ratio preserved, portrait and landscape outputs can have different final dimensions." },
