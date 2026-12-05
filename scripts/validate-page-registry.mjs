@@ -18,6 +18,10 @@ const registry = createPageRegistry({
 
 const errors = validatePageRegistry(registry);
 assert.deepEqual(errors, [], 'The production page registry must be valid');
+for (const page of registry.filter((item) => item.robots === 'index, follow')) {
+  assert.ok(page.description.length >= 140 && page.description.length <= 155,
+    'Indexed page description must be 140–155 characters: ' + page.route + ' (' + page.description.length + ')');
+}
 
 const byRoute = new Map(registry.map((page) => [page.route, page]));
 assert.equal(byRoute.size, registry.length, 'Every registered route must be unique');
