@@ -596,12 +596,14 @@ export default function ImageTools({ toolId }: Props) {
             </label>
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Target File Size
               <span className="flex min-w-0 gap-2">
-                <input type="number" min="1" step="any" value={targetSize} placeholder={bulk ? "Per image" : "e.g. 100"} disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-                <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
+                <input type="number" min="1" step="any" value={targetSize} placeholder={bulk ? "Per image" : "e.g. 100"} disabled={busy || loadingFiles || format === 'image/png'} aria-describedby={format === 'image/png' ? 'photosize-png-target-size-note' : undefined} onChange={e => setTargetSize(e.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500" />
+                <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles || format === 'image/png'} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
                   <option value="KB">KB</option><option value="MB">MB</option>
                 </select>
               </span>
             </label>
+          </div>
+          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">Target file size is available for JPG and WebP only. PNG uses lossless encoding, so its output size cannot be tuned to a target.</p>}
           </div>
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
