@@ -266,7 +266,6 @@ export default function JpgToPdf() {
       <div
         role="button"
         tabIndex={0}
-        aria-labelledby="jpg-pdf-upload-heading"
         aria-disabled={isConverting || isLoadingFiles}
         onClick={(e) => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!isConverting && !isLoadingFiles) fileInputRef.current?.click(); }}
         onKeyDown={(e) => { if ((e.key === 'Enter' || e.key === ' ') && !isConverting && !isLoadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }}
@@ -280,7 +279,7 @@ export default function JpgToPdf() {
         <div className="w-16 h-16 bg-indigo-100 rounded-full flex items-center justify-center text-indigo-600 mb-4">
           <Upload size={32} />
         </div>
-        <h2 id="jpg-pdf-upload-heading" className="text-lg font-bold text-slate-900">Upload JPG Images</h2>
+        <h2 className="text-lg font-bold text-slate-900">Upload JPG Images</h2>
         <p className="text-slate-500 mt-1 mb-3 text-sm text-center">
           Drag and drop multiple JPG files here, or click to select. Maximum 25 MB per file, 100 MB total, 40 megapixels per image and 60 megapixels per PDF.
         </p>
