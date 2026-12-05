@@ -84,7 +84,7 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="og:description"', { property: 'og:description', content: meta.description });
   html = setMeta(html, 'property="og:image"', { property: 'og:image', content: image });
   html = setMeta(html, 'property="og:image:type"', { property: 'og:image:type', content: image.endsWith('.jpg') ? 'image/jpeg' : 'image/png' });
-  html = setMeta(html, 'property="og:image:width"', { property: 'og:image:width', content: '1200' });
+  html = setMeta(html, 'property="og:image:width"', { property: 'og:image:width', content: '1277' });
   html = setMeta(html, 'property="og:image:height"', { property: 'og:image:height', content: '630' });
   html = setMeta(html, 'name="twitter:card"', { name: 'twitter:card', content: 'summary_large_image' });
   html = setMeta(html, 'name="twitter:title"', { name: 'twitter:title', content: meta.title });
