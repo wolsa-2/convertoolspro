@@ -74,7 +74,10 @@ export default function JpgToPdf() {
       const loadedImages: ImageFile[] = [];
       for (const file of acceptedFiles) {
         const bitmap = await createImageBitmap(file);
-        const pixels = bitmap.width * bitmap.height;
+        // Read dimensions before close(); a closed ImageBitmap reports width and height as 0.
+        const width = bitmap.width;
+        const height = bitmap.height;
+        const pixels = width * height;
         bitmap.close();
         if (!pixels || pixels > MAX_JPG_IMAGE_PIXELS) {
           throw new Error(file.name + ' exceeds the 40-megapixel per-image limit.');
@@ -92,8 +95,8 @@ export default function JpgToPdf() {
           preview,
           name: file.name,
           size: (file.size / 1024).toFixed(2) + ' KB',
-          width: bitmap.width,
-          height: bitmap.height,
+          width,
+          height,
         });
       }
       totalImageBytesRef.current = acceptedBytes;
