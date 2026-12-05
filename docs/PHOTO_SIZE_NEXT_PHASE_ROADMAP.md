@@ -1031,3 +1031,38 @@ The shared ImageTools helper copy and homepage compressor card description now d
 **Phase 3 status:** first factual-accuracy pass applied across all six tools and four articles, plus privacy/process copy. Phase 3 remains **IN PROGRESS**; editorial depth, uniqueness, internal-link quality and final source-link review remain.
 
 **Next exact action:** finish CI Run #914, then continue the article-depth and internal-link audit without changing tool behavior or design. Keep all changes on this branch; production remains untouched.
+
+
+## 29. Phase 3 editorial depth and internal-link audit — 2026-12-05
+
+**Latest source commit:** `6b788107179ff0a67fc60239c8dc2ced2c2255f3`  
+**Working branch:** `seo/unified-five-layer-architecture`  
+**Preview:** https://photosize-dp5xx7jmh-wolsa-2s-projects.vercel.app/ — **READY**  
+**CI:** Quality Checks Run #919. Dependency audit, TypeScript and production build passed; browser smoke tests and mobile Lighthouse were still running at checkpoint.  
+**Production:** unchanged; no deploy or promotion.
+
+### Article-depth corrections grounded in current tool implementation
+
+- **JPG to PDF guide:** corrected the wrong suggestion that filename sorting controls page order. The current UI uses explicit Move Up/Move Down controls. Added the verified 100-image, 25 MB/image, 100 MB total, 40 MP/image and 60 MP total limits; one image per A4 page; portrait/landscape fitting; 2,400 px longest-side downscaling; JPEG embedding; best-effort target PDF size; and no OCR/searchable text. Updated the FAQ to describe the actual one-image-per-page behaviour.
+- **Image-size guide:** replaced the irrelevant “placeholder” heading with a practical tool-selection section. Added verified distinctions: Image Resizer uses DPI to convert cm/in to pixels but does not write output DPI metadata; Image Compressor's target-size matching is best-effort for JPG/WebP and unavailable for PNG; Bulk Image Resizer target size is per eligible image, not the combined ZIP.
+- **Image-format guide:** clarified the current Image Converter workflow: one image per run, 25 MB / 40 MP input limits, optional best-effort target size for JPG/WebP, and no target-size matching for PNG.
+- **Updated dates:** `dateModified` is 5 December 2026 for the four articles revised in this content pass; original publication dates remain unchanged. Article detail pages now visibly show an “Updated” date when it differs from the publication date.
+
+### Internal-link and article-discovery improvements
+
+- Added contextual cross-article links between the JPG-to-PDF, image-size, and JPG/PNG/WebP guides.
+- Added a contextual link to the Bulk Image Resizer where batch preparation is discussed.
+- Replaced same-category-only related-article selection with a curated related-guide map. This means the PDF guide now receives relevant related guides even though it is the only article in its original category.
+- Programmatic internal-link check across all four article bodies found **zero broken internal destinations** against the six tool routes, four article routes and static route inventory.
+- All existing tool links and the new article links remain on the canonical PhotoSize domain/relative paths.
+
+### Verification
+
+- Vercel preview for commit `6b788107179ff0a67fc60239c8dc2ced2c2255f3` is **READY**.
+- Preview build's SEO registry validation passed: 18 registered routes (6 tools, 4 articles, 6 static/legal pages, plus home and blog index as counted by the registry output).
+- CI Run #919: dependency audit, TypeScript and production build passed. Browser smoke tests and mobile Lighthouse were pending at the time this note was written.
+- No processing algorithms, visual theme, production configuration, analytics settings or production deployment were changed.
+
+**Phase 3 status:** factual tool-accuracy, article-depth and internal-link first pass completed. Final editorial review and source-link recheck remain before marking Phase 3 fully complete.
+
+**Next exact action:** finish CI Run #919 and record the Lighthouse result. Then begin Phase 4: inspect the seven OG images (home + six tools) visually, check mobile/social crop safety and text legibility, and only then make any asset corrections. Keep all work on this branch; production remains untouched.
