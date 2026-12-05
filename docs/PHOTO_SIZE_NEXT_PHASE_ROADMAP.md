@@ -2645,3 +2645,49 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 2. Obtain a Preview matching the corrected branch commit and rerun the mobile route/touch checks against the deployed Preview.
 3. Continue visual inspection of the generated social cards and broader mobile/desktop interaction QA.
 4. Keep production unchanged; no merge, alias promotion or production deployment is authorized by this checkpoint.
+
+
+## 70. Mobile, visual, security and Preview release-gate verification — 2026-12-06
+
+### Corrected test CI and exact Preview
+
+- Mobile touch-test correction commit: `2252f09f334c7ac74b532d8cf3f339a2de0ba2b1`.
+- CI #970 (run ID `47558216846`) completed with conclusion `success`. All ten workflow steps passed: dependency security audit, TypeScript, production build, browser smoke tests and mobile Lighthouse audit.
+- Exact-SHA Preview deployment `dpl_3yiktGyAnbUmTsts6TKT7TqVR2HH` is READY at `https://photosize-qv4rflvp6-wolsa-2s-projects.vercel.app`.
+- The test correction is test-only; no application component or user-facing design was changed.
+
+### Mobile and desktop interaction verification
+
+- On the exact-SHA Preview, homepage and all six tool routes returned HTTP 200 at a 360px mobile viewport. Document and body scroll widths both equalled the viewport width on all seven routes; no horizontal overflow was detected.
+- The mobile navigation menu opened and exposed Home, Blog, About and Contact links.
+- The mobile Select Image button opened the file chooser and accepted a selected image.
+- The cropper touch gesture moved the crop rectangle from 10% to 20% left position and generated a downloadable `remote-mobile-cropped.png` file.
+- Desktop Preview smoke tests successfully downloaded WebP output from Image Compressor, a PDF from Image to PDF, and resized image output from Image Resizer.
+- Full local Playwright suite: 41/41 passed across desktop and mobile Chromium. This included image/PDF workflows, consent behaviour, SEO hydration parity, internal anchor validation, JSON-LD semantics, Related Tools order, mobile no-overflow checks and cropper touch/download.
+- Local `npm run build` passed TypeScript, page-registry validation, Vite build, social asset generation and prerendering. Sitemap output: 17 URLs.
+
+### Social-card visual inspection
+
+- Visually inspected all 11 generated 1277×630 social-card designs: homepage, six tool cards and four article cards.
+- At reduced-size review, title text remained within the card, cards were visually distinct by task and the shared dark-blue visual system remained consistent. No obvious clipping, contrast or crop-safety defect was observed.
+- This visual spot-check does not prove third-party social crawler cache refresh or actual platform-specific preview rendering.
+
+### Read-only production transport, headers and redirects
+
+- Production homepage and image-cropper page returned HTTP 200.
+- Plain HTTP redirected permanently to HTTPS (308).
+- TLS negotiation used TLS 1.3; the Vercel certificate chain verified successfully.
+- Observed response headers included HSTS `max-age=63072000; includeSubDomains; preload`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin` and a restrictive `Permissions-Policy` disabling camera, microphone and geolocation.
+- Legacy `/privacy` redirected to `/privacy-policy` (308), and the former reduce-image-file-size article slug redirected to the current article slug (308); both destinations returned HTTP 200.
+- Production remains on baseline commit `b08bddd707b1db04940182d1dd84610a16dd20e1`, deployment `dpl_7LacNRwGbFhCXZARswTmnsS4tgGe`. No production deployment, merge or alias promotion occurred.
+
+### Phase 2 acceptance
+
+- Phase 2 technical rendering and SEO parity exit checks are now accepted: all 17 sitemap pages have already been checked for HTTP 200, page-specific title/description/H1, intended canonical and JSON-LD; the passing automated suite validates hydration parity, internal destinations, JSON-LD semantics and Related Tools ordering; mobile interaction and social-image review are complete for the current Preview.
+- Phase 2 is marked complete for the current branch checkpoint. Phase 3 (content quality: GEO + AEO + AIO) is next; audit claims against actual tool implementations and official references before changing page copy.
+
+### Remaining release conditions
+
+1. Continue Phase 3 content audit and later phases sequentially; run full Preview regression again on the final candidate commit.
+2. Recheck Vercel production deployment quota only when the release gate is otherwise complete.
+3. Production remains unchanged until explicit user approval of a named release commit and Preview URL.
