@@ -2732,3 +2732,47 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 2. Run the fixed seven-prompt GEO/AEO set from Section 53 on the named search surfaces that are actually accessible. Record exact date, prompt, surface, result, whether PhotoSize is named, whether the canonical URL is cited and competitor citations. Do not label ordinary web search as an AI-answer-engine test.
 3. For answer engines that cannot be queried directly from the available tools, record the limitation explicitly; do not invent or simulate their outputs.
 4. Keep all changes on the working branch and Preview. Production remains unchanged pending explicit approval.
+
+
+## 72. GEO/AEO measurement and internal-link checkpoint — 2026-12-06
+
+### Search Console and SEO Rank Fixer baseline
+
+- Connected SEO Rank Fixer site: `9ba096d2-f5e5-4d5c-ab85-f8a01df6881e` (PhotoSize, `https://photosize.vercel.app`).
+- Latest available 28-day Search Console snapshot (data through 2026-12-02): 3 clicks, 7 impressions and average position 22.3. Treat this as a sparse baseline, not a stable trend.
+- The connected index-status report currently reports 1 of 17 checked sitemap pages indexed and 16 with indexing issues. Its example shows the JPG/PNG/WebP guide as unknown to Google; the top-fix report also identifies that guide as not in Google. The free-plan view exposes only one example, so the exact reasons for all 16 URLs are not established. Do not assume all 16 share one cause.
+- The SEO audit reports health 94/100, 0 errors, 1 warning and 4 notices. Its two thin-content notices are About (142 words) and Contact (94 words), with 0 clicks at stake. Do not pad these pages to satisfy an arbitrary word-count threshold; add only genuinely useful information.
+- The SEO Rank Fixer owner profile is not filled in. Its generated growth plan therefore targets “about us” and `site:vercel.app`, which are not suitable PhotoSize growth goals. Do not follow that plan until the owner confirms the business profile and target audience.
+
+### GEO/AEO measurement status
+
+- SEO Rank Fixer `ai_answers`, `ai_reports` and `content_briefs` currently contain no saved prompts or imported Google/Bing AI reports. No direct answer-engine citation baseline can honestly be reported yet.
+- Save the fixed seven-prompt set from Section 53 in the AI Visibility → Prompts area, then import the Google Search Console Generative AI performance export and Bing Webmaster Tools AI Performance export. Record prompt, surface, date, cited URL and citation status separately; do not label ordinary web search as an answer-engine test.
+- Google Search Central states that only pages indexed and eligible for a Search snippet can appear as supporting links in Search generative AI features, and recommends helpful, reliable, sourced, accurate content. This makes index coverage the first priority before adding more GEO-only markup: `https://developers.google.com/search/docs/fundamentals/gen-ai-attribution-factuality`.
+- Google documents a Search Console Generative AI performance report: `https://developers.google.com/search/blog/2026/12/search-generative-ai-insights`.
+- Bing AI Performance public preview reports citations, cited pages and grounding queries across supported AI experiences: `https://blogs.bing.com/webmaster/2026/2/Introducing-AI-Performance-in-Bing-Webmaster-Tools-Public-Preview/`.
+- A ChatGPT web-search sample returned PhotoSize's homepage and blog for a branded query, but snippets still described an older 18-tool/10-guide version. Direct production inspection shows the current six tools and four guides. Generic tool searches surfaced competitors rather than PhotoSize. Treat these as search-surface observations, not verified Google rankings or AI citations.
+
+### Internal-link improvement for the unindexed format guide
+
+- Production link-graph inspection showed the JPG/PNG/WebP guide was linked from the Blog index but had no direct links from the tool pages.
+- Added one contextual internal link to the format guide on Image Compressor and one on Image Converter. The working-branch reduce-image-size article already contains relevant format-guide links and a related-guide card; no redundant extra self-link was added.
+- This adds relevant paths from two task-matched tool pages without adding a new homepage section or changing the minimal homepage layout.
+- Local production build and full Playwright suite passed after the two link additions: 41/41 tests. The suite includes same-origin link validation and SEO hydration parity.
+
+### llms.txt and deployment state
+
+- Added `public/llms.txt` and refined it to include all six tools, four guides, current format/size caveats, privacy wording, legal pages and official format references. It explicitly avoids guarantees about exact file size, DPI metadata, OCR or government-form dimensions.
+- Latest local build passed; all 19 PhotoSize URLs referenced by the file returned HTTP 200. The local Preview served `/llms.txt` as `text/plain` with HTTP 200.
+- The first llms.txt Preview deployment (`dpl_9c7ycEhC7C3X12Hqm39hgL5HN8Rx`, commit `4db26b0c72a206b98e6ce693861b93b6e27d2c16`) is READY at `https://photosize-b070h5u3w-wolsa-2s-projects.vercel.app`, but it predates the final text corrections and contextual tool links.
+- A Vercel deployment attempt for the newer branch commit was rejected because the account exceeded 100 deployments in the rolling 24-hour window; retry is available after the limit resets. No Vercel CLI is installed in the QA sandbox. Do not change billing or team settings automatically.
+- CI #974 rerun on commit `4db26b0c72a206b98e6ce693861b93b6e27d2c16` completed successfully after a transient npm registry audit-endpoint 400 response. The rerun passed dependency audit, TypeScript, production build, browser smoke tests and Lighthouse. A local Node 22/npm 10.9.9 audit also passed with no reported vulnerabilities.
+- Latest working-branch content commit for the two contextual links: `6288e630ebca759a17f48d1b19f9298eb8e8a3f3`. The llms.txt text-only correction is in `44db0b181f385c5241e1e6fc11a6a14b36dface9`. No production deployment or alias promotion occurred; production remains on baseline `b08bddd707b1db04940182d1dd84610a16dd20e1`.
+
+### Next actions
+
+1. Run CI for the latest internal-link commit and keep the branch green.
+2. After Vercel's deployment quota resets, create a Preview for the latest branch head and verify the final `/llms.txt` plus the two new contextual links.
+3. Obtain the full Search Console Page Indexing export to map each of the 16 reported URLs to its exact reason; fix only confirmed causes.
+4. Have the owner complete the SEO Rank Fixer site profile, save the seven fixed AI visibility prompts, and import Google/Bing AI performance exports. Until then, report GEO/AEO measurement as unavailable rather than inferred.
+5. Keep production unchanged until explicit approval of a named release commit and Preview URL.
