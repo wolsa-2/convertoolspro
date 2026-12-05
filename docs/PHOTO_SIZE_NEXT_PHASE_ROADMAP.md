@@ -603,3 +603,64 @@ Phase 2 remains **IN PROGRESS**. Lighthouse and automated browser parity/anchor 
 5. Record a final Phase 2 acceptance report and fresh Preview evidence before Phase 3.
 
 **Next exact action:** Continue the remaining Phase 2 checks above, beginning with semantic JSON-LD validation; do not start Phase 3 until Phase 2 exit criteria are satisfied or explicit limitations are documented. Production remains unchanged.
+
+## 18. Connected SEO-tool audit cross-check — 2026-12-05
+
+**Purpose:** Add the latest connected-plugin findings to this existing execution roadmap. This section supplements—not replaces—the repository/CI/Preview evidence above. It does not change implementation status.
+
+### Cross-source Google Search Console snapshot
+
+For the 28-day window **2026-11-05 through 2026-12-02**:
+- SEO Rank Fixer: 3 clicks, 7 impressions, 42.86% CTR, average position 22.3.
+- SEO Keywords by VibeSEO: the same GSC summary was returned.
+- These are two interfaces to the same underlying Search Console property/data, not independent traffic datasets.
+- Search terms for the three clicks were withheld by Google; do not infer query intent from the click count.
+- This volume is too small to make reliable keyword/page performance conclusions.
+
+### Firecrawl production sitemap crawl
+
+A fresh Firecrawl crawl of `https://photosize.vercel.app` using the sitemap completed for **17 of 17 sitemap URLs**.
+
+Observed in that crawl:
+- All 17 fetched routes returned HTTP 200.
+- A canonical link was detected on all 17 pages.
+- Page-level robots directives were `index, follow` on all 17.
+- No duplicate page titles were detected.
+- Titles measured 50–57 characters; descriptions measured 140–152 characters in the crawl output.
+- Homepage and all six tool pages exposed H1 headings.
+- Tool pages contained visible FAQ content and related-tool links.
+- Blog article structured data was detected.
+
+**Measurement caveat:** the previous quick duplicate-description check grouped descriptions by their character count rather than comparing exact description text. It does not prove descriptions are unique. Run an exact normalized-text comparison before recording duplicate-description status as passed.
+
+**Schema observation from this external crawl:** homepage JSON-LD exposed `WebSite`, `Organization` and `WebPage`; tool pages exposed `WebPage`, `WebSite` and breadcrumb types. `WebApplication` and `FAQPage` were not detected in the sampled tool output. Blog article schema was detected. This should be reconciled with the more detailed repository/Preview schema inventory in Sections 11–17; do not add duplicate schema entities or treat a missing type in a single scrape representation as proof that the implementation is absent. Inspect the exact raw JSON-LD blocks on the current branch Preview before changing schema.
+
+### Connected tool capability and data-access status
+
+| Tool | Confirmed | Still incomplete / blocked |
+|---|---|---|
+| SEO Rank Fixer | PhotoSize property connected; GSC access OK; site story and health summary available | Free plan blocks detailed page/query reports and write fixes; site profile incomplete; Bing Webmaster Tools connection not confirmed |
+| SEO Keywords by VibeSEO | Project active; GSC summary available | Crawled-pages list empty; the attempted keyword/competitor/audit research calls did not return a verified usable dataset; do not present keyword estimates as VibeSEO results |
+| Firecrawl | Full 17-URL sitemap crawl completed | Does not provide Google indexing status, actual rankings, backlink authority or field Core Web Vitals |
+| Semrush | Existing PhotoSize project found | API units reported as 0; detailed Site Audit, organic keyword and competitor reports were not retrieved |
+
+### Current verified data limitations
+
+- GSC clicks/impressions/CTR/position are actual Search Console property data for the stated date range.
+- Third-party search-volume and keyword-difficulty figures are estimates and must be stored separately with provider, database, date and methodology.
+- No current verified backlink/referring-domain dataset was retrieved in this audit.
+- No complete current Semrush competitor/organic report was retrieved.
+- No field Core Web Vitals dataset (CrUX) was retrieved; Lighthouse lab scores from CI remain separate.
+- Firecrawl's 17/17 sitemap crawl confirms fetchability at crawl time, not Google indexing or ranking.
+
+### Roadmap impact and next actions
+
+1. Keep Phase 1 and Phase 2 statuses exactly as recorded in the implementation checkpoints above; this external crawl does not supersede the branch's acceptance gates.
+2. Before any schema edits, inspect the current branch HEAD and Preview raw JSON-LD, compare it with Sections 11–17, and reconcile differences. Do not blindly add `WebApplication` or `FAQPage` based only on a separate crawler's extraction.
+3. Run an exact metadata duplicate check against the current Preview HTML (normalized full title and description strings, not lengths).
+4. Obtain Semrush API units/access before treating Semrush organic/competitor metrics as available; do not create a duplicate Semrush project.
+5. Revisit VibeSEO keyword research only after confirming the required plan/features and a successful returned dataset. Do not count its repeated GSC summary as new keyword research.
+6. Confirm Bing Webmaster Tools access in SEO Rank Fixer; if not connected, record it as pending rather than assuming access.
+7. Keep all further work on `seo/unified-five-layer-architecture`, update this roadmap with commit/CI/Preview evidence, and preserve the production approval gate.
+
+**Status after this cross-check:** External crawl and GSC summary cross-check completed. Keyword/competitor/backlink datasets remain incomplete. No source code changed by this audit, and production remains unchanged.
