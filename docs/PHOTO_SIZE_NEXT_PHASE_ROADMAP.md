@@ -2407,3 +2407,27 @@ All four article routes returned HTTP 200. Each server-rendered page has matchin
 3. Visually inspect the four 1277×630 OG cards for text fit, contrast, differentiation and social crop safety.
 4. Recheck the Passport Seva PDF response and perform responsive interactive QA on mobile and desktop.
 5. Keep production unchanged until explicit approval.
+
+
+## 62. Roadmap commit CI result and Preview retry — 2026-12-05
+
+### CI #960 — passed
+
+- GitHub Actions run #960 (run ID `47548167884`) completed successfully for exact branch-head commit `ebac4af617b117f5c61a335d54148183f0f6b15a`.
+- All workflow steps passed: dependency security audit, TypeScript type check, production build, image/PDF/QR browser smoke tests and mobile Lighthouse audit.
+- This commit updates project documentation only; the article image-alt implementation itself is code commit `c2723bb8ce4434092cdb186c001c7227f5d2c55c`, already validated by CI #959.
+
+### Branch and Preview check
+
+- Confirmed branch `seo/unified-five-layer-architecture` points to `ebac4af617b117f5c61a335d54148183f0f6b15a`.
+- Retried Vercel Preview lookup for exact code commit `c2723bb8ce4434092cdb186c001c7227f5d2c55c` and documentation commit `ebac4af617b117f5c61a335d54148183f0f6b15a`; neither returned a matching deployment.
+- Existing READY Preview deployments are attached to older commits and are not valid evidence for the new image-alt metadata.
+- The image-alt tags therefore remain source/CI-verified but not rendered-Preview-verified. No production deployment, merge, alias promotion or production configuration change was performed.
+
+### Next actions
+
+1. Retry the exact-SHA Preview after the Vercel deployment restriction clears; do not use an older Preview as a substitute.
+2. Verify `og:image:alt` and `twitter:image:alt` on all four article routes in the matching Preview.
+3. Inspect all four social-card PNGs visually, then complete responsive interactive QA.
+4. Recheck the one Passport Seva PDF that previously returned HTTP 503.
+5. Keep production unchanged until explicit approval.
