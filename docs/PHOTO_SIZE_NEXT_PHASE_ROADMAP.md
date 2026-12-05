@@ -917,3 +917,31 @@ A separate checklist is maintained in `docs/PHOTO_SIZE_DOMAIN_AND_ADSENSE_LAUNCH
 **Production status:** unchanged. No custom domain purchase, account creation, production deployment, or promotion was performed.
 
 **Next exact action:** finish the remaining account-independent Phase 2 checks (including visual suitability review of the existing social-preview assets where accessible), then continue to Phase 3 content accuracy and usefulness. Keep the monetization checklist deferred until the user purchases the custom domain.
+
+
+## 26. OG generation dimension regression test and CI verification — 2026-12-05
+
+**Working branch:** `seo/unified-five-layer-architecture`  
+**Verified branch HEAD:** `48e07cc3a1f2349dd3287023eae161a5331b75e5`  
+**Implementation commit:** [`48e07cc`](https://github.com/wolsa-2/convertoolspro/commit/48e07cc3a1f2349dd3287023eae161a5331b75e5) — `test: verify generated social image dimensions`  
+**CI:** [Quality Checks Run #895](https://github.com/wolsa-2/convertoolspro/actions/runs/47510129609) — **SUCCESS**. All workflow steps passed: dependency security audit, TypeScript, production build, browser smoke tests, and mobile Lighthouse.  
+**Production:** unchanged; no production deployment or promotion.
+
+### OG image generation consistency
+
+- Current `scripts/generate-seo-assets.mjs` generates all seven social PNGs at **1277 × 630**.
+- Current prerender metadata declares `og:image:width=1277` and `og:image:height=630`; this matches the generated asset dimensions.
+- The E2E regression test reads all seven generated PNGs from `dist/og`, verifies the PNG signature, then reads the actual IHDR width and height fields and asserts **1277 × 630** for each file.
+- The seven files covered are homepage, Image Compressor, Image Resizer, Image Cropper, Image Converter, Bulk Image Resizer, and Image to PDF.
+- CI #895 proves the production build and this generated-output regression test pass. This closes the generator-vs-metadata dimension consistency issue.
+
+### Remaining account-independent Phase 2 work
+
+- Existing automated route, sitemap, canonical, metadata, schema, hydration/content-parity, same-origin link crawl, tool workflow, and Lighthouse checks remain the accepted evidence recorded above.
+- Article routes intentionally reuse the homepage OG image; unique article OG images remain a future enhancement, not a technical defect.
+- The image binary endpoints could not be opened by the current browser inspection path during this checkpoint. The generated source artwork was reviewed at code level (labels, layout bounds, dimensions), but a fresh human visual/lightbox review of the seven rendered PNGs is still pending. Do not claim that visual review is complete.
+- AdSense account/CMP/TCF/live-provider checks remain deferred to the post-domain checklist because the user has not created an AdSense account yet.
+
+**Phase 2 status:** technical generation/dimension gate is green; Phase 2 remains **OPEN** until the rendered social-image visual review and any remaining account-independent page-level acceptance checks are completed or explicitly accepted. The future AdSense account is not a current blocker to Phase 2 or Phase 3.
+
+**Next exact action:** continue the remaining account-independent page-level acceptance checks and perform a visual review of the generated OG PNGs when a readable Preview asset path is available. Keep all work on this branch; do not deploy or promote production.
