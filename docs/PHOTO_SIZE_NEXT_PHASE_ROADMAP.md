@@ -1701,3 +1701,49 @@ Replace bitmap typography with a deterministic, build-time anti-aliased font ren
 Do not try to disguise the bitmap font with minor scaling or claim premium typography without visual evidence. Do not start CSP enforcement or change unrelated tool functionality while the OG typography blocker is open.
 
 **Current result:** illustration differentiation and layout separation pass visual review; typography remains a release blocker for OG acceptance. Production remains untouched.
+
+
+## 47. Anti-aliased OG typography renderer integrated — CI and Preview build pass — visual pixel review pending — 2026-12-05
+
+**Implementation commit:** `6578f42586525c36a7db1418cfd498ac4530a162`  
+**Dependency commits:** `528c7ce544f49a5a29eb09159535692be8e137eb`, `1975d81428c46bc7bb59efdd723f94427a2afeec`  
+**Branch:** `seo/unified-five-layer-architecture`  
+**Preview deployment:** `dpl_2e9A4msU3ZtGVinmhmF4GM9cHsYD`  
+**Preview URL:** https://photosize-e1m5izdgk-wolsa-2s-projects.vercel.app/  
+**Production:** unchanged; deployment target is `null`.
+
+### Renderer and font decision
+
+- Added `@napi-rs/canvas@1.2.1` (MIT; Node-API/Skia canvas renderer; no system library dependencies).
+- Added `@fontsource/inter@5.3.0` (SIL Open Font License 1.1) so the build uses bundled Inter files instead of fonts installed on a developer or Vercel host.
+- Both dependencies are pinned exactly and recorded in `package.json` and lockfile.
+- Removed the custom 5×7 bitmap glyph table, manual PNG encoder and pixel-buffer text drawing from `scripts/generate-seo-assets.mjs`.
+- The generator now registers Inter's bundled Latin regular and bold WOFF2 files and renders text through Canvas 2D anti-aliased glyph rasterization.
+- Existing tool-specific illustration geometry, copy, seven OG filenames and metadata references are preserved.
+
+### Verification completed
+
+- `npm ci`: passed in GitHub Actions.
+- Dependency security audit: passed.
+- TypeScript check: passed.
+- Full production build: passed; SEO registry validated 18 routes (6 tools, 4 articles, 6 static/legal pages).
+- Vercel Preview build: completed and deployment state is `READY`.
+- All seven Preview OG asset URLs returned HTTP 200 with `image/png`:
+  - `/og/photosize-home.png`
+  - `/og/image-compressor.png`
+  - `/og/image-resizer.png`
+  - `/og/image-cropper.png`
+  - `/og/image-converter.png`
+  - `/og/bulk-image-resizer.png`
+  - `/og/jpg-to-pdf.png`
+- Browser smoke tests for image, PDF and QR flows passed.
+
+### Remaining acceptance gates
+
+1. CI run #932 (`47534958450`) mobile Lighthouse step is still running at the time of this update; verify its final conclusion.
+2. Inspect the actual seven PNGs at native 1277 × 630 and reduced social-preview size. HTTP/MIME checks do not constitute visual approval; verify font weight, anti-aliasing, line widths, text clipping and illustration/text spacing.
+3. If the font is missing or falls back, fix the exact font asset path/registration before visual acceptance.
+4. Re-run full CI after any visual adjustment and verify final asset dimensions and cache headers.
+5. Keep CSP enforcement and unrelated tool changes out of scope until this OG acceptance gate is closed.
+
+**Current result:** the old bitmap typography has been removed and the anti-aliased renderer builds successfully in both GitHub CI and Vercel Preview. The set is **not yet visually accepted** because pixel-level review of the newly generated Preview PNGs remains outstanding. Production remains untouched.
