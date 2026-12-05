@@ -550,3 +550,17 @@ These are concrete accessibility issues, not SEO failures. SEO and Best Practice
 4. Continue Phase 2 semantic JSON-LD review for all page types and final Preview acceptance checks.
 
 **Phase 2 remains IN PROGRESS.** The 17-page Lighthouse coverage gap is closed and the CI run is green, but the accessibility defects above and remaining semantic schema checks must be completed before Phase 2 acceptance. Production remains unchanged.
+
+
+## 16. Lighthouse follow-up: residual accessibility findings and targeted fixes — 2026-12-05
+
+The completed 17-page Lighthouse re-audit for commit `5d9d0eb5eb571cea1a6778099349724217aeb607` (CI run `47479656245`) confirms averages of Performance 98 (range 97–99), Accessibility 98.76 (95–100), Best Practices 100 and SEO 100. This supersedes the earlier provisional 97.9 / 97.6 averages; exact values were recalculated from the 17 downloaded JSON reports.
+
+The remaining actionable findings are isolated to:
+- Upload drop-zone accessible name not containing its visible heading on image tools (6 page reports): update its `aria-label` to match the visible heading.
+- DPI unit suffix contrast on Image Resizer and Bulk Image Resizer: darken the suffix to a WCAG AA-compliant slate.
+- Active crop aspect-ratio control contrast on Image Cropper: darken the active text color.
+- About page creator initials contrast against their light tile: use a darker blue.
+- Contact page dark CTA eyebrow and supporting copy: explicitly set light foreground colors; previous Journal CTA selectors did not target this separate Contact CTA.
+
+Targeted fixes are being applied in `ImageTools.tsx`, `StaticInfoPage.tsx` and `index.css`. Re-run all tests and the full 17-page Lighthouse audit; do not mark these fixes complete until the new reports confirm the relevant audits are clear. Phase 2 remains IN PROGRESS. Production remains unchanged.
