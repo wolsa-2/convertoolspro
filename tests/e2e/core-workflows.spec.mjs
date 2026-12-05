@@ -254,6 +254,8 @@ test('prerendered routes keep canonical, hreflang, Open Graph URL and image prel
     expect(html).toContain('<link rel="canonical" href="' + expectedUrl + '" />');
     expect(html).toContain('<link rel="alternate" hreflang="x-default" href="' + expectedUrl + '" />');
     expect(html).toContain('<meta property="og:url" content="' + expectedUrl + '" />');
+    expect(html).toContain('<meta property="og:image:width" content="1277" />');
+    expect(html).toContain('<meta property="og:image:height" content="630" />');
 
     if (item.route !== '/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide') {
       expect(html).not.toContain('href="/photosize-brand-hero.svg"');
@@ -263,6 +265,8 @@ test('prerendered routes keep canonical, hreflang, Open Graph URL and image prel
   const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
   expect(homeHtml).toContain('<h1 class="mt-3 text-4xl font-bold tracking-tight text-slate-950 sm:text-5xl">The Right Size. Every Time.</h1>');
   expect(homeHtml).not.toContain('href="/photosize-brand-hero.svg"');
+  expect(homeHtml).toContain('<meta property="og:image:width" content="1277" />');
+  expect(homeHtml).toContain('<meta property="og:image:height" content="630" />');
 });
 
 
