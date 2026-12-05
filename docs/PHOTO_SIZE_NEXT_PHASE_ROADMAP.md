@@ -2334,3 +2334,38 @@ The current SEO page registry still sets all article `ogImage` values to `/og/ph
 1. Resolve why Vercel has not created a Preview for the current branch-head commit, without changing production settings or promoting a deployment.
 2. Once an exact-SHA Preview is available, verify all four article social metadata tags and PNG responses, then inspect the generated artwork visually.
 3. Continue mobile/desktop interactive visual QA and direct GEO/AEO checks. Do not mark these complete based on CI or Lighthouse alone.
+
+
+## 60. Article OG Preview verification — 2026-12-05
+
+### Preview deployment
+
+- After the Section 59 roadmap commit, Vercel created Preview deployment `dpl_EE5FKdUWtodr4AXaZgaWJNeaSK39`, URL `https://photosize-66ggybf2s-wolsa-2s-projects.vercel.app`.
+- Deployment state: READY. Source branch: `seo/unified-five-layer-architecture`. Source commit: `ebbb20cecf2be1aec232977a57e7a6a990a12c18` (roadmap-only commit on top of code commit `ffca09e0edcc8204d9628e7e98c5adb6cb7cff0c`). The application code under verification is unchanged from the CI #956-tested code commit.
+- This is a Preview deployment only. No production alias was changed or promoted.
+
+### Four article routes — verified
+
+All four article routes returned HTTP 200. Each server-rendered page has matching absolute `og:image` and `twitter:image` URLs, with the declared PNG dimensions 1277×630:
+
+| Article | OG/Twitter image |
+|---|---|
+| JPG to PDF guide | `https://photosize.vercel.app/og/article-1.png` |
+| Reduce image size guide | `https://photosize.vercel.app/og/article-3.png` |
+| Government photo/signature guide | `https://photosize.vercel.app/og/article-4.png` |
+| JPG vs PNG vs WebP guide | `https://photosize.vercel.app/og/article-5.png` |
+
+### Asset responses — verified on Preview host
+
+- All four corresponding Preview-host image paths returned HTTP 200.
+- All responses used `Content-Type: image/png`.
+- PNG IHDR headers confirm width 1277 px and height 630 px for each asset.
+- Response sizes: article-1 488,108 bytes; article-3 486,496 bytes; article-4 495,984 bytes; article-5 497,894 bytes.
+- The Preview HTML's OG URLs intentionally use the canonical production origin (`https://photosize.vercel.app`); the same asset paths were independently fetched successfully from the Preview hostname. Production origin availability is not asserted by this Preview-host check.
+
+### Remaining QA / next steps
+
+1. Visual inspection of the four rendered PNG cards for text clipping, contrast, visual distinction and social crop safety remains pending; HTTP and IHDR checks do not prove visual quality.
+2. Run social crawler/debugger checks when practical (Open Graph/Twitter card rendering) and confirm canonical production assets after the user-approved production deployment.
+3. Continue interactive mobile/desktop visual QA and GEO/AEO checks.
+4. Do not merge or deploy to production without explicit approval.
