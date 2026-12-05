@@ -58,7 +58,7 @@ export default function StaticInfoPage({ page, onNavigate }: StaticInfoPageProps
               <div className="overflow-hidden rounded-[28px] bg-[#0F172A] px-6 py-8 text-white sm:px-10 sm:py-10">
                 <div className="grid gap-7 lg:grid-cols-[1fr_auto] lg:items-center">
                   <div><p className="text-xs font-bold uppercase tracking-widest text-[#67E8F9]">The creator</p><h2 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">An independent project, built with care.</h2><p className="mt-4 max-w-2xl text-sm leading-7 text-[#D4D6D9]">PhotoSize was created by <strong className="text-white">Shivam Kumar</strong>, with a focus on clean design, intuitive user experiences and practical technical solutions. The project continues to evolve through iteration and user feedback.</p></div>
-                  <div className="flex h-20 w-20 items-center justify-center rounded-3xl border border-white/15 bg-white/10 text-3xl font-black text-[#67E8F9] sm:h-24 sm:w-24">SK</div>
+                  <div className="photosize-about-creator-badge flex h-20 w-20 items-center justify-center rounded-3xl border border-white/15 bg-white/10 text-3xl font-black sm:h-24 sm:w-24">SK</div>
                 </div>
               </div>
               <div className="mt-5 flex flex-col items-start justify-between gap-4 rounded-[24px] border border-[#D7E3F0] bg-[#F0F5FA] p-6 sm:flex-row sm:items-center"><div><h3 className="text-lg font-bold text-[#0F172A]">Have an idea or feedback?</h3><p className="mt-1 text-sm text-[#475569]">Tell us what would make PhotoSize more useful.</p></div><button onClick={() => onNavigate('contact')} className="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#1D4ED8]">Contact us <ArrowRight size={16}/></button></div>
@@ -96,9 +96,9 @@ export default function StaticInfoPage({ page, onNavigate }: StaticInfoPageProps
               </article>
             </section>
 
-            <section className="rounded-[26px] bg-[#0F172A] px-6 py-8 text-white sm:px-9 sm:py-10">
+            <section className="photosize-contact-cta rounded-[26px] bg-[#0F172A] px-6 py-8 text-white sm:px-9 sm:py-10">
               <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-                <div><p className="text-xs font-bold uppercase tracking-widest text-[#67E8F9]">Your feedback matters</p><h2 className="mt-2 text-2xl font-bold tracking-tight">Help us make PhotoSize more useful.</h2><p className="mt-2 max-w-2xl text-sm leading-7 text-[#D4D6D9]">Every thoughtful suggestion helps us improve the tools and experience.</p></div>
+                <div><p className="photosize-contact-eyebrow text-xs font-bold uppercase tracking-widest">Your feedback matters</p><h2 className="mt-2 text-2xl font-bold tracking-tight">Help us make PhotoSize more useful.</h2><p className="mt-2 max-w-2xl photosize-contact-copy text-sm leading-7">Every thoughtful suggestion helps us improve the tools and experience.</p></div>
                 <a href="mailto:b605649@gmail.com" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 py-3 text-sm font-bold text-white transition hover:bg-[#E95B3F]">Send feedback <ArrowRight size={16}/></a>
               </div>
             </section>
