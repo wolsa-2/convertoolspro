@@ -2125,3 +2125,28 @@ For the next GEO/AEO baseline, keep a fixed prompt set and record date, surface/
 Score each observation as: 0 = not mentioned; 1 = brand mentioned without URL; 2 = URL cited; 3 = relevant page cited with accurate description. Run the same prompts on each measurement date and retain the raw answer/result evidence. Do not compare scores across different engines as if they were equivalent.
 
 **Status:** Initial search-discovery and live-site baseline recorded. The live production homepage/blog are consistent with the current six-tool/four-article scope. GEO/AEO baseline is not complete until the fixed prompt set is run against named answer engines and repeated over time. No production deployment, merge, alias promotion or production configuration change was performed.
+
+
+## 54. Image-format guide — visible technical references added — 2026-12-05
+
+**Branch:** `seo/unified-five-layer-architecture`  
+**Content commit:** `f13f066431fbb0677b8470839f4c5456a509e1ad`  
+**File changed:** `src/blogData.ts` — article ID 5, “JPG vs PNG vs WebP: Which Image Format Should You Use?”
+
+### Change
+
+Added a short visible “Technical references” section to the end of the image-format guide:
+- MDN image file type and format guide — https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types
+- Google Developers WebP documentation — https://developers.google.com/speed/webp/
+- IETF RFC 9649 — https://www.rfc-editor.org/rfc/rfc9649.html
+
+The links point to technical references used during the earlier claim-level review in Section 51. The addition does not change the article's existing technical claims, FAQ answers, title, metadata, slug, canonical, image or schema. It is a reader-verification improvement, not a keyword or word-count expansion.
+
+### Verification required
+
+- CI and Vercel Preview are triggered by the content commit; verify both before considering the change complete.
+- On the deployed Preview, confirm the new heading and all three links render and resolve.
+- Confirm existing article FAQ questions, canonical, Article JSON-LD and internal links remain unchanged.
+- No production deployment, merge, alias promotion or production configuration change is authorized or performed.
+
+**Status:** Content edit committed; CI/Preview verification pending.
