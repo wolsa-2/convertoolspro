@@ -2311,3 +2311,26 @@ The current SEO page registry still sets all article `ogImage` values to `/og/ph
 2. Obtain a Vercel Preview for that exact commit and verify each article's rendered `og:image`, `twitter:image`, absolute URL, HTTP 200 response, PNG content type and 1277×630 dimensions.
 3. Inspect the four generated social-card images visually for text fit, visual differentiation and mobile/social crop safety.
 4. Continue interactive visual QA and direct GEO/AEO checks; no completion claim until performed.
+
+
+## 59. Final CI #956 result and exact-SHA Preview check — 2026-12-05
+
+### CI #956 — passed
+
+- GitHub Actions run #956 (run ID `47546439229`) completed successfully for exact branch-head commit `ffca09e0edcc8204d9628e7e98c5adb6cb7cff0c`.
+- All workflow steps passed: dependency security audit, TypeScript type check, production build, browser smoke tests for image/PDF/QR functionality, and the mobile Lighthouse audit.
+- This successful run supersedes the earlier in-progress/cancelled CI status recorded in Section 58. CI #955 and #951–#954 remain cancelled and are not used as evidence for the final commit.
+- Branch head was independently checked and still points to `ffca09e0edcc8204d9628e7e98c5adb6cb7cff0c`.
+
+### Vercel Preview status
+
+- Queried Vercel deployments for the exact branch and commit SHA; no deployment exists for `ffca09e0edcc8204d9628e7e98c5adb6cb7cff0c`.
+- The newest deployment returned for this branch is tied to older commit `7ed8f30b79a6a4c6a2a653f74806ca7314eacbfe`; it must not be treated as containing the article-specific OG implementation.
+- Therefore the four article routes' rendered `og:image` / `twitter:image` values, image HTTP status/content type, 1277×630 dimensions and visual appearance remain unverified on a Preview.
+- No production deployment, merge, alias promotion or production configuration change was performed.
+
+### Next actions
+
+1. Resolve why Vercel has not created a Preview for the current branch-head commit, without changing production settings or promoting a deployment.
+2. Once an exact-SHA Preview is available, verify all four article social metadata tags and PNG responses, then inspect the generated artwork visually.
+3. Continue mobile/desktop interactive visual QA and direct GEO/AEO checks. Do not mark these complete based on CI or Lighthouse alone.
