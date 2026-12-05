@@ -895,3 +895,25 @@ Technical route/schema/metadata and same-origin crawl checks are green; Run #890
 4. Confirm the actual published CMP and consent settings, then reconcile Privacy Policy and banner copy with the real configuration.
 
 **Next action:** request the AdSense Privacy & messaging screen evidence before making CMP changes. Do not install a second CMP or change consent architecture until the account's existing messages and serving configuration are known. Phase 3 remains blocked. Production remains unchanged.
+
+
+## 25. Scope correction — AdSense account and custom-domain timing — 2026-12-05
+
+**User-confirmed project sequence:** the AdSense account does not exist yet. The user intends to finish the website first, purchase a custom domain after the site is complete, and create the AdSense account after obtaining that domain.
+
+### Correct interpretation of the release gates
+
+- Do not ask for an AdSense dashboard screenshot or account evidence at this stage; there is no account to inspect.
+- AdSense account setup, Google-certified CMP selection/publication, account-level privacy messages, live ad delivery, and provider-side GA4/Google Ads diagnostics are **post-domain monetization tasks**. Track them under Phase 5 / domain launch readiness, not as blockers to Phase 2 technical SEO parity.
+- Do not install a CMP, alter consent code, weaken Preview/CI ad safeguards, or fabricate account settings before the account exists.
+- Preserve the existing consent-gated AdSense/analytics code and the current Privacy Policy until the real account configuration and applicable requirements can be checked.
+- Phase 2 may be accepted when its own technical rendering/SEO exit criteria pass. Monetization readiness remains a separate later gate.
+- Phase 3 content quality work may proceed once the remaining Phase 2 technical checks are passed or explicitly recorded as accepted limitations; it must not be held up by the future AdSense account.
+
+### Post-domain checklist
+
+A separate checklist is maintained in `docs/PHOTO_SIZE_DOMAIN_AND_ADSENSE_LAUNCH_CHECKLIST.md`. It covers custom-domain DNS/TLS/canonical migration, Search Console/Bing updates, AdSense application, CMP/privacy messages, and controlled live analytics/ad verification.
+
+**Production status:** unchanged. No custom domain purchase, account creation, production deployment, or promotion was performed.
+
+**Next exact action:** finish the remaining account-independent Phase 2 checks (including visual suitability review of the existing social-preview assets where accessible), then continue to Phase 3 content accuracy and usefulness. Keep the monetization checklist deferred until the user purchases the custom domain.
