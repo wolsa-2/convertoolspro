@@ -1747,3 +1747,61 @@ Do not try to disguise the bitmap font with minor scaling or claim premium typog
 5. Keep CSP enforcement and unrelated tool changes out of scope until this OG acceptance gate is closed.
 
 **Current result:** the old bitmap typography has been removed and the anti-aliased renderer builds successfully in both GitHub CI and Vercel Preview. The set is **not yet visually accepted** because pixel-level review of the newly generated Preview PNGs remains outstanding. Production remains untouched.
+
+
+## 48. Seven OG assets visually accepted; CI #934 fully passed — 2026-12-05
+
+**Final OG renderer commit:** `f67cf5b4c8f3e7f5db368814655a4d4bc2ce0b1a`  
+**CI:** #934 / run `47535166131` — SUCCESS  
+**Preview deployment:** `dpl_hCejLdUnRdTvbF226MU8ABK9njTE` — READY  
+**Preview URL:** https://photosize-9166xl1kq-wolsa-2s-projects.vercel.app/  
+**Production:** unchanged; deployment target remains `null`.
+
+### Visual QA — all seven PNGs inspected at native resolution
+
+All seven generated assets were fetched from the latest Preview and inspected as actual image pixels at 1277 × 630:
+
+- `photosize-home.png`
+- `image-compressor.png`
+- `image-resizer.png`
+- `image-cropper.png`
+- `image-converter.png`
+- `bulk-image-resizer.png`
+- `jpg-to-pdf.png`
+
+**Visual acceptance: PASS**
+- Anti-aliased Inter typography replaces the old 5×7 bitmap glyphs.
+- Brand wordmark, headings, subtitles and footer are crisp and legible.
+- Main headings are clearly separated from the illustration zone; no observed clipping or overlap.
+- Seven tool illustrations remain distinct and match their tool intent.
+- Dark-blue palette and contrast are consistent across the full set.
+- Compressor, resizer, cropper, converter, bulk-resizer and PDF illustrations all remain intact.
+
+### Asset delivery verification
+
+All seven assets returned HTTP 200 and `image/png`; each is exactly 1277 × 630. Cache policy on all seven: `public, max-age=31536000, immutable`.
+
+| Asset | Bytes | HTTP | Dimensions |
+|---|---:|---:|---:|
+| photosize-home.png | 497,916 | 200 | 1277 × 630 |
+| image-compressor.png | 487,283 | 200 | 1277 × 630 |
+| image-resizer.png | 489,742 | 200 | 1277 × 630 |
+| image-cropper.png | 489,956 | 200 | 1277 × 630 |
+| image-converter.png | 487,610 | 200 | 1277 × 630 |
+| bulk-image-resizer.png | 490,439 | 200 | 1277 × 630 |
+| jpg-to-pdf.png | 485,488 | 200 | 1277 × 630 |
+
+### CI #934 — every step passed
+
+- Dependency installation
+- Dependency security audit
+- TypeScript type check
+- Production build
+- Browser tooling installation
+- Image, PDF and QR browser smoke tests
+- Mobile Lighthouse audit
+- Job cleanup
+
+### Closure
+
+**OG typography renderer and seven-image asset set are accepted and complete on the working branch.** Do not rework this closed item unless a new defect is observed. Next roadmap work can proceed to the next outstanding account-independent Phase 2 verification task. No production deploy, merge, alias promotion or production configuration change was performed.
