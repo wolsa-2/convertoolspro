@@ -126,6 +126,7 @@ writeRoute('/', {
   '@context': 'https://schema.org',
   '@graph': [
     { '@type': 'WebSite', name: PHOTOSIZE_BRAND_PROFILE.name, url: PHOTOSIZE_BRAND_PROFILE.url, description: PHOTOSIZE_BRAND_PROFILE.description },
+    { '@type': 'WebApplication', name: PHOTOSIZE_BRAND_PROFILE.name, url: PHOTOSIZE_BRAND_PROFILE.url, description: PHOTOSIZE_BRAND_PROFILE.description, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     {
       '@type': 'Organization',
       name: PHOTOSIZE_BRAND_PROFILE.name,
@@ -159,6 +160,8 @@ for (const tool of tools) {
   const steps = [...detailedContent.matchAll(/<ol[^>]*>([\s\S]*?)<\/ol>/gi)].flatMap((match) => [...match[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/gi)].map((step) => step[1].replace(/<[^>]*>/g, ' ').trim())).slice(0, 6);
   const schemaGraph = [
     { '@type': page.schemaType || 'WebPage', name: title, description, url: baseUrl + route, isPartOf: { '@type': 'WebSite', name: 'PhotoSize', url: baseUrl } },
+    { '@type': 'WebApplication', name: tool.name, description, url: baseUrl + route, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+    { '@type': 'FAQPage', mainEntity: faqs.map((faq) => ({ '@type': 'Question', name: faq.question, acceptedAnswer: { '@type': 'Answer', text: faq.answer } })) },
     { '@type': 'BreadcrumbList', itemListElement: page.breadcrumbs.map((crumb, index) => ({ '@type': 'ListItem', position: index + 1, name: crumb.name, item: baseUrl + crumb.route })) },
   ];
   writeRoute(route, { title, description, image: page.ogImage }, toolBody, { '@context': 'https://schema.org', '@graph': schemaGraph });
