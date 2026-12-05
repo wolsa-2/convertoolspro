@@ -322,7 +322,7 @@ test('accepting optional cookies loads the configured GA4 and Google Ads destina
     'https://www.googletagmanager.com/gtag/js?id=G-E5M3FZVL7Q'
   );
   await expect.poll(() => page.evaluate(() => JSON.stringify(window.dataLayer || []))).toContain('G-E5M3FZVL7Q');
-  await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).dataLayer || []))).toContain('AW-16905142948');
+  await expect.poll(() => page.evaluate(() => JSON.stringify(window.dataLayer || []))).toContain('AW-16905142948');
 });
 
 test('a visitor can withdraw previously accepted optional consent from Cookie Settings', async ({ page }) => {
