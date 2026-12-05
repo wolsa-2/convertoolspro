@@ -313,8 +313,7 @@ test('accepting optional cookies loads the configured GA4 and Google Ads destina
   );
 
   await page.goto('/');
-  await page.evaluate(() => localStorage.removeItem('cookie-consent'));
-  await page.reload();
+  await page.getByRole('button', { name: 'Cookie Settings' }).click();
   await expect(page.getByRole('heading', { name: 'Cookie Policy' })).toBeVisible();
   await page.getByRole('button', { name: 'Accept All' }).click();
 
