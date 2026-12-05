@@ -2591,3 +2591,33 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 1. Visually inspect all four OG social-card PNGs for text fit, contrast, distinctiveness and social crop safety.
 2. Run actual mobile and desktop interactive QA for image selection, tool controls, generated output/download, touch behavior and navigation. CI smoke tests do not replace this.
 3. Recheck Vercel production deployment quota and deploy the approved branch only when Vercel accepts a production deployment.
+
+## 68. Fresh Preview route/SEO and production baseline verification — 2026-12-06
+
+### Exact-SHA Preview recheck
+
+- Reopened the READY Preview deployment `dpl_2ZfWBHTfqr1iNJPAgLRqxhEpdigz` for code-bearing commit `17139e7c45bb86b9ba547830b85bc1d57010e05e`.
+- Re-read the Preview sitemap and fetched all 17 listed routes. Every route returned HTTP 200 and contained a page-specific title, canonical URL matching the production host/path, meta description, one H1 and JSON-LD structured data.
+- The 17 routes comprised the homepage, blog index, six tools, four articles and five informational/legal pages.
+- Preview `/robots.txt` and `/sitemap.xml` both returned HTTP 200. The sitemap lists 17 URLs.
+- All four dedicated article social-card endpoints (`article-1.png`, `article-3.png`, `article-4.png`, `article-5.png`) and the tool social-card endpoint `image-cropper.png` returned HTTP 200 with `image/png` content type. Previously checked dimensions for the generated assets remain 1277 × 630.
+- The Preview response includes a Vercel `X-Robots-Tag: noindex` header; this is deployment-level Preview protection and must not be removed to make a Preview indexable. Page HTML retains the intended production canonical and `index, follow` metadata.
+
+### Production baseline comparison
+
+- The live `https://photosize.vercel.app/` and `/tool/image-cropper` returned HTTP 200 with expected page titles, `index, follow` metadata and canonical URLs on the production host.
+- Production `/robots.txt` and `/sitemap.xml` returned HTTP 200; the production sitemap currently lists 17 URLs.
+- Current production remains on deployment commit `b08bddd707b1db04940182d1dd84610a16dd20e1`; no release or alias change was made.
+
+### CI and QA status
+
+- CI #966 (run ID `47553032757`) for docs-only branch HEAD `b8b519cfd8316149b5e6abfe01b1f7fc7b96d7a1` passed all ten workflow steps, including security audit, typecheck, production build, image/PDF/QR smoke tests and Lighthouse mobile audit.
+- This route/SEO recheck is HTTP/HTML verification only. The web fetcher returns binary PNG bytes as non-rendered response text, so it does not establish visual quality of the social cards.
+- Real mobile/desktop interaction QA remains incomplete: file picker, processing controls, generated output/download, cropper touch gestures, responsive layout and navigation still need a real interactive browser/device session. Connected browser access was unavailable in this session.
+
+### Release gate
+
+1. Perform visual inspection of the four article cards and representative tool/home social cards in an image-capable viewer.
+2. Complete actual mobile and desktop interactive QA; record device/browser, viewport and outcomes.
+3. Recheck Vercel production deployment quota when the release gate is otherwise satisfied. The previously observed daily deployment limit was a Vercel 402; do not work around it by aliasing a Preview.
+4. Production remains unchanged until QA passes and Vercel accepts the approved production deployment.
