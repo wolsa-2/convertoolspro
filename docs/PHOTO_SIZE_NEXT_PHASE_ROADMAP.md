@@ -2273,3 +2273,41 @@ The current SEO page registry still sets all article `ogImage` values to `/og/ph
 2. Perform interactive visual QA at mobile and desktop breakpoints.
 3. Implement article-specific OG assets only after asset review, then verify rendered Open Graph tags on a fresh Preview.
 4. Direct GEO/AEO answer-engine checks remain pending; no AI answer visibility claims.
+
+
+## 58. Lighthouse review and article-specific OG implementation — 2026-12-05
+
+### Lighthouse artifact review (CI #949)
+
+- Downloaded and parsed the complete `lighthouse-results` artifact (artifact ID `15942633370`). It contains 16 mobile Lighthouse JSON reports covering the homepage, blog index, six tools, four articles and four informational/legal pages.
+- Category scores across those 16 local-build reports: Performance 96–99, Accessibility 100, Best Practices 100 and SEO 100.
+- Homepage Performance was 96; all other audited routes scored 98–99 for Performance.
+- Largest Contentful Paint ranged from 1.9–2.7 s; First Contentful Paint ranged from 1.5–1.6 s; Total Blocking Time was 0–10 ms; CLS was 0 across all reports.
+- These are Lighthouse lab measurements against the CI local production build, not production field data or real-user Core Web Vitals. Do not represent them as CrUX or live-user metrics.
+
+### Article-specific Open Graph implementation
+
+- Added dedicated build-generated article OG cards using the existing PhotoSize navy/blue social-card design system and existing Inter font bundle. Four assets are generated at the established 1277×630 dimensions:
+  - `/og/article-1.png` — JPG-to-PDF guide
+  - `/og/article-3.png` — reduce-image-size guide
+  - `/og/article-4.png` — government photo/signature guide
+  - `/og/article-5.png` — JPG-vs-PNG-vs-WebP guide
+- Updated `src/seo/pageRegistry.ts` so each article maps to its own ID-specific OG image; homepage and blog-index OG image mappings remain unchanged.
+- Added page-registry assertions that each published article maps to its dedicated OG path.
+- Added a prerender build guard that fails when a generated `/og/` image referenced by a route is missing from `dist`.
+- Existing OG/Twitter metadata renderer continues to emit absolute image URLs and the existing 1277×630 dimensions; the generated image paths are now article-specific.
+
+### CI / Preview verification status at this checkpoint
+
+- Latest code commit: `dc93bc041ebea7e523032891447baa136446900c` on `seo/unified-five-layer-architecture`.
+- CI #955 (run ID `47546210451`) is in progress. Dependency security audit, TypeScript check, production build and image/PDF/QR browser smoke tests have passed; mobile Lighthouse step is still running. Do not mark this CI run passed until its final conclusion is successful.
+- The previous CI #951–#954 runs were cancelled by the newer commits and are not validation evidence for the final code commit.
+- No Vercel deployment for exact commit `dc93bc041ebea7e523032891447baa136446900c` was present in the deployment listing at this check. No Preview metadata or live social crawler output has yet been verified for the new OG assets.
+- No production deployment, merge, alias promotion or production configuration change was performed.
+
+### Remaining verification
+
+1. Confirm CI #955 completes successfully on the exact latest code commit.
+2. Obtain a Vercel Preview for that exact commit and verify each article's rendered `og:image`, `twitter:image`, absolute URL, HTTP 200 response, PNG content type and 1277×630 dimensions.
+3. Inspect the four generated social-card images visually for text fit, visual differentiation and mobile/social crop safety.
+4. Continue interactive visual QA and direct GEO/AEO checks; no completion claim until performed.
