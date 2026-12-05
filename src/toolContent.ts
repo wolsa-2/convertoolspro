@@ -87,28 +87,23 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
   ],
   "image-resizer": [
     { question: "Can I resize in pixels, centimetres and inches?", answer: "Yes. Choose PX, CM or IN. For centimetres and inches, the DPI setting is used to calculate pixel dimensions." },
-    { question: "What are the image and output limits?", answer: "Each input image can be up to 25 MB and 40 megapixels. Export dimensions are limited to 12,000 pixels per side and 40 megapixels total." },
     { question: "Can I keep the original aspect ratio?", answer: "Yes. Keep the aspect-ratio control enabled to preserve proportions. Turn it off only if you intentionally want to stretch the image." },
     { question: "Does the exported file contain print DPI metadata?", answer: "No. DPI is used for the CM and IN to pixel calculation; the tool does not currently write print-DPI metadata into the exported image." },
-    { question: "Which formats are supported?", answer: "The resizer accepts JPG/JPEG, PNG and WebP and can export JPG, PNG or WebP." },
-    { question: "How does target file size work?", answer: "For JPG and WebP, enter a target size and the resizer makes several encoding attempts. This is best-effort, not an exact guarantee. PNG does not support target-size matching." },
+    { question: "Which formats are supported?", answer: "The resizer accepts JPG/JPEG, PNG and WebP and can export JPG, PNG or WebP. Inputs are limited to 25 MB and 40 megapixels; output is limited to 12,000 pixels per side and 40 megapixels. Target-size matching is best-effort for JPG and WebP only; PNG does not support it." },
     { question: "Will enlarging a small image improve its quality?", answer: "No. Upscaling adds pixels but cannot restore details that were not present in the original image." }
   ],
   "image-cropper": [
     { question: "Can I crop with my finger on a phone?", answer: "Yes. The crop selection supports touch interaction on compatible mobile browsers, as well as mouse input on desktop." },
-    { question: "What are the image and output limits?", answer: "Each input image can be up to 25 MB and 40 megapixels. Export dimensions are limited to 12,000 pixels per side and 40 megapixels total." },
     { question: "Can I move and resize the crop area?", answer: "Yes. Draw a selection, move it and adjust its size with the visible corner and edge handles." },
     { question: "Will cropping change my original image?", answer: "No. The cropper creates a new output file. Your original file on the device is not overwritten." },
-    { question: "Which formats can I use?", answer: "The cropper accepts JPG/JPEG, PNG and WebP. The exported crop keeps the source image's format." },
+    { question: "Which formats can I use?", answer: "The cropper accepts JPG/JPEG, PNG and WebP. The exported crop keeps the source image's format. Inputs are limited to 25 MB and 40 megapixels; output is limited to 12,000 pixels per side and 40 megapixels." },
     { question: "Can I keep the crop proportions?", answer: "Yes. Use the aspect-ratio preserve option. Stretch mode is available when you intentionally need exact dimensions that do not match the crop ratio." }
   ],
   "image-converter": [
-    { question: "Which image formats can I convert?", answer: "The converter accepts JPG/JPEG, PNG and WebP and can export those same three formats." },
-    { question: "What are the input limits?", answer: "The converter processes one image per run. Each input can be up to 25 MB and 40 megapixels." },
+    { question: "Which image formats can I convert?", answer: "The converter accepts JPG/JPEG, PNG and WebP and can export those same three formats. It processes one image per run, with a 25 MB and 40-megapixel input limit." },
     { question: "Does renaming a JPG file to PNG convert it?", answer: "No. Renaming changes only the filename. The converter creates new image data encoded in the selected output format." },
     { question: "Will a transparent image stay transparent?", answer: "PNG and WebP can preserve transparency. JPG does not support transparency, so transparent areas are filled with white." },
-    { question: "Can I convert multiple files at once?", answer: "The current converter processes one image per run. Use the separate Bulk Image Resizer for supported multi-image resizing." },
-    { question: "Can I set a target file size?", answer: "For JPG and WebP, enter a target size and the converter makes several encoding attempts to reach or get below it. This is best-effort, not an exact guarantee. PNG does not support target-size matching." },
+    { question: "Can I convert multiple files at once?", answer: "The current converter processes one image per run. Use the separate Bulk Image Resizer for supported multi-image resizing. Target-size matching is best-effort for JPG and WebP; PNG does not support it." },
     { question: "Are images uploaded to a server?", answer: "No. Conversion uses browser-side image processing. The selected image is not intentionally uploaded to PhotoSize's application servers." }
   ],
   "bulk-image-resizer": [
@@ -116,7 +111,6 @@ export const TOOLS_FAQ: Record<string, FAQItem[]> = {
     { question: "How do I download the resized images?", answer: "The processed files are packaged into one ZIP archive. Download and extract it using your device's file manager." },
     { question: "Can I resize different image formats together?", answer: "Yes. A batch can include JPG/JPEG, PNG and WebP files." },
     { question: "Will every output have identical dimensions?", answer: "The same maximum width and height are applied to each file. With aspect ratio preserved, portrait and landscape outputs can have different final dimensions." },
-    { question: "Does target file size apply to the whole ZIP?", answer: "No. For JPG and WebP, the target is applied separately to each image; it is not a target for the combined ZIP archive. PNG does not support target-size matching." },
     { question: "Are my selected files uploaded?", answer: "No. Image processing and ZIP creation happen in your browser. The files are not intentionally uploaded to PhotoSize's application servers." }
   ],
   "jpg-to-pdf": [
