@@ -856,3 +856,42 @@ The latest route, metadata, schema-presence, JSON validity and CI checks are gre
 **Phase 2 update:** the internal-link crawl gate is now satisfied for the discovered same-origin anchors on this Preview snapshot. Social-preview artwork review and consent/CMP/AdSense runtime/account verification remain open. Phase 2 remains IN PROGRESS; production remains unchanged.
 
 **Next exact action:** inspect the seven OG PNG assets for actual HTTP response, dimensions and visual suitability; then continue the account-level CMP and controlled AdSense runtime checks. Do not start Phase 3 yet.
+
+
+## 24. OG dimension fix, final CI #890 and consent implementation review — 2026-12-05
+
+**Implementation commit:** `e2428fe9d64e26caadfb62d7f64c27aa518182fc`  
+**CI:** [Quality Checks Run #890](https://github.com/wolsa-2/convertoolspro/actions/runs/47508981181) — **SUCCESS**. Dependency audit, TypeScript, production build, browser smoke tests and Lighthouse mobile audit all passed.  
+**Preview:** https://photosize-p4zh65hck-wolsa-2s-projects.vercel.app/ — Vercel state **READY**.  
+**Production:** untouched; no promotion/deployment.
+
+### Open Graph image dimensions corrected and regression-tested
+
+- Production's seven PNG OG assets were fetched and their PNG IHDR dimensions verified: all are **1277 × 630**.
+- Corrected `og:image:width` from 1200 to 1277 in `scripts/prerender-seo.mjs` and `index.html`; height remains 630.
+- Added Playwright assertions for 1277 × 630 on homepage and representative tool, article and legal prerendered routes.
+- Latest Preview checks on homepage, Image Resizer and a blog article all show `og:image:width=1277`, `og:image:height=630`, `og:image:type=image/png`; routes return HTTP 200.
+- All seven source assets remain unchanged.
+
+### Article social image finding
+
+Article routes currently use the shared homepage OG asset. This is explicitly documented in `src/seo/pageRegistry.ts` as intentional until per-article OG assets are introduced. It is not a broken URL or metadata mismatch. Per-article social cards are a future content/design task, not a blocker for the current technical rendering gate; do not silently invent or substitute images.
+
+### Consent, Analytics and AdSense code review
+
+Reviewed `src/App.tsx`, `src/components/AdUnit.tsx` and `src/content.ts`:
+- GA4 (`G-E5M3FZVL7Q`) and Google Ads (`AW-16905142948`) configuration is initialized only when `cookie-consent=accepted`; the Google tag loader is injected only in that state.
+- AdSense component requires production mode, ads not disabled, a numeric slot, and accepted consent before loading the shared AdSense script; loading is deferred until the ad approaches the viewport.
+- Reject and accept actions persist the choice and reload the page; Cookie Settings can reopen the notice.
+- Privacy Policy currently describes this basic custom preference control and expressly says it is not a substitute for a certified consent platform where one is required.
+- CI and Preview cannot prove real ad requests or live GA4/Google Ads delivery. CI uses `VITE_DISABLE_ADS=true`; the AdSense component also blocks non-production Preview via `import.meta.env.PROD`. Do not weaken these safeguards just to force ad rendering on Preview.
+
+### Phase 2 acceptance status
+
+Technical route/schema/metadata and same-origin crawl checks are green; Run #890 is fully successful. Phase 2 remains **OPEN** for account-level and live integration evidence:
+1. Inspect AdSense > Privacy & messaging for published European regulations (certified CMP/TCF) and applicable US state privacy messages. This account state cannot be inspected from repository code. User-provided screenshot or direct account evidence is required.
+2. Verify live AdSense configuration and consent-mode behaviour through a controlled, policy-compliant process. Do not click ads or generate invalid traffic. Preview cannot render production-gated AdSense.
+3. Verify live GA4/Google Ads delivery and consent withdrawal with appropriate test diagnostics; current automated tests prove gating/configuration only, not provider-side event receipt.
+4. Confirm the actual published CMP and consent settings, then reconcile Privacy Policy and banner copy with the real configuration.
+
+**Next action:** request the AdSense Privacy & messaging screen evidence before making CMP changes. Do not install a second CMP or change consent architecture until the account's existing messages and serving configuration are known. Phase 3 remains blocked. Production remains unchanged.
