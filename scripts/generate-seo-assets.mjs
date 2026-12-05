@@ -128,6 +128,35 @@ function makeArtwork(width, height, lines, subtitle, iconOnly = false, kind = 'h
       fillRect(ctx, x + 31, y + 22, 15, 34, [142, 196, 239, 255]);
     }
     fillRect(ctx, 894, 420, 218, 8, accent);
+  } else if (kind === 'government') {
+    // Government-form guide: neutral photo frame plus a separate signature specimen.
+    fillRect(ctx, 866, 164, 154, 190, [225, 239, 255, 255]);
+    fillRect(ctx, 882, 180, 122, 158, [72, 125, 180, 255]);
+    ctx.fillStyle = '#dbeafe';
+    ctx.beginPath(); ctx.arc(943, 228, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(943, 300, 48, 30, 0, Math.PI, Math.PI * 2); ctx.fill();
+    fillRect(ctx, 1040, 164, 118, 190, [245, 248, 255, 255]);
+    fillRect(ctx, 1056, 182, 86, 4, [100, 143, 190, 255]);
+    fillRect(ctx, 1056, 198, 62, 4, [100, 143, 190, 255]);
+    ctx.strokeStyle = '#2f6fa8'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(1054, 286); ctx.bezierCurveTo(1070, 246, 1082, 322, 1098, 278); ctx.bezierCurveTo(1110, 248, 1120, 310, 1140, 270); ctx.stroke();
+    fillRect(ctx, 1056, 326, 86, 3, [100, 143, 190, 255]);
+  } else if (kind === 'formats') {
+    const tiles = [
+      { x: 870, label: 'JPG', colour: [56, 132, 195, 255] },
+      { x: 978, label: 'PNG', colour: [37, 145, 137, 255] },
+      { x: 1086, label: 'WEBP', colour: [106, 111, 199, 255] }
+    ];
+    for (const tile of tiles) {
+      fillRect(ctx, tile.x, 206, 92, 142, [235, 243, 252, 255]);
+      fillRect(ctx, tile.x + 10, 216, 72, 72, tile.colour);
+      fillRect(ctx, tile.x + 22, 250, 48, 5, white);
+      fillRect(ctx, tile.x + 22, 264, 34, 5, white);
+      ctx.fillStyle = '#0b1d3b';
+      ctx.font = '700 16px "Inter"';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(tile.label, tile.x + 46, 320);
+    }
   } else if (kind === 'pdf') {
     fillRect(ctx, 925, 172, 164, 220, [245, 248, 255, 255]);
     fillRect(ctx, 925, 172, 164, 58, [220, 55, 67, 255]);
@@ -186,7 +215,11 @@ const images = [
   ['image-cropper.png', ['IMAGE', 'CROPPER'], 'Frame the exact area you want.', 'cropper'],
   ['image-converter.png', ['IMAGE', 'CONVERTER'], 'Change formats in a few clicks.', 'converter'],
   ['bulk-image-resizer.png', ['BULK IMAGE', 'RESIZER'], 'Resize multiple images together.', 'bulk'],
-  ['jpg-to-pdf.png', ['IMAGE TO', 'PDF'], 'Turn images into a clean PDF.', 'pdf']
+  ['jpg-to-pdf.png', ['IMAGE TO', 'PDF'], 'Turn images into a clean PDF.', 'pdf'],
+  ['article-jpg-to-pdf.png', ['JPG TO PDF', 'STEP BY STEP'], 'Arrange photos and check every PDF page.', 'pdf'],
+  ['article-reduce-image-size.png', ['REDUCE IMAGE', 'FILE SIZE'], 'Choose dimensions and compression carefully.', 'compressor'],
+  ['article-government-photo-signature.png', ['PHOTO AND', 'SIGNATURE RULES'], 'Check the exact government application route.', 'government'],
+  ['article-jpg-png-webp.png', ['JPG VS PNG', 'VS WEBP'], 'Compare image formats for the right workflow.', 'formats']
 ];
 for (const [filename, lines, subtitle, kind] of images) {
   writePng(path.join(ogDir, filename), makeArtwork(1277, 630, lines, subtitle, false, kind));
