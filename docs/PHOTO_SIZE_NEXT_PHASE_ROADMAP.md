@@ -2527,3 +2527,32 @@ All four article routes returned HTTP 200. Both `og:image:alt` and `twitter:imag
 2. Visually inspect all four social-card PNGs using an image-capable viewer; verify title fit, contrast, crop safety and distinctiveness.
 3. Run mobile and desktop interactive checks on the READY Preview, including upload selection, tool controls, output/download and navigation.
 4. Keep production unchanged until explicit approval.
+
+
+## 66. CI #964 and full Preview route smoke check — 2026-12-05
+
+### CI #964 — passed
+
+- GitHub Actions run #964 (run ID `47550241642`) completed successfully for exact commit `42ee3bf7841d22209c3b63dc75d180be68c34ad1`.
+- TypeScript and production build workflow job passed.
+
+### Exact-SHA Preview — READY
+
+- Vercel Preview deployment `dpl_3uFyNEFiDWDVCdYe6w1U3DAY8ACk` is READY for exact commit `42ee3bf7841d22209c3b63dc75d180be68c34ad1`.
+- Preview URL: `https://photosize-ca94tmwa5-wolsa-2s-projects.vercel.app`.
+- This is a Preview deployment only; production alias and production website remain unchanged.
+
+### Full route and asset HTTP smoke check
+
+- Homepage, blog index, all six tool pages, all four published article pages and all five informational/legal pages returned HTTP 200 (17 routes total).
+- Checked page titles and H1 output on the homepage, blog index, six tool pages, four articles and five informational/legal pages; expected page-specific titles/H1s were rendered.
+- `/sitemap.xml` and `/robots.txt` both returned HTTP 200.
+- All four article social-card PNG endpoints (`article-1`, `article-3`, `article-4`, `article-5`) returned HTTP 200. Previously verified PNG MIME type and 1277 × 630 dimensions remain applicable to these unchanged assets.
+- This is an HTTP/HTML smoke test, not visual inspection or interactive functional QA.
+
+### Remaining work
+
+1. Visually inspect the four OG PNGs for title fit, contrast, differentiation and social crop safety.
+2. Complete mobile and desktop interactive QA for image selection, tool controls, output/download, touch behavior and navigation.
+3. Recheck production deployment availability only after Vercel's daily deployment limit resets or the plan limit is resolved; do not point production at a Preview deployment.
+4. Keep production unchanged until a production deployment is available and the user explicitly approves it.
