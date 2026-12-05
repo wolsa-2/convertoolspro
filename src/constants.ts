@@ -13,7 +13,7 @@ export interface Tool {
 }
 
 export const TOOLS: Tool[] = [
-  { id: 'image-compressor', name: 'Compress Image', description: 'Compress JPG, PNG and WebP images online in your browser. Adjust quality and download the result.', category: 'Image', icon: Minimize2, image: '/image-compressor.png.jpg' },
+  { id: 'image-compressor', name: 'Compress Image', description: 'Compress JPG, PNG and WebP images in your browser. Choose an output format and optionally set a target file size for JPG or WebP.', category: 'Image', icon: Minimize2, image: '/image-compressor.png.jpg' },
   { id: 'image-resizer', name: 'Resize Image', description: 'Resize images in pixels, centimetres or inches. Set DPI and preserve the original aspect ratio.', category: 'Image', icon: Scaling, image: '/image-resizer.png.jpg' },
   { id: 'image-cropper', name: 'Crop Image', description: 'Crop images online with manual mouse or touch selection, adjustable handles and custom output dimensions.', category: 'Image', icon: Crop, image: '/image-cropper.png.jpg' },
   { id: 'image-converter', name: 'Convert Image', description: 'Convert images between JPG, PNG and WebP formats with browser-based processing.', category: 'Image', icon: RefreshCw, image: '/image-converter.png.jpg' },
