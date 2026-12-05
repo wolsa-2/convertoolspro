@@ -196,6 +196,6 @@ const images = [
   ['jpg-to-pdf.png', ['IMAGE TO PDF']]
 ];
 for (const [filename, lines] of images) {
-  writePng(path.join(ogDir, filename), makeArtwork(1200, 630, lines, 'SIMPLE TOOLS FOR YOUR IMAGE WORKFLOW'));
+  writePng(path.join(ogDir, filename), makeArtwork(1277, 630, lines, 'SIMPLE TOOLS FOR YOUR IMAGE WORKFLOW'));
 }
-console.log('Generated PhotoSize PNG favicons and 1200x630 social images.');
+console.log('Generated PhotoSize PNG favicons and 1277x630 social images.');
