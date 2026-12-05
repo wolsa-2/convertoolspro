@@ -21,7 +21,7 @@ function fillRect(ctx, x, y, w, h, colour) {
 function drawText(ctx, value, x, y, scale, colour) {
   const fontSize = scale >= 6 ? 66 : scale === 5 ? 46 : scale === 4 ? 30 : scale === 3 ? 22 : 14;
   ctx.fillStyle = `rgba(${colour[0]}, ${colour[1]}, ${colour[2]}, ${(colour[3] ?? 255) / 255})`;
-  ctx.font = `700 ${fontSize}px "Inter"`;
+  ctx.font = `${scale >= 4 ? 700 : 400} ${fontSize}px "Inter"`;
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   ctx.fillText(value.toUpperCase(), x, y);
