@@ -12,9 +12,11 @@
         "http://localhost:4173/tool/jpg-to-pdf",
         "http://localhost:4173/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide",
         "http://localhost:4173/blog/how-to-reduce-image-file-size-without-guessing",
+        "http://localhost:4173/blog/photo-and-signature-sizes-for-passport-aadhaar-pan-and-ssc-forms",
+        "http://localhost:4173/blog/jpg-vs-png-vs-webp-which-image-format-should-you-use",
         "http://localhost:4173/about",
         "http://localhost:4173/contact",
-        "http://localhost:4173/privacy",
+        "http://localhost:4173/privacy-policy",
         "http://localhost:4173/terms",
         "http://localhost:4173/disclaimer"
       ],
