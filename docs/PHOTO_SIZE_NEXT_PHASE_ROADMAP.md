@@ -498,7 +498,6 @@ GitHub Actions run **47415348557 (run 854) completed successfully**:
 
 The 15-report Lighthouse configuration did not cover every sitemap URL: it omitted two articles and used the legacy `/privacy` alias instead of canonical `/privacy-policy`. This is a coverage gap, not a failed audit.
 ### Corrective improvement
-
 Commit `ebdfdf3f17b44c954f706ef8339b9986db5a0f7f` updates `.lighthouserc.json` to:
 - Include both previously omitted articles: passport/signature size guide and JPG-vs-PNG-vs-WebP guide.
 - Audit the canonical `/privacy-policy` URL instead of the legacy `/privacy` alias.
@@ -998,7 +997,6 @@ Account-level AdSense/CMP/TCF and live analytics/ad delivery checks remain defer
 
 ### Tool-page factual corrections
 The six tool pages were checked against the current implementation, including input/output limits, formats, target-size behavior and local processing.
-
 - **Image Compressor:** removed copy implying a user-adjustable quality slider. The current UI offers output-format selection and an optional target file size. Target-size matching is best-effort for JPG/WebP; PNG does not support it.
 - **Image Resizer:** documented the 25 MB / 40 MP input limits, 12,000 px per-side / 40 MP output limits, and best-effort JPG/WebP target-size behavior. CM/inch values are converted to pixels using DPI; exported DPI metadata is not written.
 - **Image Cropper:** corrected the FAQ to say the crop keeps the source format; there is no output-format selector. Documented input and output limits.
@@ -1482,3 +1480,41 @@ Do not close the upload accessibility item until CI #925 finishes and the live P
 - **Preview:** latest deployment READY.
 - **Production:** unchanged; approval gate remains closed.
 - **Remaining work:** continue Phase 4 manual mobile workflow/touch/keyboard QA, retrieve and visually inspect the seven actual OG PNGs through a reliable supported path, and perform read-only production TLS/headers/redirect checks when a network path can expose the real response headers. Preserve current design and all tool behaviour; do not deploy or promote production.
+
+## 42. CI #926 completed successfully; latest Preview re-confirmed — 2026-12-05
+
+**Working branch:** `seo/unified-five-layer-architecture`  
+**Latest documentation commit:** `bf89d1017e16ed1223715c517e9e045b57c1a354`  
+**Latest branch Preview:** https://photosize-hwlas743g-wolsa-2s-projects.vercel.app/ — **READY**  
+**Preview deployment:** `dpl_EVmgkfdAafd54i4wfM9rTZ9eKh5v`  
+**CI:** [Quality Checks #926](https://github.com/wolsa-2/convertoolspro/actions/runs/47531455741) — **SUCCESS**, run ID `47531455741`.  
+**Production:** unchanged; latest production deployment remains `dpl_7LacNRwGbFhCXZARswTmnsS4tgGe` on commit `b08bddd707b1db04940182d1dd84610a16dd20e1`. No production deployment, alias assignment, merge or promotion was performed.
+
+### CI #926 final results
+
+All 10 workflow steps completed successfully:
+1. Dependency security audit.
+2. TypeScript type check.
+3. Production build.
+4. Browser smoke-test tooling installation.
+5. Image, PDF and QR browser smoke tests.
+6. Mobile Lighthouse audit against the built Preview.
+7. Workflow cleanup and completion steps.
+
+The Lighthouse step is now complete with a successful conclusion. This closes the outstanding CI #926 gate; it does not replace hands-on touch, assistive-technology or real sample-file QA.
+
+### Latest Preview / release boundary
+
+- Vercel confirms the latest branch Preview for commit `bf89d1017e16ed1223715c517e9e045b57c1a354` is **READY**.
+- The Preview is a documentation-only checkpoint following the already verified code commit; no application source or design was changed in this continuation.
+- Production remains on the previously recorded baseline deployment and commit. The production approval gate remains closed.
+
+### Remaining Phase 4 acceptance work
+
+1. Hands-on mobile upload workflow: file picker, drag/drop where supported, processing, error handling and download for representative formats.
+2. Cropper pointer/touch drag, pinch/scroll coexistence and keyboard accessibility using a safe synthetic sample image.
+3. Pixel-level visual inspection of the seven OG PNG assets; do not modify artwork based on metadata alone.
+4. Read-only live verification of production TLS certificate chain, response headers and redirects for canonical and legacy hosts. Repository header/redirect configuration is not a substitute for observing actual HTTP responses.
+5. Record actual test evidence and any defects before considering Phase 4 complete.
+
+No production changes or design changes were made. Preserve existing functionality and design. Do not deploy, merge, assign production aliases or promote a release without explicit user approval.
