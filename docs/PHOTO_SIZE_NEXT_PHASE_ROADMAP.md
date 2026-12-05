@@ -2233,3 +2233,43 @@ The first rendered HTML inspection exposed an extra escaped newline sequence imm
 - No source content or UI code was changed in this audit. No production deployment, merge, alias promotion or production configuration change was performed.
 
 **Status:** Four-article source/content inventory and Preview route/link checks complete. Next: assess per-article OG image requirements and run a separate visual QA pass; only make content edits where a concrete factual or usability issue is established.
+
+
+## 57. CI #949 completion and article OG asset assessment — 2026-12-05
+
+### CI / Preview state
+
+- CI #949 completed successfully on commit `4c164dd2b40f1c2977cf56f1f3e353ccaaf05f75`.
+- Passed steps: dependency security audit, TypeScript type check, production build, image/PDF/QR browser smoke tests, and mobile Lighthouse audit.
+- Lighthouse result artifact is available as GitHub Actions artifact `lighthouse-results` (artifact ID `15942633370`); its detailed scores have not yet been extracted or reviewed. Therefore this record does not claim a particular Lighthouse score.
+- Vercel deployment listing for the exact documentation-only commit returned no deployment. Latest code Preview remains READY at `https://photosize-do63d4l8i-wolsa-2s-projects.vercel.app/`, commit `b6d30586b15d29be9842c53e772e96e019afc2ab`. The latest source code is unchanged by the docs-only commit, but exact-SHA Preview is not available.
+- No production action was taken.
+
+### Article OG image inventory
+
+Current article image assets from `src/blogData.ts`:
+
+| Article | Featured image | Asset dimensions / finding |
+|---|---|---|
+| JPG to PDF | `/blog/jpg-to-pdf-guide.svg` | Dedicated article visual, SVG declares 1200×675 |
+| Reduce image size | `/blog/reduce-image-file-size.svg` | Dedicated article visual, SVG declares 1200×675 |
+| Government photo/signature | `/photosize-brand-hero.svg` | Shared generic brand hero, SVG declares 1600×900 |
+| JPG vs PNG vs WebP | `/photosize-brand-hero.svg` | Same shared generic brand hero |
+
+The current SEO page registry still sets all article `ogImage` values to `/og/photosize-home.png`. This is consistent with the existing deliberate fallback comment and should not be changed casually.
+
+### Decision
+
+- The first two articles already have dedicated featured visuals, but they are 16:9 (1200×675), not the conventional 1200×630 Open Graph canvas.
+- The latter two articles share a generic brand hero and would benefit most from distinct article-specific social cards.
+- Do not simply point all OG metadata at featured images without checking the actual social-crawler output, dimensions, absolute URL and image accessibility.
+- Recommended next implementation: prepare two distinct 1200×630 OG cards for the government photo/signature guide and JPG-vs-PNG-vs-WebP guide; assess whether to crop/adapt the first two existing article visuals to 1200×630 or preserve the existing homepage fallback until verified. Keep the homepage and blog-index OG images unchanged.
+- Before changing `pageRegistry.ts`, inspect the metadata rendering and add/adjust tests so every article OG URL is absolute, resolves HTTP 200, has the expected dimensions and maps to the correct article.
+- No image assets or source code changed during this assessment.
+
+### Remaining verification
+
+1. Extract and record actual mobile Lighthouse metrics from artifact `15942633370` (do not infer scores from CI success).
+2. Perform interactive visual QA at mobile and desktop breakpoints.
+3. Implement article-specific OG assets only after asset review, then verify rendered Open Graph tags on a fresh Preview.
+4. Direct GEO/AEO answer-engine checks remain pending; no AI answer visibility claims.
