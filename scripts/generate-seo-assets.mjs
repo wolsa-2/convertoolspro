@@ -216,10 +216,10 @@ const images = [
   ['image-converter.png', ['IMAGE', 'CONVERTER'], 'Change formats in a few clicks.', 'converter'],
   ['bulk-image-resizer.png', ['BULK IMAGE', 'RESIZER'], 'Resize multiple images together.', 'bulk'],
   ['jpg-to-pdf.png', ['IMAGE TO', 'PDF'], 'Turn images into a clean PDF.', 'pdf'],
-  ['article-jpg-to-pdf.png', ['JPG TO PDF', 'STEP BY STEP'], 'Arrange photos and check every PDF page.', 'pdf'],
-  ['article-reduce-image-size.png', ['REDUCE IMAGE', 'FILE SIZE'], 'Choose dimensions and compression carefully.', 'compressor'],
-  ['article-government-photo-signature.png', ['PHOTO AND', 'SIGNATURE RULES'], 'Check the exact government application route.', 'government'],
-  ['article-jpg-png-webp.png', ['JPG VS PNG', 'VS WEBP'], 'Compare image formats for the right workflow.', 'formats']
+  ['article-1.png', ['JPG TO PDF', 'STEP BY STEP'], 'Arrange photos and check every PDF page.', 'pdf'],
+  ['article-3.png', ['REDUCE IMAGE', 'FILE SIZE'], 'Choose dimensions and compression carefully.', 'compressor'],
+  ['article-4.png', ['PHOTO AND', 'SIGNATURE RULES'], 'Check the exact government application route.', 'government'],
+  ['article-5.png', ['JPG VS PNG', 'VS WEBP'], 'Compare image formats for the right workflow.', 'formats']
 ];
 for (const [filename, lines, subtitle, kind] of images) {
   writePng(path.join(ogDir, filename), makeArtwork(1277, 630, lines, subtitle, false, kind));
