@@ -181,3 +181,66 @@ test('hydrated tool pages keep Related Tools above the long SEO content section'
     expect(order & 4).toBeTruthy();
   }
 });
+
+
+test('prerendered JSON-LD semantics match each page type and visible identity', async ({ page }) => {
+  const articleRoutes = routes.filter((route) => route.path.startsWith('/blog/'));
+
+  for (const route of routes) {
+    const prerenderPath = route.path === '/'
+      ? path.join(process.cwd(), 'dist', 'index.html')
+      : path.join(process.cwd(), 'dist', route.path.slice(1), 'index.html');
+    const html = await readFile(prerenderPath, 'utf8');
+    const result = await page.evaluate((source) => {
+      const doc = new DOMParser().parseFromString(source, 'text/html');
+      const schemaText = doc.querySelector('script#photosize-static-schema[type="application/ld+json"]')?.textContent || '';
+      const schema = JSON.parse(schemaText);
+      const nodes = Array.isArray(schema['@graph']) ? schema['@graph'] : [schema];
+      return {
+        schema,
+        types: nodes.map((node) => node['@type']),
+        heading: doc.querySelector('[data-seo-prerender="true"] h1')?.textContent?.replace(/\\s+/g, ' ').trim() || '',
+        title: doc.title,
+        description: doc.querySelector('meta[name="description"]')?.getAttribute('content') || '',
+        canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+      };
+    }, html);
+
+    expect(result.schema['@context'], route.path).toBe('https://schema.org');
+    expect(result.heading, route.path).not.toBe('');
+    expect(result.canonical, route.path).toBe('https://photosize.vercel.app' + route.path);
+
+    if (route.path === '/') {
+      expect(result.types).toEqual(expect.arrayContaining(['WebSite', 'Organization', 'WebPage']));
+      const organization = result.schema['@graph'].find((node) => node['@type'] === 'Organization');
+      expect(organization.name).toBe('PhotoSize');
+      expect(organization.url).toBe('https://photosize.vercel.app');
+    } else if (route.path === '/blog') {
+      expect(result.types).toContain('Blog');
+      expect(result.schema.blogPost).toHaveLength(articleRoutes.length);
+      expect(result.schema.blogPost.map((post) => post.url).sort()).toEqual(
+        articleRoutes.map((article) => 'https://photosize.vercel.app' + article.path).sort()
+      );
+    } else if (route.path.startsWith('/tool/')) {
+      expect(result.types).toEqual(expect.arrayContaining(['WebPage', 'BreadcrumbList']));
+      const breadcrumb = result.schema['@graph'].find((node) => node['@type'] === 'BreadcrumbList');
+      expect(breadcrumb.itemListElement.length).toBeGreaterThanOrEqual(2);
+      expect(breadcrumb.itemListElement.at(-1).item).toBe(result.canonical);
+    } else if (route.path.startsWith('/blog/')) {
+      expect(result.types).toContain('Article');
+      const article = result.schema;
+      expect(article.headline).toBe(result.heading);
+      expect(article.description).toBe(result.description);
+      expect(article.mainEntityOfPage).toBe(result.canonical);
+      expect(article.publisher.name).toBe('PhotoSize');
+      expect(article.author.name).toBeTruthy();
+      expect(Number.isNaN(Date.parse(article.datePublished))).toBeFalsy();
+      expect(Number.isNaN(Date.parse(article.dateModified))).toBeFalsy();
+    } else {
+      expect(result.types).toContain('WebPage');
+      expect(result.schema.url).toBe(result.canonical);
+      expect(result.schema.name).toBe(result.title);
+      expect(result.schema.description).toBe(result.description);
+    }
+  }
+});
