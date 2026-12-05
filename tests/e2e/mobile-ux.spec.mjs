@@ -57,6 +57,7 @@ test('mobile cropper supports touch drag and downloads the cropped image', async
   await expect(page.getByText('1 image selected')).toBeVisible();
   const cropArea = page.locator('[aria-label^="Selected crop area"]');
   await expect(cropArea).toBeVisible();
+  await cropArea.scrollIntoViewIfNeeded();
   const before = await cropArea.evaluate((element) => element.style.left);
   const bounds = await cropArea.boundingBox();
   expect(bounds).not.toBeNull();
