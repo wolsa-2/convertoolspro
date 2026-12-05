@@ -483,3 +483,34 @@ The implementation commit `2be4eb7` has successful CI run `47406541746` (10/10 w
 - Production remains unchanged.
 
 **Next exact action:** Wait for run `47415142827` to complete. If the new anchor crawl fails, inspect the exact failing destination and correct either the actual broken link or the test classification only when evidence supports it. Re-run CI and confirm the latest Preview is READY before marking this regression test accepted. Phase 2 remains IN PROGRESS.
+
+
+## 14. CI 854 accepted; Lighthouse coverage expanded — 2026-12-05
+
+### Verified completion on commit `4818662c36671a438c402a3e363c2c26d3b0c583`
+
+GitHub Actions run **47415348557 (run 854) completed successfully**:
+- npm dependency audit: 0 vulnerabilities.
+- TypeScript/lint: passed.
+- Production build and SEO registry validation: passed; registry validates 18 routes (including the non-sitemap 404 route), while sitemap correctly contains 17 indexable URLs.
+- Playwright: **33 passed (20.2s)**. This includes hydration/SEO parity tests for all 17 registered sitemap routes, the all-page same-origin anchor destination test, tool Related Tools placement checks, and existing image/PDF/QR browser smoke tests.
+- Lighthouse CI completed successfully and generated 15 reports in this run.
+
+The 15-report Lighthouse configuration did not cover every sitemap URL: it omitted two articles and used the legacy `/privacy` alias instead of canonical `/privacy-policy`. This is a coverage gap, not a failed audit.
+
+### Corrective improvement
+
+Commit `ebdfdf3f17b44c954f706ef8339b9986db5a0f7f` updates `.lighthouserc.json` to:
+- Include both previously omitted articles: passport/signature size guide and JPG-vs-PNG-vs-WebP guide.
+- Audit the canonical `/privacy-policy` URL instead of the legacy `/privacy` alias.
+- Retain all other current Lighthouse routes.
+
+Expected Lighthouse coverage is now **17/17 sitemap URLs**. This is pending CI verification; do not claim it passed until the next workflow run completes.
+
+### Current state
+
+- Phase 1 Page Registry: complete.
+- Phase 2 Rendering and Technical SEO Parity: **in progress**; 17-page Playwright parity and anchor regression tests have passed.
+- Current remaining Phase 2 work: verify the expanded 17-page Lighthouse run; finish structured-data semantic checks against visible content for every page type; inspect social-image previews and decide whether unique article OG images are warranted; update the final acceptance evidence.
+- Latest code change: `ebdfdf3` on `seo/unified-five-layer-architecture`.
+- Production remains unchanged. No production deploy or promotion has occurred.
