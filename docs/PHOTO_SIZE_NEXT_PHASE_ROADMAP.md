@@ -1162,3 +1162,50 @@ This confirms the seven named asset endpoints are available and served as PNG on
 ### Next exact action
 
 Obtain the seven served PNG byte streams or a real browser screenshot through a supported retrieval path, then inspect full-size and social-preview crops. If pixel retrieval remains blocked, preserve this as an explicit external/manual QA item and continue only with independent, evidence-backed SEO checks; do not change the OG artwork speculatively. Keep all work on `seo/unified-five-layer-architecture`; production remains untouched.
+
+
+## 33. Phase 2/4 Preview audit — route metadata verified; article prerender parity fixed — 2026-12-05
+
+**Implementation commit:** `2c572d7c5ab6b890052eb13f1329b75f2843ee8a`  
+**Preview:** https://photosize-c3rr282jh-wolsa-2s-projects.vercel.app/ — **READY**  
+**CI:** Quality Checks Run #921 (`47527737690`) — dependency audit, TypeScript, production build and image/PDF/QR browser smoke tests passed; mobile Lighthouse was still running at this checkpoint.  
+**Production:** unchanged; no deploy or promotion.
+
+### Full sitemap-route metadata audit
+
+The current Preview was fetched directly and all 17 sitemap routes were checked:
+
+- All 17 returned HTTP 200.
+- All 17 canonical URLs matched the intended production URL on `https://photosize.vercel.app`.
+- All 17 had a title, meta description, robots directive, canonical and Open Graph URL.
+- All 17 had a visible H1.
+- No duplicate title or meta-description values were found in the 17-page inventory.
+- All JSON-LD blocks parsed as valid JSON. The expected page schema families were present: homepage graph, Blog, six tool graphs, four Article objects and five informational/legal WebPage objects.
+- All 17 pages were marked `index, follow`.
+- The generated sitemap contains exactly 17 canonical production URLs.
+- `robots.txt` allows crawling and points to `https://photosize.vercel.app/sitemap.xml`.
+- An invalid route returned HTTP 404 with `noindex,follow`.
+
+This is a route-level metadata and JSON syntax audit. It does not yet certify every schema property against every visible paragraph/FAQ or constitute Google Rich Results Test approval.
+
+### Defect found and corrected: related-guide prerender parity
+
+The client article component used a curated ID map (`1:[3,5]`, `3:[5,4]`, `4:[3,5]`, `5:[3,4]`), while the prerenderer still selected related posts only by matching category. This meant some initial HTML article responses could omit the curated related links even though the hydrated page displayed them.
+
+Updated `scripts/prerender-seo.mjs` to use the same curated ID map and lookup order as the client component.
+
+**Preview verification after the fix:**
+- All four article routes returned HTTP 200.
+- Each article's prerendered HTML contained the same two curated related guides specified by the client map.
+- The PDF guide now includes the image-size and image-format guides rather than relying on category matching.
+- The other three article mappings were also checked against their corresponding curated guide IDs.
+
+### Remaining work
+
+1. Wait for CI Run #921 mobile Lighthouse to finish and record its final result.
+2. Continue schema semantic review against visible content, including breadcrumb item URLs, FAQ answers and Article dates/author/publisher fields.
+3. Complete OG image pixel-level review. HTTP 200, `image/png`, declared dimensions and source geometry do not replace visual sign-off.
+4. Continue the remaining Phase 4 SXO checks: mobile tool workflows, keyboard/focus/contrast and representative file-processing states.
+5. Keep production unchanged until the separate explicit approval gate.
+
+**Next exact action:** record CI #921's final Lighthouse result, then continue schema semantic validation and image/UX QA on this Preview. Do not promote to production.
