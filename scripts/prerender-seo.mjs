@@ -128,6 +128,14 @@ writeRoute('/', {
     { '@type': 'WebSite', name: PHOTOSIZE_BRAND_PROFILE.name, url: PHOTOSIZE_BRAND_PROFILE.url, description: PHOTOSIZE_BRAND_PROFILE.description },
     { '@type': 'WebApplication', name: PHOTOSIZE_BRAND_PROFILE.name, url: PHOTOSIZE_BRAND_PROFILE.url, description: PHOTOSIZE_BRAND_PROFILE.description, applicationCategory: 'MultimediaApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
     {
+      '@type': 'FAQPage',
+      mainEntity: [
+        { '@type': 'Question', name: 'Are PhotoSize image tools free?', acceptedAnswer: { '@type': 'Answer', text: 'The six image tools are available to use without creating an account. Check each tool for its current file and processing limits.' } },
+        { '@type': 'Question', name: 'Are my images uploaded?', acceptedAnswer: { '@type': 'Answer', text: 'The image-processing workflows run in your browser and do not intentionally upload selected image files to PhotoSize application servers. Optional site analytics and advertising are separate services.' } },
+        { '@type': 'Question', name: 'Which image formats are supported?', acceptedAnswer: { '@type': 'Answer', text: 'The image tools support JPG/JPEG, PNG and WebP. The Image to PDF tool currently accepts JPG/JPEG files only.' } }
+      ]
+    },
+    {
       '@type': 'Organization',
       name: PHOTOSIZE_BRAND_PROFILE.name,
       url: PHOTOSIZE_BRAND_PROFILE.url,
