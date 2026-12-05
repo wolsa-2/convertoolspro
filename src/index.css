@@ -1326,3 +1326,18 @@ html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::plac
     font-size: 19px;
   }
 }
+
+
+/* Lighthouse accessibility fixes: distinguish editorial links and keep the Journal CTA readable. */
+.ps-blog-content a {
+  color: #1D4ED8;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.ps-journal > section:last-child > p {
+  color: #A5F3FC !important;
+}
+.ps-journal > section:last-child > div > div > p {
+  color: #E2E8F0 !important;
+}
