@@ -187,13 +187,13 @@ writePng(path.join(output, 'favicon-512.png'), makeArtwork(512, 512, [], '', tru
 fs.writeFileSync(path.join(output, 'favicon.ico'), makeIco(makeArtwork(48, 48, [], '', true)));
 
 const images = [
-  ['photosize-home.png', ['THE RIGHT SIZE', 'EVERY TIME']],
-  ['image-compressor.png', ['COMPRESS IMAGE']],
-  ['image-resizer.png', ['RESIZE IMAGE']],
-  ['image-cropper.png', ['CROP IMAGE']],
-  ['image-converter.png', ['CONVERT IMAGE']],
-  ['bulk-image-resizer.png', ['BULK IMAGE RESIZER']],
-  ['jpg-to-pdf.png', ['IMAGE TO PDF']]
+  ['photosize-home.png', ['RIGHT SIZE', 'EVERY TIME']],
+  ['image-compressor.png', ['COMPRESS', 'IMAGE']],
+  ['image-resizer.png', ['RESIZE', 'IMAGE']],
+  ['image-cropper.png', ['CROP', 'IMAGE']],
+  ['image-converter.png', ['CONVERT', 'IMAGE']],
+  ['bulk-image-resizer.png', ['BULK IMAGE', 'RESIZER']],
+  ['jpg-to-pdf.png', ['IMAGE TO', 'PDF']]
 ];
 for (const [filename, lines] of images) {
   writePng(path.join(ogDir, filename), makeArtwork(1277, 630, lines, 'SIMPLE TOOLS FOR YOUR IMAGE WORKFLOW'));
