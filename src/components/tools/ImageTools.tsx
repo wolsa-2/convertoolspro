@@ -604,7 +604,6 @@ export default function ImageTools({ toolId }: Props) {
             </label>
           </div>
           {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">Target file size is available for JPG and WebP only. PNG uses lossless encoding, so its output size cannot be tuned to a target.</p>}
-          </div>
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
         </section>
