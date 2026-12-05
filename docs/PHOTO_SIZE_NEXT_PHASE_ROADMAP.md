@@ -2068,3 +2068,60 @@ The current page registry deliberately assigns the shared `/og/photosize-home.pn
 4. Consider dedicated per-article social images as a separate asset task; do not replace the shared OG asset until each new image is verified.
 
 **Status:** The rendered-page, Article schema and internal-link checks for all four articles are complete with no blocking failures. FAQPage schema is intentionally not required. Phase 3 remains open for the GEO/AEO baseline and remaining editorial enhancements. No merge, production deployment, alias promotion or production configuration change was performed.
+
+
+## 53. Initial GEO/AEO discoverability baseline — 2026-12-05
+
+**Measurement scope:** Public web-search result sampling plus direct production-page inspection. This is an initial qualitative baseline, not an AI-answer-engine benchmark and not a ranking report.
+
+### Live production baseline
+
+Direct browser inspection of `https://photosize.vercel.app/` confirmed:
+- Homepage title: `Free Online Image Tools for Every Task | PhotoSize`.
+- H1: `The Right Size. Every Time.`
+- Six live tool destinations: Compress Image, Resize Image, Crop Image, Convert Image, Bulk Resize Images and Image to PDF.
+- Homepage copy describes browser-based processing and the six-tool set.
+
+Direct browser inspection of `https://photosize.vercel.app/blog` confirmed:
+- Blog title: `PhotoSize Journal: Image and PDF Guides | PhotoSize`.
+- Four visible articles, matching the current four-article editorial set.
+- The four article titles match the branch content inventory reviewed in Sections 50–52.
+
+Production remains unchanged. These checks were read-only.
+
+### Public search sampling
+
+On 5 December 2026, sampled general web-search queries:
+- `photosize.vercel.app PhotoSize online image tools`
+- `site:photosize.vercel.app PhotoSize`
+- `site:photosize.vercel.app "image compressor" "PhotoSize"`
+- `"free online image resizer" PhotoSize`
+- `"JPG vs PNG vs WebP" PhotoSize`
+- `"photo and signature sizes" Passport Aadhaar PAN SSC PhotoSize`
+
+Observed:
+- The search surface returned the PhotoSize homepage, About page, Blog index, Contact page and some tool/article URLs for the brand/domain query set.
+- At least one indexed result snippet for the homepage and blog index showed an older page snapshot (18 tools / 10 guides), while direct production inspection on the same date showed the current live site has six tools / four articles. Treat those snippets as stale search-cache content, not as the current website state.
+- Generic image-resizer and format-comparison queries returned multiple competing sites; PhotoSize was not visibly represented in the sampled result set for those generic queries.
+- Search results also surfaced unrelated websites using the similar `photosize.online` brand/domain. Avoid conflating those sites with `photosize.vercel.app`.
+
+### Baseline limitations and interpretation
+
+- Search result sampling is a small, non-personalized qualitative snapshot. It does not establish complete index coverage, ranking positions, traffic, impressions, citations in AI-generated answers or visibility across Google, Bing, ChatGPT, Gemini, Perplexity and other systems.
+- No direct AI-answer-engine prompt testing was performed in this pass. Therefore no GEO/AIO visibility or citation success is claimed.
+- The stale snippets demonstrate a freshness/cache discrepancy. Recheck the live URL and search result snapshots over time; do not change production content merely to match an outdated snippet.
+
+### Repeatable next measurement
+
+For the next GEO/AEO baseline, keep a fixed prompt set and record date, surface/engine, exact prompt, whether PhotoSize is named, whether the exact canonical URL is cited, cited competing sources, and a screenshot or source reference. Include branded and non-branded intents separately:
+1. Free online image compressor that works in the browser.
+2. Resize an image to exact pixels online.
+3. Bulk resize multiple images online.
+4. Convert multiple JPG images into one PDF.
+5. Compare JPG, PNG and WebP formats.
+6. Photo/signature dimensions for a specific Indian government application (with the exam/service named).
+7. Does an image resizer upload or store my photos?
+
+Score each observation as: 0 = not mentioned; 1 = brand mentioned without URL; 2 = URL cited; 3 = relevant page cited with accurate description. Run the same prompts on each measurement date and retain the raw answer/result evidence. Do not compare scores across different engines as if they were equivalent.
+
+**Status:** Initial search-discovery and live-site baseline recorded. The live production homepage/blog are consistent with the current six-tool/four-article scope. GEO/AEO baseline is not complete until the fixed prompt set is run against named answer engines and repeated over time. No production deployment, merge, alias promotion or production configuration change was performed.
