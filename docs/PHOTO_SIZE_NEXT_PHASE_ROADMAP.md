@@ -2691,3 +2691,44 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 1. Continue Phase 3 content audit and later phases sequentially; run full Preview regression again on the final candidate commit.
 2. Recheck Vercel production deployment quota only when the release gate is otherwise complete.
 3. Production remains unchanged until explicit user approval of a named release commit and Preview URL.
+
+
+## 71. Phase 3 tool-claim audit and technical-reference verification — 2026-12-06
+
+### Scope and method
+
+- Reviewed the six tool registry descriptions, six page metadata entries, six visible SEO content blocks and all 30 tool FAQs in `src/constants.ts` and `src/toolContent.ts` against the current implementations in `src/components/tools/ImageTools.tsx` and `src/components/tools/JpgToPdf.tsx`.
+- This is a code-to-copy factual audit, not a keyword-volume study or a claim of GEO/AEO visibility.
+
+### Verified implementation claims
+
+| Tool | Claims checked against implementation | Audit result |
+|---|---|---|
+| Image Compressor | JPG/JPEG, PNG and WebP input/output; one image; 25 MB and 40 MP input ceiling; best-effort target-size matching only for JPG/WebP; no exact size guarantee; browser-side processing | No factual mismatch found |
+| Image Resizer | PX/CM/IN units; DPI converts physical units to pixels; exported file does not receive print-DPI metadata; aspect-ratio control; 25 MB/40 MP input and 12,000 px/40 MP output limits; target-size matching best-effort for JPG/WebP | No factual mismatch found |
+| Image Cropper | Mouse/touch selection, move and resize handles; source file is not overwritten; source format is retained; ratio-preserve and stretch modes; input/output limits | No factual mismatch found |
+| Image Converter | JPG/JPEG, PNG and WebP conversion; one image per run; transparency retained for PNG/WebP and white-filled for JPG; target-size matching best-effort for JPG/WebP; input limits | No factual mismatch found |
+| Bulk Image Resizer | Up to 100 images; 25 MB per file, 100 MB aggregate and 50 MP aggregate input limits; shared maximum dimensions; per-output 12,000 px/40 MP ceiling; one ZIP; target-size applies per output image, not to the ZIP total | No factual mismatch found |
+| Image to PDF | JPG/JPEG only; up to 100 images; 25 MB per image, 100 MB aggregate, 40 MP per image and 60 MP aggregate; A4 image-based pages; longest side downsampled to 2,400 px; no OCR/searchable text; optional target PDF size is approximate | No factual mismatch found |
+
+### Metadata and editorial checks
+
+- All six tool titles are 51–57 characters and all six meta descriptions are 140–152 characters, within the project's current 50–60 / 140–155 character targets.
+- Each tool page has five tool-specific FAQ entries. Copy consistently qualifies best-effort size targeting and distinguishes DPI-to-pixel calculation from embedded print-DPI metadata.
+- No copy-only correction was justified by the code review. Preserve the current precise caveats; do not replace them with absolute claims such as “exact file size”, “DPI metadata included”, “searchable PDF” or “all image formats”.
+
+### Technical references — format comparison article
+
+- Confirmed that the JPG/PNG/WebP guide already includes a visible “Technical references” section; this resolves the older open note in Section 52.
+- On the exact-SHA Preview, the article returned HTTP 200 and rendered all three reference links visibly. Each source returned HTTP 200 when requested from the Preview browser:
+  - MDN image format guide: `https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types`
+  - Google WebP documentation: `https://developers.google.com/speed/webp/`
+  - IETF RFC 9649: `https://www.rfc-editor.org/rfc/rfc9649.html`
+- Current official source pages were opened and reviewed. They support the article's qualified statements about JPEG lossy compression, PNG transparency/lossless encoding and WebP lossy/lossless compression, transparency and animation. The article avoids claiming WebP is always smaller.
+
+### Next exact action
+
+1. Update the roadmap's Phase 3 status to reflect that tool-claim accuracy and the format guide's visible technical references are now verified.
+2. Run the fixed seven-prompt GEO/AEO set from Section 53 on the named search surfaces that are actually accessible. Record exact date, prompt, surface, result, whether PhotoSize is named, whether the canonical URL is cited and competitor citations. Do not label ordinary web search as an AI-answer-engine test.
+3. For answer engines that cannot be queried directly from the available tools, record the limitation explicitly; do not invent or simulate their outputs.
+4. Keep all changes on the working branch and Preview. Production remains unchanged pending explicit approval.
