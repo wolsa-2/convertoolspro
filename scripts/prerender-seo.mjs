@@ -243,7 +243,12 @@ for (const post of posts) {
       toc.map((heading, index) => '<li class="text-sm text-[#555B63]"><b class="mr-2 text-[#C7432A]">' + String(index + 1).padStart(2, '0') + '</b>' + esc(heading) + '</li>').join('') +
       '</ol></nav>'
     : '';
-  const relatedPosts = posts.filter((item) => item.id !== post.id && item.category === post.category).slice(0, 2);
+  // Keep prerendered related-guide links identical to the client article view.
+  const relatedGuideIds = { 1: [3, 5], 3: [5, 4], 4: [3, 5], 5: [3, 4] };
+  const relatedPosts = (relatedGuideIds[post.id] || []).flatMap((id) => {
+    const match = posts.find((item) => item.id === id);
+    return match ? [match] : [];
+  });
   const relatedMarkup = relatedPosts.length
     ? '<section class="mt-12"><h2 class="mb-5 text-2xl font-bold text-[#20242B]">Related guides</h2><div class="grid gap-4 sm:grid-cols-2">' +
       relatedPosts.map((item) => '<a href="/blog/' + slugify(item.title) + '" class="rounded-2xl border border-[#E8E2DA] bg-white p-5"><b class="text-lg text-[#20242B]">' + esc(item.title) + '</b><p class="mt-2 text-sm leading-6 text-[#626870]">' + esc(item.excerpt) + '</p></a>').join('') +
