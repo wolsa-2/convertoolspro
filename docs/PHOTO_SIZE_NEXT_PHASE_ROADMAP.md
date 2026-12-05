@@ -497,7 +497,6 @@ GitHub Actions run **47415348557 (run 854) completed successfully**:
 - Lighthouse CI completed successfully and generated 15 reports in this run.
 
 The 15-report Lighthouse configuration did not cover every sitemap URL: it omitted two articles and used the legacy `/privacy` alias instead of canonical `/privacy-policy`. This is a coverage gap, not a failed audit.
-
 ### Corrective improvement
 
 Commit `ebdfdf3f17b44c954f706ef8339b9986db5a0f7f` updates `.lighthouserc.json` to:
@@ -998,7 +997,6 @@ Account-level AdSense/CMP/TCF and live analytics/ad delivery checks remain defer
 **Production:** unchanged; no deploy or promotion.
 
 ### Tool-page factual corrections
-
 The six tool pages were checked against the current implementation, including input/output limits, formats, target-size behavior and local processing.
 
 - **Image Compressor:** removed copy implying a user-adjustable quality slider. The current UI offers output-format selection and an optional target file size. Target-size matching is best-effort for JPG/WebP; PNG does not support it.
@@ -1442,3 +1440,45 @@ This verifies the rendered HTML structure only. A live accessibility-tree inspec
 ### Current gate
 
 Do not close the upload accessibility item until CI #925 finishes and the live Preview confirms the single group + standalone button semantics and working file-picker/dropzone interactions. Continue with real sample-file processing, cropper touch testing, OG image visual review, and production TLS/headers checks. No production promotion or configuration change is authorized by this work.
+
+## 41. Latest CI, Preview and account-independent Phase 2 re-verification — 2026-12-05
+
+**Working branch:** `seo/unified-five-layer-architecture`  
+**Latest branch Preview:** https://photosize-8tfkdlxbm-wolsa-2s-projects.vercel.app/ — **READY**  
+**Latest Preview deployment:** `dpl_HsxaBS1j6t35d8wwUZF4KDpyw2xL`  
+**Latest Preview commit:** `5c587a0ab4d3403f33321836d5102a2ca28faa82` (documentation checkpoint; latest code implementation remains `ec0e2adb001ac31113efc97aa408c1a24bc75511`).  
+**Production:** unchanged. Latest production deployment remains on baseline commit `b08bddd707b1db04940182d1dd84610a16dd20e1`; no deployment, alias assignment or promotion was performed.
+
+### CI verification
+
+- **Quality Checks #896:** [SUCCESS](https://github.com/wolsa-2/convertoolspro/actions/runs/47520565016), run ID `47520565016`, commit `8e3c4c1f58aec95ba913201718467bb66ca86f67`. All workflow steps passed: dependency audit, TypeScript, production build, browser smoke tests and mobile Lighthouse. Its Vercel Preview `https://photosize-itf635md6-wolsa-2s-projects.vercel.app/` (`dpl_A3SJJKpe92j1k9B7QxoaxqZm3sa2`) is **READY**.
+- **Latest code verification, Quality Checks #925:** [SUCCESS](https://github.com/wolsa-2/convertoolspro/actions/runs/47529860058), run ID `47529860058`, commit `ec0e2adb001ac31113efc97aa408c1a24bc75511`. All 10 steps passed. Playwright ran **39 tests; 39 passed**. Lighthouse completed and uploaded reports for all 17 sitemap routes.
+
+### Account-independent Phase 2 re-verification on latest Preview
+
+- Sitemap endpoint returned HTTP 200 and listed exactly **17 canonical production URLs**.
+- All 17 sitemap pages returned HTTP 200; each had one visible H1, a unique title in the route inventory, the expected production-domain canonical, and `index, follow`.
+- All 17 pages contained one parseable JSON-LD block. Expected schema families were present: homepage graph, Blog, six tool graphs with FAQ/BreadcrumbList, four Articles and five informational/legal WebPage nodes.
+- All six tool pages expose five FAQ schema questions; each schema question was found in its page HTML. Each tool breadcrumb contains Home, its tool category anchor and the tool canonical.
+- All four article schema headlines match their visible H1, and each `mainEntityOfPage` matches the article's canonical URL.
+- `robots.txt` returned HTTP 200, allows crawling and points to `https://photosize.vercel.app/sitemap.xml`.
+- `/privacy` resolves to `/privacy-policy`; a trailing slash on the Image Resizer retains the slash in the requested URL but declares the slashless canonical.
+- Unknown tool, unknown article and `/404` routes returned HTTP 404 with `noindex,follow`.
+- This confirms the account-independent Phase 2 rendering/SEO acceptance evidence. Google Search Console account-level indexing status and future AdSense/CMP/TCF/provider checks are separate and are not inferred from these HTTP tests.
+
+### Latest upload markup and remaining Phase 4 checks
+
+- Latest Preview Image Resizer HTML returns HTTP 200 and contains a labelled upload `role=group`, a standalone `type=button` Select Image control and a separate hidden file input. The former nested button-role pattern is absent.
+- This is static markup verification only. It does not prove click activation, drag/drop, keyboard activation, actual file processing or downloads.
+- CI #925's 39 passing Playwright tests provide automated browser-smoke coverage, but do not replace the remaining hands-on mobile/touch and assistive-technology checks.
+- OG PNG visual review remains **not signed off**. The seven assets' HTTP/MIME/dimension and generator checks are recorded in earlier sections, but the available retrieval path did not provide reliable inspectable PNG bytes. Do not change artwork speculatively.
+- Direct production TLS/response-header inspection remains pending. The current execution environment could not resolve external hostnames for a direct `curl`/TLS probe; this is an inspection limitation, not evidence of a certificate or header defect. No production headers or domain settings were changed.
+- A fresh full anchor-by-anchor link audit was not claimed in this checkpoint; retain the earlier 256-reference same-origin link audit in Section 34 as the accepted evidence.
+
+### Status and next exact action
+
+- **Phase 2 technical rendering/SEO acceptance:** complete and re-verified.
+- **CI #896 and CI #925:** both successful.
+- **Preview:** latest deployment READY.
+- **Production:** unchanged; approval gate remains closed.
+- **Remaining work:** continue Phase 4 manual mobile workflow/touch/keyboard QA, retrieve and visually inspect the seven actual OG PNGs through a reliable supported path, and perform read-only production TLS/headers/redirect checks when a network path can expose the real response headers. Preserve current design and all tool behaviour; do not deploy or promote production.
