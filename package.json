@@ -38,7 +38,9 @@
     "typescript": "~5.8.2",
     "vite": "^6.2.0",
     "@google/genai": "^1.43.0",
-    "dotenv": "^17.2.3"
+    "dotenv": "^17.2.3",
+    "@napi-rs/canvas": "1.2.1",
+    "@fontsource/inter": "5.3.0"
   },
   "engines": {
     "node": "22.x"
