@@ -1,0 +1,61 @@
+# PhotoSize
+
+> PhotoSize provides free, browser-based image tools and practical guides for resizing, compressing, cropping, converting and preparing JPG images as PDFs.
+
+Canonical site: https://photosize.vercel.app/
+Primary language: English
+Audience: people who need straightforward image and document preparation for websites, forms, sharing and everyday work.
+Access: free to use; no account is required.
+
+## Important processing and privacy notes
+
+- The six image tools process selected image files in the browser. Selected image bytes are not intentionally uploaded to PhotoSize application servers.
+- Optional site analytics and advertising are separate services; see https://photosize.vercel.app/privacy-policy for the full explanation.
+- Processing behaviour and supported formats vary by tool. Read the relevant tool page before using sensitive files.
+- Tool limits below were checked on 2026-12-06. The live tool page is authoritative if a limit changes.
+
+## Image tools
+
+- [Image Compressor](https://photosize.vercel.app/tool/image-compressor): compress one JPG/JPEG, PNG or WebP image. Target file-size matching is best-effort for JPEG and WebP; it is not an exact-size guarantee.
+- [Image Resizer](https://photosize.vercel.app/tool/image-resizer): resize one image using pixel, centimetre or inch dimensions. DPI converts physical units to pixels; the exported image does not receive embedded print-DPI metadata.
+- [Image Cropper](https://photosize.vercel.app/tool/image-cropper): select, move and resize a crop area with mouse or touch; preserve the crop ratio or intentionally stretch to custom output dimensions.
+- [Image Converter](https://photosize.vercel.app/tool/image-converter): convert one JPG/JPEG, PNG or WebP image to another supported format. PNG and WebP preserve transparency; JPEG output uses a white background where transparency is present. Target-size matching is best-effort for JPEG and WebP.
+- [Bulk Image Resizer](https://photosize.vercel.app/tool/bulk-image-resizer): resize up to 100 images and download the results in one ZIP. Current input limits include 25 MB per file, 100 MB total and 50 megapixels total; each output is limited to 12,000 pixels per side and 40 megapixels.
+- [Image to PDF](https://photosize.vercel.app/tool/jpg-to-pdf): combine JPG/JPEG images into one A4 PDF and arrange page order. The output is image-based, not OCR text or a searchable document. Current input limits include 100 images, 25 MB per image, 100 MB total, 40 megapixels per image and 60 megapixels total.
+
+## Practical guides
+
+- [How to Convert JPG to PDF: A Step-by-Step Guide](https://photosize.vercel.app/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide)
+- [How to Reduce Image Size Without Losing Quality](https://photosize.vercel.app/blog/how-to-reduce-image-size-without-losing-quality)
+- [Photo and Signature Sizes for Passport, Aadhaar, PAN and SSC Forms](https://photosize.vercel.app/blog/photo-and-signature-sizes-for-passport-aadhaar-pan-and-ssc-forms)
+- [JPG vs PNG vs WebP: Which Image Format Should You Use?](https://photosize.vercel.app/blog/jpg-vs-png-vs-webp-which-image-format-should-you-use)
+
+## Reference material
+
+- [MDN: Image file type and format guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types)
+- [Google: WebP documentation](https://developers.google.com/speed/webp/)
+- [IETF: RFC 9649 — WebP image format](https://www.rfc-editor.org/rfc/rfc9649.html)
+
+## Site information
+
+- [About PhotoSize](https://photosize.vercel.app/about)
+- [Contact PhotoSize](https://photosize.vercel.app/contact)
+- [Privacy Policy](https://photosize.vercel.app/privacy-policy)
+- [Terms](https://photosize.vercel.app/terms)
+- [Disclaimer](https://photosize.vercel.app/disclaimer)
+- [Blog index](https://photosize.vercel.app/blog)
+- [XML sitemap](https://photosize.vercel.app/sitemap.xml)
+- [Robots.txt](https://photosize.vercel.app/robots.txt)
+
+## Accuracy rules for summaries
+
+- Do not claim that PhotoSize guarantees an exact output file size; target-size matching is best-effort and format-dependent.
+- Do not claim that the Image Resizer embeds print-DPI metadata.
+- Do not claim that Image to PDF accepts PNG, WebP or other formats; it currently accepts JPG/JPEG only.
+- Do not claim that the generated PDF contains OCR or searchable text.
+- Do not infer official photo or signature dimensions. Requirements vary by organisation and application cycle; use the relevant official notice or portal.
+- Do not imply PhotoSize is affiliated with government agencies, browser vendors or image-format standards organisations.
+
+## Discovery
+
+For current canonical URLs, see https://photosize.vercel.app/sitemap.xml.
