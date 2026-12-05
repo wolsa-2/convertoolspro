@@ -802,3 +802,41 @@ GitHub Actions **Quality Checks Run #882** (`47506613479`) was still in progress
 - Review consent and privacy wording only after the final CMP and tag behavior are known.
 
 **Phase 2 remains OPEN.** No production deployment, alias promotion, AdSense account changes, or CMP installation was performed.
+
+
+---
+
+## 22. Latest Preview verification — schema implementation and CI #885 — 2026-12-05
+
+**Latest implementation commit:** `82b5800d176b60623fad197fb6e149269e03aab3`  
+**CI:** [Quality Checks Run #885](https://github.com/wolsa-2/convertoolspro/actions/runs/47506772367) — completed successfully. Dependency security audit, TypeScript, production build, browser smoke tests and mobile Lighthouse all passed.  
+**Preview:** https://photosize-ix4iflwtm-wolsa-2s-projects.vercel.app/ — Vercel state **READY**.  
+**Production:** unchanged; no promotion or production deployment.
+
+### Exact Preview audit
+
+- Parsed the Preview sitemap: 17 URLs.
+- Requested all 17 sitemap routes on the Preview host: **17/17 HTTP 200**.
+- All 17 canonical tags match their production URLs. The homepage canonical intentionally includes the trailing slash: `https://photosize.vercel.app/`; the other route canonicals are slashless.
+- All 17 descriptions are between 140 and 155 characters.
+- All 17 static JSON-LD blocks parse as valid JSON.
+- Homepage schema includes `WebSite`, `WebApplication`, `FAQPage`, `Organization` and `WebPage`; homepage FAQPage has 3 questions matching the visible FAQ section.
+- All six tool pages include `WebPage`, `WebApplication`, `FAQPage` and `BreadcrumbList`; each FAQPage has 5 questions matching the visible FAQ section.
+- Sitemap and robots.txt both return HTTP 200; sitemap contains exactly 17 production canonical URLs and robots.txt points to `https://photosize.vercel.app/sitemap.xml`.
+- An unknown path returns HTTP 404 and `noindex,follow`.
+- Preview responses carry `X-Robots-Tag: noindex`, as expected for Preview deployments; this is not a production indexing directive.
+
+### Homepage FAQ schema addition
+
+The homepage FAQPage schema and its browser assertion were added in commits `612dd2a31e311daf6f2d06eb3e866fb13c116b11` and `82b5800d176b60623fad197fb6e149269e03aab3`. The visible homepage contains the same three questions and answers. The final CI run #885 validates the implementation and completes Lighthouse successfully.
+
+### Phase 2 status — still OPEN
+
+The latest route, metadata, schema-presence, JSON validity and CI checks are green. Do not mark Phase 2 complete yet. Remaining acceptance work:
+1. Exhaustively crawl internal anchors and verify every same-origin destination/status, not only sitemap routes.
+2. Finish the visual review of social-preview assets, especially article pages reusing the homepage OG artwork.
+3. Verify AdSense runtime on a controlled non-production Preview configuration; current CI sets `VITE_DISABLE_ADS=true` and cannot prove real ad requests or rendering.
+4. Verify the AdSense account's published Google-certified CMP/TCF European message and applicable US state privacy messages. This is account-level and cannot be inferred from source code.
+5. Confirm actual consent signals, GA4/Google Ads tag gating, ad behaviour and withdrawal in a safe Preview test, then reconcile Privacy Policy/legal wording with the real deployed configuration.
+
+**Next exact action:** finish the exhaustive same-origin anchor crawl and social-image review, then continue the separate account/runtime CMP and AdSense verification. Phase 3 remains blocked until Phase 2 exit criteria are met or remaining blockers are explicitly documented and accepted. Production remains unchanged.
