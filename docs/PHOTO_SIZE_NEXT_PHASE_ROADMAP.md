@@ -1556,3 +1556,51 @@ This confirms reachability and MIME type only. The retrieval service did not pro
 5. Record defects and evidence before Phase 4 sign-off.
 
 No application source, design, or production configuration was changed in this continuation. Continue to preserve all existing functionality and design. Production deployment, merge, alias assignment and release promotion require explicit user approval.
+
+
+## 44. OG visual inspection and CSP dependency audit — 2026-12-05
+
+**Scope:** read-only production visual and source inspection. No application source, generated asset, Vercel configuration, or production setting was changed.
+
+### OG artwork — visual defects confirmed
+
+Actual production PNGs were retrieved and visually inspected:
+- `/og/photosize-home.png`
+- `/og/image-cropper.png`
+
+Both are 1277 × 630 PNGs according to the generator source. Inspection confirms:
+1. The custom 5×7 bitmap glyph font is highly pixelated/blocky and does not read as a polished premium PhotoSize social card.
+2. The same generic framed-bar illustration is reused across all seven OG assets; tool-specific artwork is not differentiated.
+3. The shared subtitle `SIMPLE TOOLS FOR YOUR IMAGE WORKFLOW` is drawn from x=104 across the image and overlaps the illustration area (x=850–1095). This overlap is visibly present on the Cropper card and also affects the homepage artwork.
+4. The homepage headline `THE RIGHT SIZE / EVERY TIME` sits close to the illustration, leaving an unbalanced composition.
+
+The earlier 7/7 HTTP 200 and `image/png` checks established availability only, not visual quality. Do not mark OG acceptance complete on the basis of status/MIME checks.
+
+### Recommended OG remediation — pending implementation
+
+- Replace the pixel bitmap typography with clean, anti-aliased typography consistent with the approved PhotoSize brand.
+- Recompose the 1200×630/1277×630 canvas using explicit text-safe and illustration-safe zones.
+- Remove or shorten the shared subtitle so no text intersects the illustration.
+- Create tool-specific visual cues for Compressor, Resizer, Cropper, Converter, Bulk Resizer and Image-to-PDF instead of repeating one generic illustration.
+- Preserve the canonical OG filenames and metadata references unless the generated asset mapping is deliberately updated.
+- Regenerate all seven assets, inspect the actual pixels at desktop and mobile social-preview sizes, then re-run HTTP/MIME/cache checks.
+
+### CSP dependency audit — do not add a strict policy blindly
+
+Live response checks found no `Content-Security-Policy` header on production or the latest Preview. Existing source/configuration shows these compatibility requirements:
+- `index.html` contains an inline theme bootstrap script; a strict `script-src` policy must account for it with a nonce/hash or a deliberate alternative.
+- Google Fonts are loaded from `fonts.gstatic.com`.
+- Consent-enabled Analytics/Ads code dynamically loads Google Tag Manager and Google AdSense scripts.
+- AdSense may require Google-controlled frames, images, connections and style resources; verify the actual runtime network requirements before allowlisting.
+- Browser-side image processing and previews use `blob:` object URLs; PDF conversion also uses Canvas and Blob downloads.
+- React components apply inline style attributes, so style policy compatibility must be tested rather than assumed.
+
+A CSP policy must be derived from observed required origins and validated in report-only/test mode before enforcement. Do not add broad wildcards or `unsafe-eval` as a shortcut. A report-only header without a working reporting/inspection path is not sufficient evidence of compatibility.
+
+### Current status and release boundary
+
+- OG visual acceptance: **FAILED — artwork/layout needs redesign**.
+- CSP: **OPEN — dependency inventory started; no policy implemented**.
+- Mobile real-device and assistive-technology QA: still pending.
+- Existing HTTPS redirect and security headers (HSTS, nosniff, frame denial, referrer policy and permissions policy) remain verified as recorded in the previous QA update.
+- No source or production changes were made. Continue on `seo/unified-five-layer-architecture`; do not merge, deploy to production, assign a production alias or promote a release without explicit user approval.
