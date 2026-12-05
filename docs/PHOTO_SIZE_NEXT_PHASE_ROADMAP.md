@@ -1371,3 +1371,33 @@ The production project lists three verified domains: `photosize.vercel.app`, `co
 4. Resume mobile workflow tests with sample images and pixel-level OG artwork review.
 
 No production configuration or domain records were modified during this review.
+
+## 38. PNG target-size fix verified in mobile browser — 2026-12-05
+
+**Code commit:** `756141074dd138d0b57e9a60a36179e849bafd9a`  
+**Code Preview:** https://photosize-610wvsnhx-wolsa-2s-projects.vercel.app/ — **READY**  
+**CI:** [Quality Checks #924](https://github.com/wolsa-2/convertoolspro/actions/runs/47529458875) — TypeScript, production build, dependency audit and image/PDF/QR browser smoke tests passed; mobile Lighthouse was still running at the time of this check.  
+**Production:** unchanged.
+
+### Live mobile browser interaction results
+
+Tested on the Preview at a 390 × 844 mobile viewport without uploading a user file or starting processing:
+- Format PNG: Target File Size input and KB/MB selector were both disabled.
+- PNG explanatory note was visible and accurately states that target-size matching is available for JPG and WebP only.
+- Format JPG: target-size input and unit selector were enabled.
+- Format WebP: target-size input and unit selector were enabled.
+- Measurement unit conversion at 300 DPI preserved the underlying 1200 px dimensions: 1200 px → 10.16 cm → 4 in → 1200 px.
+- The empty-state Resize action remained disabled before an image was selected.
+- Related Tools heading and links remained present directly below the tool workspace.
+
+This verifies the specific control-state and unit-conversion behavior in the browser. It does not constitute a full image-processing/download test or a pixel-level visual review of the page.
+
+### Remaining checks
+
+- CI #924 mobile Lighthouse completion and final result.
+- Actual sample-file processing, error state and download checks.
+- Cropper pointer/touch drag and keyboard interaction testing with a synthetic sample image.
+- OG image pixel review; the latest tool page's rendered metadata references the canonical production OG image at `https://photosize.vercel.app/og/image-resizer.png` (1277 × 630), but image bytes have not yet been visually inspected.
+- Live production HTTP response headers, redirect status codes and TLS verification remain unverified; source-level observations are in Section 37.
+
+No production code, DNS, headers or domain settings were changed.
