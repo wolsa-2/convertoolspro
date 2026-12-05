@@ -75,6 +75,10 @@ function setCanonical(html, url) {
 function writeRoute(route, meta, body, schema) {
   const url = baseUrl + route;
   const image = meta.image || baseUrl + '/og/photosize-home.png';
+  if (image.startsWith(baseUrl + '/og/')) {
+    const imageFile = path.join(dist, image.slice(baseUrl.length + 1));
+    if (!fs.existsSync(imageFile)) throw new Error('Missing generated OG image for ' + route + ': ' + image);
+  }
   let html = template.replace(new RegExp('<title>[^<]*</title>', 'i'), '<title>' + esc(meta.title) + '</title>');
   html = setMeta(html, 'name="description"', { name: 'description', content: meta.description });
   html = setMeta(html, 'name="robots"', { name: 'robots', content: 'index, follow' });
