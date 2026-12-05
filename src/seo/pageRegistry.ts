@@ -188,8 +188,8 @@ export function createPageRegistry({ tools, toolSeoMeta, blogPosts = [] }: PageR
       description: post.metaDescription,
       canonical: SITE_ORIGIN + route,
       robots: 'index, follow',
-      // Preserve the currently deployed article social image until per-article OG assets are introduced.
-      ogImage: SITE_ORIGIN + '/og/photosize-home.png',
+      // Every published article receives a dedicated social card generated during the build.
+      ogImage: SITE_ORIGIN + '/og/article-' + post.id + '.png',
       sitemap: { include: true, priority: 0.8 },
       breadcrumbs: [
         { name: 'Home', route: '/' },
