@@ -1421,3 +1421,24 @@ The mobile browser accessibility snapshot represented the upload dropzone as a b
 - Repeat on a mobile viewport and keyboard-only navigation.
 
 This change is limited to upload-control semantics and activation; no processing, file constraints, SEO metadata or production settings were changed.
+
+## 40. Latest upload markup verified in Preview — CI #925 in progress — 2026-12-05
+
+**Latest code commit:** `ec0e2adb001ac31113efc97aa408c1a24bc75511`  
+**Code Preview:** https://photosize-gs88krnky-wolsa-2s-projects.vercel.app/ — **READY**  
+**CI:** [Quality Checks #925](https://github.com/wolsa-2/convertoolspro/actions/runs/47529860058) — dependency audit, TypeScript and production build passed; browser smoke-test tooling installation is running. Browser smoke tests and Lighthouse are not yet complete.  
+**Production:** unchanged.
+
+### Latest Preview markup check
+
+A fresh mobile-route HTML scrape returned HTTP 200 and the expected page title. Static HTML confirms:
+- Upload dropzone uses `role=group` with `aria-labelledby` and `aria-describedby`.
+- Select Image is a standalone `type=button` control.
+- File input is independently hidden and referenced by the button.
+- The former `role=button` dropzone pattern is absent.
+
+This verifies the rendered HTML structure only. A live accessibility-tree inspection and actual click/keyboard/drag-drop activation test are still required after the browser automation service is available.
+
+### Current gate
+
+Do not close the upload accessibility item until CI #925 finishes and the live Preview confirms the single group + standalone button semantics and working file-picker/dropzone interactions. Continue with real sample-file processing, cropper touch testing, OG image visual review, and production TLS/headers checks. No production promotion or configuration change is authorized by this work.
