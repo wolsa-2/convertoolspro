@@ -1209,3 +1209,35 @@ Updated `scripts/prerender-seo.mjs` to use the same curated ID map and lookup or
 5. Keep production unchanged until the separate explicit approval gate.
 
 **Next exact action:** record CI #921's final Lighthouse result, then continue schema semantic validation and image/UX QA on this Preview. Do not promote to production.
+
+
+## 34. Further Phase 2/4 semantic and internal-link checks — 2026-12-05
+
+**Code Preview checked:** https://photosize-c3rr282jh-wolsa-2s-projects.vercel.app/ — **READY**  
+**Roadmap Preview before this note:** https://photosize-q5iqh1p5r-wolsa-2s-projects.vercel.app/ — **READY**  
+**Implementation commit under test:** `2c572d7c5ab6b890052eb13f1329b75f2843ee8a`  
+**CI Run #922:** TypeScript, production build, dependency audit and image/PDF/QR browser smoke tests passed; Lighthouse mobile audit was still running at the time of this checkpoint.  
+**Production:** unchanged.
+
+### Structured-data semantic spot checks
+
+- All six tool pages expose five FAQ questions each; every schema question string was found in the corresponding visible page HTML.
+- All six tool BreadcrumbList trails use the expected canonical URLs for Home, the relevant tool category anchor and the tool page.
+- All four Article objects contain matching headline, canonical mainEntityOfPage, author and publisher values.
+- The four article publication/modification date pairs are valid; a visible article check confirmed the displayed publication date and “Updated December 5, 2026” agree with `datePublished` and `dateModified`.
+- JSON-LD parseability was verified across all 17 sitemap pages in Section 33. This is not a full Google Rich Results Test or a substitute for reviewing every schema property.
+
+### Internal links and image accessibility
+
+- Extracted links from all 17 sitemap pages: 256 internal link references in total.
+- All internal destinations resolve to registered page routes or the expected `/sitemap.xml` resource; no other unregistered local destinations were found.
+- Audited rendered image elements on homepage, Blog, all six tools and all four articles: no missing `alt` attributes, no empty alt text on non-decorative images, and no missing intrinsic `width`/`height` attributes in the inspected set.
+
+### Still open
+
+- OG PNG visual inspection remains blocked: the available browser screenshot flow returned a temporary screenshot URL but did not provide inspectable image bytes. No pixel-level social-card approval is claimed.
+- Complete the Lighthouse result for CI #922.
+- Continue mobile interaction testing (upload, resize controls, crop gestures, progress/error/download), keyboard/focus/contrast review and full schema-property validation.
+- Keep production unchanged.
+
+**Next exact action:** record CI #922's final result, then continue hands-on mobile workflow and OG asset visual QA. Production approval remains a separate gate.
