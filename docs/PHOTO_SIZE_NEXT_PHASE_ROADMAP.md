@@ -1942,3 +1942,70 @@ Primary-source set already checked in this audit includes Passport Seva's applic
 5. Record any edits and run Preview/CI checks before closing Phase 3.
 
 **Current decision:** Phase 3 is in progress. The first content inventory and the SSC/Form 93 source-validation pass are documented; the remaining three articles still need claim-level source review. CI #939 is fully green and the current Preview is READY. No production deployment, merge, alias promotion or production configuration change was performed.
+
+
+## 51. Phase 3 — claim-level review of remaining editorial guides — 2026-12-05
+
+**Reviewed source baseline:** `64eb2228d9f58a22517889a16bcfdfa411eb8c07`  
+**CI #940:** run `47538878891` — SUCCESS  
+**Preview deployment:** `dpl_46Pfc6vS37xRE6jWhuSpxKZxcfk1` — READY  
+**Preview URL:** https://photosize-2vghc09xy-wolsa-2s-projects.vercel.app/  
+**Production:** untouched.
+
+### CI and Preview verification
+
+CI #940 completed successfully. Dependency security audit, TypeScript, production build, browser tooling installation, image/PDF/QR browser smoke tests and mobile Lighthouse all passed. Vercel deployment for the documentation commit is READY and remains a Preview deployment (`target: null`).
+
+### JPG-to-PDF guide — implementation claims checked
+
+Compared the guide against `src/components/tools/JpgToPdf.tsx`:
+
+- Input picker accepts JPEG/JPG only; up to 100 images.
+- Each image is limited to 25 MiB; aggregate input bytes are limited to 100 MiB.
+- Each image is limited to 40 megapixels; total selected pixels are limited to 60 megapixels.
+- Each image is rasterized to a maximum 2,400 px longest side, encoded as JPEG, then placed on an A4 page.
+- Page orientation is selected from the image's landscape/portrait dimensions and image proportions are fitted to the page.
+- Selected image order is controlled by Move Up / Move Down.
+- The guide correctly warns that the resulting PDF is not searchable/OCR text and that conversion does not restore source detail.
+
+No mismatch requiring a content change was found in this pass.
+
+### Reduce-image-size guide — implementation claims checked
+
+Compared PhotoSize workflow claims against `src/components/tools/ImageTools.tsx`:
+
+- Resizer unit conversion uses the selected DPI to convert cm/in to pixel dimensions; the UI explicitly says DPI metadata is not embedded.
+- Image Compressor accepts JPG/JPEG, PNG and WebP source images and offers output format selection.
+- Target-size matching is implemented only for JPEG and WebP; PNG is disabled with an explanatory note.
+- Target-size processing uses a bounded quality search and returns the best under-target candidate when available, otherwise the smallest candidate found. Therefore “best-effort” is accurate and an exact-size guarantee must not be added.
+- Bulk Image Resizer uses a 100-file maximum, 25 MiB per image, 100 MiB aggregate input and 50-megapixel aggregate input-pixel limit. Its target-size control is per output image, not a combined ZIP target.
+
+No factual mismatch found. Keep the explicit distinction between file-size target and total ZIP size.
+
+### JPG / PNG / WebP comparison — external technical review
+
+The format guide's main technical descriptions were checked against MDN's image format guide, Google's WebP documentation and IETF RFC 9649:
+
+- JPEG is lossy and has no alpha transparency channel.
+- PNG uses lossless compression and supports transparency.
+- WebP supports both lossy and lossless compression, transparency and animation.
+- WebP's compression advantage is image- and settings-dependent; the article appropriately avoids claiming that WebP is always smaller.
+- The guide's compatibility caveat is appropriate: WebP has broad modern-browser support, but the destination application's support should still be checked.
+
+References:
+- MDN: https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Formats/Image_types
+- Google WebP: https://developers.google.com/speed/webp/
+- IETF RFC 9649: https://www.rfc-editor.org/rfc/rfc9649.html
+
+### Editorial decision and remaining work
+
+No factual corrections were necessary in these three guides during this pass. Do not add generic word count or unsupported comparative claims. The format guide could benefit from a concise technical references list in its visible article body; treat that as a citation-quality improvement, not as a correction to its current factual statements.
+
+Still open:
+1. Add visible technical references to the format guide if the editorial change remains concise and useful.
+2. Complete a rendered-page review of all four articles on the current Preview (not just source-level review).
+3. Reconcile FAQ schema questions and answers with visible article FAQs for all four articles.
+4. Complete internal-link destination and anchor-context review.
+5. Establish and record a repeatable GEO/AEO baseline; do not claim AI-search visibility without observations.
+
+**Status:** Phase 3 remains in progress. The remaining three guides now have a source/code claim review, but rendered-page, schema/FAQ parity and GEO baseline checks remain open. No production deployment, merge, alias promotion or production setting change was performed.
