@@ -460,17 +460,17 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div role="button" tabIndex={0} aria-disabled={busy || loadingFiles} onClick={e => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !loadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:min-h-[270px] sm:p-8">
+      <div role="group" aria-labelledby="photosize-upload-heading" aria-describedby="photosize-upload-hint" onClick={e => { if ((e.target as HTMLElement).closest('button, input, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 sm:min-h-[270px] sm:p-8">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
         <h2 id="photosize-upload-heading" className="text-lg font-bold text-slate-900">{bulk ? 'Upload images to resize' : 'Upload an image to get started'}</h2>
-        <p className="mt-1 text-sm text-slate-600">Drag files here or choose them from your device</p>
-        <label className="mt-5 inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100">
+        <p id="photosize-upload-hint" className="mt-1 text-sm text-slate-600">Drag files here or choose them from your device</p>
+        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || loadingFiles} className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
           <ImagePlus size={18} className="text-blue-600" />
           {loadingFiles ? 'Loading…' : bulk ? 'Select Images' : 'Select Image'}
-          <input ref={fileInputRef} type="file" accept={accept} multiple={bulk} disabled={busy || loadingFiles} onChange={e => { void loadFiles(e.target.files); e.currentTarget.value = ''; }} className="sr-only" />
-        </label>
+        </button>
+        <input ref={fileInputRef} type="file" accept={accept} multiple={bulk} disabled={busy || loadingFiles} onChange={e => { void loadFiles(e.target.files); e.currentTarget.value = ''; }} className="hidden" />
         <p className="mt-4 text-xs text-slate-500">JPG, PNG and WebP · Processed privately in your browser</p>
       </div>
       {images.length > 0 && (
