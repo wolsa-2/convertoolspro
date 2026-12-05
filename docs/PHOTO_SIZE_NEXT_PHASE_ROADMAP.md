@@ -710,3 +710,43 @@ Phase 2 remains **IN PROGRESS**. The current branch has passing automated preren
 6. Record the final Phase 2 acceptance report before Phase 3.
 
 **Next exact action:** review social preview assets and verify current Preview sitemap/route parity; then perform the separate AdSense/CMP compliance audit. Do not start Phase 3 until Phase 2 exit criteria pass or outstanding limitations are explicitly accepted. Production remains unchanged.
+
+
+## 20. CI #877 and official consent/CMP policy review — 2026-12-05
+
+**Branch:** `seo/unified-five-layer-architecture`  
+**CI run:** [Run #877](https://github.com/wolsa-2/convertoolspro/actions/runs/47505541866) — completed successfully; every workflow step passed, including dependency audit, TypeScript, production build, browser smoke tests and Lighthouse mobile audit.  
+**Production:** unchanged; no production deployment or promotion.
+
+### Official Google policy findings
+
+Reviewed current Google AdSense publisher documentation:
+
+- A Google-certified CMP integrated with IAB TCF is required when serving **personalized ads** to users in the EEA and UK (effective 16 January 2024) and Switzerland (effective 31 July 2024). A non-certified CMP does not qualify users for personalized ads; other eligible ad-serving modes may still be available where supported. See [Google's certified CMP requirements](https://support.google.com/adsense/answer/13554116?hl=en).
+- Google's own Privacy & Messaging European regulations messages are certified in accordance with the TCF requirement. The publisher can alternatively select a certified third-party CMP. See [Google CMP overview](https://support.google.com/adsense/answer/16918505?hl=en) and [CMP setup guidance](https://support.google.com/adsense/answer/7670013?hl=en).
+- Google's CMP also supports privacy messages for US state regulations. The exact messages and targeting must be configured in AdSense Privacy & messaging; this cannot be completed or verified from repository code alone. See [How the Google CMP works](https://support.google.com/adsense/answer/16918505?hl=en).
+- Google states that a publisher must not call its ad tag without consent for Google Purpose 1 in a TCF integration. See [Publisher integration with IAB TCF](https://support.google.com/adsense/answer/9804260?hl=en).
+
+### Current PhotoSize code review
+
+Inspected `src/App.tsx` and `src/components/AdUnit.tsx` on the branch:
+
+- The custom site consent state is stored as `cookie-consent` with accepted/rejected values.
+- GA4 and Google Ads gtag configuration/loader are injected only when the stored state is accepted.
+- AdSense units are suppressed when consent is not accepted, and in production also require a numeric slot ID. The AdSense script is lazy-loaded near the viewport.
+- CI sets `VITE_DISABLE_ADS=true`; therefore green CI/Lighthouse results do **not** prove live AdSense script requests, slot initialization, ad rendering or real analytics event delivery.
+- The current custom consent UI has not been demonstrated to be a Google-certified CMP or an IAB TCF CMP. Do not represent it as certified or as proof of EEA/UK/Swiss personalized-ad compliance.
+- The single accepted/rejected preference currently gates both analytics tags and AdSense. This is a code-level coupling that must be reviewed against the final CMP signals and the user's actual consent choices before integration.
+
+### Recommended next implementation path (not yet applied)
+
+1. In the AdSense account, open **Privacy & messaging** and verify whether PhotoSize has a published European regulations message using Google's CMP. If not, create/configure it and select appropriate ad technology providers and message options.
+2. Configure US state privacy messages as applicable to the site's US audience; verify the current account-level availability and targeting.
+3. Keep the existing custom consent UI only if it can coexist without duplicate/conflicting consent prompts. Otherwise plan a controlled migration after confirming the Google message is published and its behavior is testable.
+4. Integrate/verify the supported consent signals before allowing AdSense or analytics tags to load. Preserve deny-by-default behavior and consent withdrawal.
+5. Test on a non-production Preview with ads enabled only in a controlled, policy-compliant manner; verify network/tag gating and ad-unit initialization without clicking ads or generating invalid traffic.
+6. Review Privacy Policy and Cookie Policy language only after the actual CMP, analytics and ad-serving behavior is known.
+
+### Current gate
+
+**Consent/CMP compliance remains OPEN.** Official policy research is complete; account-level CMP publication, regional message configuration, real tag behavior and legal-copy alignment remain unverified. No CMP was installed or configured, no consent code was changed, and no production deployment occurred. Phase 2 remains IN PROGRESS; do not start Phase 3 until its exit criteria are met or explicitly accepted as limitations.
