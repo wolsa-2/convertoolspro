@@ -2500,3 +2500,30 @@ All four article routes returned HTTP 200. Both `og:image:alt` and `twitter:imag
 2. Complete actual mobile and desktop interactive/responsive QA; the route smoke check does not validate interaction, touch targets or layout at breakpoints.
 3. Optionally test social crawler/debugger previews after production publication; Preview checks do not prove third-party cache refresh.
 4. Production remains unchanged. No merge, production deployment, alias promotion or production configuration change was performed.
+
+
+## 65. CI #963 result and deployment follow-up — 2026-12-05
+
+### CI #963 — passed
+
+- GitHub Actions run #963 (run ID `47549695548`) completed successfully for exact branch-head commit `3c74d9ea9d9ff64c570a1115fc2aa5d80c952d6a`.
+- Dependency security audit, TypeScript, production build, image/PDF/QR browser smoke tests and mobile Lighthouse audit all passed.
+
+### Exact-SHA Vercel Preview check
+
+- Queried Vercel for Preview deployment matching exact commit `3c74d9ea9d9ff64c570a1115fc2aa5d80c952d6a`; no deployment was available at the time of this check.
+- The prior READY Preview remains valid for the implementation it contains, but it does not prove that this later documentation commit has its own deployment.
+- No production action was taken.
+
+### External verification and QA limitations
+
+- Reopened the official Passport Seva ICAO photograph-guidelines PDF; it is readable and specifies 630 × 810 pixels, white background and the listed face/framing requirements.
+- Attempted to access the Preview OG PNG directly through the available web viewer; the image endpoint was not accessible to that viewer. The previous HTTP 200, PNG MIME type and 1277 × 630 checks remain valid, but visual inspection is still outstanding.
+- Connected browser tab access was unavailable in this session, and no interactive touch/desktop browser session was run. Responsive and interaction QA remain outstanding rather than marked complete.
+
+### Next actions
+
+1. Retry exact-SHA Preview lookup for this commit after Vercel has had time to process it.
+2. Visually inspect all four social-card PNGs using an image-capable viewer; verify title fit, contrast, crop safety and distinctiveness.
+3. Run mobile and desktop interactive checks on the READY Preview, including upload selection, tool controls, output/download and navigation.
+4. Keep production unchanged until explicit approval.
