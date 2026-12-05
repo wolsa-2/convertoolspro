@@ -2189,3 +2189,47 @@ The first rendered HTML inspection exposed an extra escaped newline sequence imm
 - The Vercel web-fetch response is a prerendered HTML inspection, not a full interactive-browser session; therefore this pass does not claim visual/mobile rendering verification.
 
 **Updated status:** CI and Preview checks passed for the correction. Technical-reference links and static article metadata/schema verified. Interactive visual QA remains a separate optional check. No production deployment, merge, alias promotion or production configuration change was performed.
+
+
+## 56. Four-article content and internal-link audit — 2026-12-05
+
+**Branch:** `seo/unified-five-layer-architecture`  
+**Audited Preview commit:** `b6d30586b15d29be9842c53e772e96e019afc2ab`  
+**Preview:** `https://photosize-do63d4l8i-wolsa-2s-projects.vercel.app/`
+
+### CI and Preview verification
+
+- CI #948 passed: https://github.com/wolsa-2/convertoolspro/actions/runs/47544058669
+- Dependency security audit, TypeScript check, production build, image/PDF/QR browser smoke tests and mobile Lighthouse job completed successfully.
+- Vercel Preview for the same commit reached READY (Preview target only).
+- All four article routes returned HTTP 200 from this Preview.
+- All nine distinct internal destinations referenced by the four article bodies returned HTTP 200: six tool routes and three article routes.
+- This is an HTTP/prerendered-HTML check, not a full interactive visual/browser QA session.
+
+### Content inventory
+
+| Article | Approx. body words | Meta description chars | Body structure |
+|---|---:|---:|---|
+| JPG to PDF guide | 730 | 148 | 8 H2 sections; 3 FAQ questions plus 3 problem headings |
+| Reduce image size guide | 596 | 150 | 7 H2 sections; 3 FAQ questions |
+| Government photo/signature guide | 1,199 | 152 | 8 H2 sections; 5 FAQ questions |
+| JPG vs PNG vs WebP guide | 699 | 141 | 8 H2 sections; 4 FAQ questions |
+
+### Findings
+
+- Article titles, meta descriptions, excerpts and section hierarchy are distinct and align with their respective intents.
+- All four meta descriptions fall within the project's 140–155 character target.
+- Tool links are contextually placed in workflow/instruction sections, rather than added as unrelated keyword links.
+- Cross-article links connect the image-size and format guides, and the PDF and image-size guides; the government guide also links to the image-size guide.
+- The government photo/signature article preserves route-specific caveats and official-source links; it does not claim that one specification applies to all Passport, Aadhaar, PAN or SSC workflows.
+- The image-format article contains the three technical references recorded in Section 55.
+- No obvious broken internal destinations were found in the current Preview.
+
+### Deferred items / no unsupported claims
+
+- This pass did not independently re-audit every underlying government rule or external source claim; the earlier claim-level review remains the evidence basis. Revalidate time-sensitive official instructions when the article is next substantively updated.
+- All article records currently use the shared homepage OG image in `src/seo/pageRegistry.ts`. Dedicated per-article OG images remain a separate design/content task; no image assets were generated or changed in this pass.
+- Direct answer-engine/GEO testing and interactive visual/mobile QA remain incomplete.
+- No source content or UI code was changed in this audit. No production deployment, merge, alias promotion or production configuration change was performed.
+
+**Status:** Four-article source/content inventory and Preview route/link checks complete. Next: assess per-article OG image requirements and run a separate visual QA pass; only make content edits where a concrete factual or usability issue is established.
