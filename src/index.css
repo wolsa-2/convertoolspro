@@ -1349,3 +1349,13 @@ html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::plac
 .photosize-about-creator-badge { color: #1D4ED8 !important; }
 .photosize-contact-cta .photosize-contact-eyebrow { color: #A5F3FC !important; }
 .photosize-contact-cta .photosize-contact-copy { color: #E2E8F0 !important; }
+
+
+/* Dark-mode cascade override: keep the Contact CTA copy readable above the
+   site-wide dark-mode paragraph color rule. */
+html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-eyebrow {
+  color: #A5F3FC !important;
+}
+html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-copy {
+  color: #E2E8F0 !important;
+}
