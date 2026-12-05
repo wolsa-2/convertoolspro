@@ -1,14 +1,14 @@
 export const STATIC_PAGES_CONTENT = {
   privacy: `
     <h1>Privacy Policy</h1>
-    <p>Last Updated: December 2, 2026</p>
+    <p>Last Updated: December 5, 2026</p>
     <p>At PhotoSize, accessible from photosize.vercel.app, one of our main priorities is the privacy of our visitors. This Privacy Policy document contains types of information that is collected and recorded by PhotoSize and how we use it.</p>
     
-    <h2>Local Data Processing (Our Privacy Promise)</h2>
-    <p>We take a unique approach to privacy that sets us apart from most online utility platforms. PhotoSize's image tools and JPG to PDF workflow are designed to process selected files locally within your browser. Processing behavior can vary by feature and browser support, so review the relevant tool description before using sensitive files.</p>
+    <h2>Local Data Processing</h2>
+    <p>PhotoSize's image tools and Image to PDF tool are designed to process selected files locally in your browser. The files are not intentionally uploaded to PhotoSize application servers by those tools. Processing behavior can vary by feature and browser support, so review the relevant tool page before using sensitive files.</p>
     
-    <h2>Google AdSense and Cookies</h2>
-    <p>We use Google AdSense to serve advertisements on our website. Google, as a third-party vendor, uses cookies to serve ads on PhotoSize. Google's use of third-party advertising cookies enables it and its partners to serve ads to our users based on their visit to our site or other sites on the Internet. These cookies and similar technologies are governed by the relevant third-party privacy policies.</p>
+    <h2>Google Analytics, Advertising Tags and AdSense</h2>
+    <p>When you select “Accept All”, PhotoSize loads Google Analytics 4 and Google Ads measurement tags. PhotoSize also supports Google AdSense display ads; the AdSense script is requested only when a valid numeric ad-slot ID is configured and you have accepted optional cookies. If no valid slot is configured, no AdSense display ad is requested. When enabled, Google and its partners may use cookies or similar technologies to serve or measure ads based on visits to this and other websites, subject to Google's policies.</p>
     <p>Optional analytics and advertising scripts are enabled only after a visitor selects “Accept All” in the PhotoSize consent notice. Selecting “Reject Optional” prevents PhotoSize from loading these optional scripts in that browser session. Essential site functionality may still use local browser storage to remember preferences and consent choices. You can reopen Cookie Settings from the site footer to review your choice. Google and other third-party providers may use cookies or similar technologies according to their own policies. For details, see <a href="https://policies.google.com/technologies/ads">Google's Advertising Policies</a> and <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>. The PhotoSize consent notice is a basic preference control and should not be treated as a substitute for any certified consent platform required in a particular region.</p>
     
     <h2>Log Files and Analytics</h2>
@@ -36,7 +36,7 @@ export const STATIC_PAGES_CONTENT = {
     <p>Our tools are provided for your personal and professional use. You agree not to use these tools for any illegal or unauthorized purpose. You must not misuse the website, attempt to disrupt its operation, bypass reasonable usage limits, or use the tools in a way that violates applicable law or another person's rights.</p>
     
     <h2>User Content</h2>
-    <p>For these terms, “user content” means files or content that you select or enter into a PhotoSize tool. You retain any rights you hold in files and content that you select for processing. PhotoSize does not claim ownership of those files. The image and JPG-to-PDF tools described on this site process selected files locally in your browser; the files are not intentionally uploaded to PhotoSize servers by those tools. You are responsible for ensuring that you have the rights and permissions needed to use the files you process.</p>
+    <p>For these terms, “user content” means files or content that you select or enter into a PhotoSize tool. You retain any rights you hold in files and content that you select for processing. PhotoSize does not claim ownership of those files. The image tools and Image to PDF tool described on this site process selected files locally in your browser; the files are not intentionally uploaded to PhotoSize application servers by those tools. You are responsible for ensuring that you have the rights and permissions needed to use the files you process.</p>
     
     <h2>Disclaimer of Warranties</h2>
     <p>All the materials and tools on PhotoSize are provided "as is". PhotoSize makes no warranties, may it be expressed or implied, therefore negates all other warranties including, without limitation, implied warranties or conditions of merchantability, fitness for a particular purpose, or non-infringement of intellectual property or other violation of rights.</p>
@@ -52,10 +52,10 @@ export const STATIC_PAGES_CONTENT = {
     <p>PhotoSize is a passion project created by <strong>Shivam Kumar</strong>, a dedicated web developer with a vision for a more efficient, centralized, and private internet. In an age where digital tools are scattered across the web and often require intrusive registrations or data tracking, PhotoSize stands as a centralized hub for high-quality, free, and secure utilities.</p>
     
     <h2>Our Mission: Practical Image and PDF Tools</h2>
-    <p>PhotoSize brings six everyday image and PDF tools into one straightforward workspace: image compression, resizing, cropping, format conversion, bulk image resizing and JPG-to-PDF conversion. The goal is to make common file tasks easier to find and complete without unnecessary steps.</p>
+    <p>PhotoSize brings six everyday image and PDF tools into one straightforward workspace: image compression, resizing, cropping, format conversion, bulk image resizing and Image to PDF conversion for JPG/JPEG files. The goal is to make common file tasks easier to find and complete without unnecessary steps.</p>
     
     <h2>How File Processing Works</h2>
-    <p>The current image and JPG-to-PDF tools are designed to process selected files locally in your browser rather than intentionally uploading them to PhotoSize application servers. Supported formats, file limits and processing behaviour vary by tool, so review the relevant tool page before using sensitive files. Optional analytics and advertising are separate website services and are described in the Privacy Policy and Cookie Settings.</p>
+    <p>The current image tools and Image to PDF tool are designed to process selected files locally in your browser rather than intentionally uploading them to PhotoSize application servers. Supported formats, file limits and processing behaviour vary by tool, so review the relevant tool page before using sensitive files. Optional analytics and advertising are separate website services and are described in the Privacy Policy and Cookie Settings.</p>
     
     <h2>Why We Built This</h2>
     <p>Common image tasks are often spread across separate websites and interfaces. PhotoSize aims to make these workflows more organised through clear controls, practical limits and helpful guides. We continue refining existing tools and adding features based on real user needs rather than adding features simply to make the tool list longer.</p>
@@ -65,7 +65,7 @@ export const STATIC_PAGES_CONTENT = {
   `,
   disclaimer: `
     <h1>Disclaimer</h1>
-    <p>Last Updated: December 2, 2026</p>
+    <p>Last Updated: December 5, 2026</p>
     <p>The information and tools provided by PhotoSize are for general informational and utility purposes only. All information on the site is provided in good faith, however, we make no representation or warranty of any kind, express or implied, regarding the accuracy, adequacy, validity, reliability, availability, or completeness of any information or tool on the site.</p>
     
     <h2>No Professional Advice</h2>
