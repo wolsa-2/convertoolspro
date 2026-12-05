@@ -71,6 +71,7 @@ export const BLOG_POSTS: BlogPost[] = [
   "title": "JPG vs PNG vs WebP: Which Image Format Should You Use?",
   "metaTitle": "JPG vs PNG vs WebP: Image Format Guide | PhotoSize",
   "date": "December 2, 2026",
+    "dateModified": "December 5, 2026",
   "author": "PhotoSize Team",
   "category": "Image Guides",
   "metaDescription": "Compare JPG, PNG and WebP image formats. Learn about compression, transparency, quality and compatibility so you can choose the right format.",
