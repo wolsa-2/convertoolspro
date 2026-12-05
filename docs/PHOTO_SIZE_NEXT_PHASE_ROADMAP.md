@@ -2472,3 +2472,31 @@ All four article routes returned HTTP 200. Both `og:image:alt` and `twitter:imag
 3. Complete responsive interactive QA at mobile and desktop breakpoints.
 4. Perform social crawler/debugger checks when practical; Preview HTML verification is not proof that third-party caches have refreshed.
 5. No production deployment, merge, alias promotion or production configuration change was performed.
+
+
+## 64. CI #962, route metadata and official PDF recheck — 2026-12-05
+
+### CI #962 — passed
+
+- GitHub Actions run #962 (run ID `47549077056`) completed with conclusion `success` for exact branch-head commit `21a135b6bf590a4b4a601eceb9d2340590bc80eb`.
+- The single workflow job passed dependency security audit, TypeScript type check, production build, image/PDF/QR browser smoke tests and mobile Lighthouse audit.
+
+### Preview route smoke check
+
+- Rechecked the READY Preview at `https://photosize-ovlqi98tj-wolsa-2s-projects.vercel.app`.
+- Homepage and all four article routes returned HTTP 200.
+- Each checked route contains a server-rendered title, H1, canonical link, OG image metadata and Twitter image metadata.
+- This is an HTTP/HTML smoke check, not a full visual or interactive responsive QA pass.
+
+### Passport Seva PDF recheck
+
+- The domestic Passport Seva application instruction booklet PDF opened successfully and returned a readable 21-page PDF. It confirms the PSK/POPSK photograph exception and separate DPC/SPC/CSC photo instructions.
+- The Passport Seva ICAO-compliant photograph guidelines PDF also opened successfully and returned a readable one-page PDF.
+- The previously reported transient HTTP 503 could not be reproduced on this recheck. Keep both official references; no content change is required based on this check.
+
+### Remaining work / limits
+
+1. Visually inspect the four 1277×630 OG PNGs for text fit, contrast, distinctiveness and social crop safety. HTTP/MIME/dimension checks do not establish visual quality; visual QA remains pending.
+2. Complete actual mobile and desktop interactive/responsive QA; the route smoke check does not validate interaction, touch targets or layout at breakpoints.
+3. Optionally test social crawler/debugger previews after production publication; Preview checks do not prove third-party cache refresh.
+4. Production remains unchanged. No merge, production deployment, alias promotion or production configuration change was performed.
