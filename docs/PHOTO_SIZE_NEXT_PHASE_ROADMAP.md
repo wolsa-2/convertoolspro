@@ -1401,3 +1401,23 @@ This verifies the specific control-state and unit-conversion behavior in the bro
 - Live production HTTP response headers, redirect status codes and TLS verification remain unverified; source-level observations are in Section 37.
 
 No production code, DNS, headers or domain settings were changed.
+
+## 39. Upload dropzone semantic accessibility correction — 2026-12-05
+
+**Code commit:** `ec0e2adb001ac31113efc97aa408c1a24bc75511` (`src/components/tools/ImageTools.tsx`)  
+**Preview:** https://photosize-gs88krnky-wolsa-2s-projects.vercel.app/ — deployment is building.  
+**CI:** Quality Checks #925 queued/pending for this commit; #924 for the preceding code commit was still running at the time #925 entered the queue.  
+**Production:** unchanged.
+
+### Defect and correction
+
+The mobile browser accessibility snapshot represented the upload dropzone as a button-like parent containing a second Select Image button. This created nested interactive semantics. The dropzone is now a labelled group (`role=group`, `aria-labelledby`, `aria-describedby`) that retains click-to-open and drag/drop behavior. The file picker is hidden separately, and a real, independently focusable Select Image/Select Images button opens it. This removes the nested button pattern while retaining a keyboard-operable file-selection control.
+
+### Acceptance checks
+
+- CI #925 must pass type-check, production build, image/PDF/QR smoke tests and Lighthouse.
+- On the READY Preview, confirm the accessibility tree shows one upload group and one Select Image button, with no button nested inside a button role.
+- Confirm blank dropzone click, Select Image button, drag/drop, disabled/busy states and file-input change still work.
+- Repeat on a mobile viewport and keyboard-only navigation.
+
+This change is limited to upload-control semantics and activation; no processing, file constraints, SEO metadata or production settings were changed.
