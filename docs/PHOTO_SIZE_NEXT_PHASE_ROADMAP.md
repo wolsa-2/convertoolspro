@@ -1241,3 +1241,53 @@ Updated `scripts/prerender-seo.mjs` to use the same curated ID map and lookup or
 - Keep production unchanged.
 
 **Next exact action:** record CI #922's final result, then continue hands-on mobile workflow and OG asset visual QA. Production approval remains a separate gate.
+
+## 35. CI #922 completed — 17-route mobile Lighthouse baseline recorded — 2026-12-05
+
+**Workflow:** [Quality Checks #922](https://github.com/wolsa-2/convertoolspro/actions/runs/47527890535) — **SUCCESS**  
+**Run ID:** 47527890535 · **Job ID:** 145698452082  
+**Lighthouse artifact:** lighthouse-results (17 JSON + 17 HTML reports; downloaded and parsed)  
+**Audited source:** CI production build for commit c64a4f82f23ac04aaaa6fcb6fe67de178e7adf24  
+**Latest docs Preview:** https://photosize-agfjbjbbr-wolsa-2s-projects.vercel.app/ — **READY** for docs commit fdcec6114e4f389ad321f43fc490865ef4976b84  
+**Production:** unchanged; no promotion.
+
+### Final CI results
+
+Every step in the single CI job completed successfully:
+- Dependency security audit
+- TypeScript type check
+- Production build
+- Image, PDF and QR browser smoke tests
+- Mobile Lighthouse audit and report upload
+
+### Lighthouse mobile results — all 17 sitemap routes
+
+All 17 audited routes returned the same category scores:
+
+| Category | Score on every route |
+|---|---:|
+| Performance | 98 |
+| Accessibility | 100 |
+| Best Practices | 100 |
+| SEO | 100 |
+
+The 17 routes were homepage, Blog, six tools, four articles, About, Contact and three legal pages (Privacy Policy, Terms, Disclaimer).
+
+**Observed metric range across the reports:**
+- First Contentful Paint: 1.4–1.6 s
+- Largest Contentful Paint: 2.1–2.4 s
+- Total Blocking Time: 0–30 ms
+- Cumulative Layout Shift: 0
+- Speed Index: 1.4–1.6 s
+
+These are Lighthouse lab results against the CI-built local preview (localhost:4173) under its configured mobile emulation/throttling. They are a strong regression baseline, not real-user CrUX/Core Web Vitals field data and not a guarantee of production CDN/device performance. Lighthouse scores fluctuate with test conditions; the Performance score is composed from measured metrics. Reference: https://developer.chrome.com/docs/lighthouse/performance/performance-scoring/.
+
+### Updated status / next work
+
+- **Closed:** CI #922 pending-Lighthouse item from Section 34.
+- **Closed:** all 17 routes have a recorded successful mobile Lighthouse baseline.
+- **Still open:** pixel-level OG artwork review; visual/manual mobile workflow testing (upload, resize, crop drag, processing, error and download); keyboard/focus and real contrast review; full schema-property validation and Google Rich Results Test where applicable.
+- **Important:** Lighthouse accessibility 100 is an automated audit result, not full WCAG conformance certification. Manual keyboard and assistive-technology checks remain necessary.
+- Continue only on seo/unified-five-layer-architecture; production stays untouched until explicit approval.
+
+**Next exact action:** complete manual mobile interaction and OG artwork visual QA, then perform production-domain TLS/security-header/redirect checks without changing production.
