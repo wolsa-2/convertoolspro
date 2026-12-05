@@ -563,4 +563,43 @@ The remaining actionable findings are isolated to:
 - About page creator initials contrast against their light tile: use a darker blue.
 - Contact page dark CTA eyebrow and supporting copy: explicitly set light foreground colors; previous Journal CTA selectors did not target this separate Contact CTA.
 
-Targeted fixes are being applied in `ImageTools.tsx`, `StaticInfoPage.tsx` and `index.css`. Re-run all tests and the full 17-page Lighthouse audit; do not mark these fixes complete until the new reports confirm the relevant audits are clear. Phase 2 remains IN PROGRESS. Production remains unchanged.
+Targeted fixes were applied in `ImageTools.tsx`, `JpgToPdf.tsx`, `StaticInfoPage.tsx` and `index.css`. The subsequent 17-page Lighthouse audit (CI run `47482932085`) confirms Accessibility 100 on every page, Best Practices 100 on every page and SEO 100 on every page. The upload-page `button-name` and `color-contrast` audits pass; `label-content-name-mismatch` is not applicable in the current reports. See Section 17 for exact evidence. Phase 2 remains IN PROGRESS. Production remains unchanged.
+
+
+## 17. Latest full Lighthouse re-audit and accessible-name fix — 2026-12-05
+
+**Audited implementation commit:** `c443edb8e7786b746df4f6ecbf5cb9048da8b010`  
+**CI run:** `47482932085` (run 868) — completed successfully; all workflow steps passed.  
+**Lighthouse artifact:** `lighthouse-results`, 17 JSON + 17 HTML reports; artifact ID `15917291855`.  
+**Preview:** https://photosize-d84dlccy3-wolsa-2s-projects.vercel.app — previously verified READY for the audited commit.  
+**Production:** unchanged; no production deployment or promotion.
+
+### Results across all 17 sitemap pages
+
+| Category | Average | Minimum | Maximum |
+|---|---:|---:|---:|
+| Performance | 98.0 | 96 | 99 |
+| Accessibility | 100 | 100 | 100 |
+| Best Practices | 100 | 100 | 100 |
+| SEO | 100 | 100 | 100 |
+
+The reports cover homepage, Blog, six tool pages, four articles, About, Contact and three legal pages. These are mobile Lighthouse lab results, not field Core Web Vitals.
+
+### Accessible-name and contrast verification
+
+- The six previously affected upload routes (Image Compressor, Image Resizer, Image Cropper, Image Converter, Bulk Image Resizer and JPG to PDF) now pass the Lighthouse `button-name` audit.
+- The same six routes pass `color-contrast`.
+- `label-content-name-mismatch` is present but not applicable (`score: null`) on those six pages in the latest Lighthouse reports; it has no failed items. Do not describe this as a failure.
+- Accessibility score is 100 on all 17 routes.
+- No score regression was observed versus the preceding run: Performance average is 98.0; Best Practices and SEO remain 100 throughout.
+
+### Phase 2 remaining work
+
+Phase 2 remains **IN PROGRESS**. Lighthouse and automated browser parity/anchor checks are green, but this does not complete every technical SEO exit criterion. Still required:
+1. Finish semantic JSON-LD validation against visible page content across all page types, including breadcrumbs and Article fields.
+2. Visually review social preview images and confirm article share-preview suitability; unique article OG assets remain optional unless a concrete issue is found.
+3. Re-run current-Preview sitemap, canonical, redirects/trailing-slash and status checks against the latest exact Preview.
+4. Complete consent/AdSense/analytics regression verification without changing existing safeguards.
+5. Record a final Phase 2 acceptance report and fresh Preview evidence before Phase 3.
+
+**Next exact action:** Continue the remaining Phase 2 checks above, beginning with semantic JSON-LD validation; do not start Phase 3 until Phase 2 exit criteria are satisfied or explicit limitations are documented. Production remains unchanged.
