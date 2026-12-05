@@ -750,3 +750,55 @@ Inspected `src/App.tsx` and `src/components/AdUnit.tsx` on the branch:
 ### Current gate
 
 **Consent/CMP compliance remains OPEN.** Official policy research is complete; account-level CMP publication, regional message configuration, real tag behavior and legal-copy alignment remain unverified. No CMP was installed or configured, no consent code was changed, and no production deployment occurred. Phase 2 remains IN PROGRESS; do not start Phase 3 until its exit criteria are met or explicitly accepted as limitations.
+
+
+## 21. Full 17-route Preview audit and structured-data parity — 2026-12-05
+
+**Code branch:** `seo/unified-five-layer-architecture`  
+**Implementation commit:** `f2abd0c1f3e36eb4312a8c9bf2d49aa3fbd8a2d2`  
+**Preview:** `https://photosize-cxdvr34m9-wolsa-2s-projects.vercel.app/`
+
+### Preview audit results
+
+- Vercel Preview reached **READY** for the implementation commit.
+- Sitemap returned HTTP 200 and contains exactly 17 canonical production URLs.
+- All 17 sitemap routes returned HTTP 200 when requested on the Preview host.
+- All 17 canonical tags point to the matching `https://photosize.vercel.app/<route>` URL.
+- All 17 indexed pages have a meta description between 140 and 155 characters after the blog-index description correction.
+- All 17 JSON-LD blocks parsed as valid JSON; no malformed JSON-LD was observed.
+- `/robots.txt` returned HTTP 200 and references the production sitemap.
+- An unknown route returned HTTP 404 with `noindex,follow`.
+- The legacy `/privacy` route resolves to the privacy page; the canonical production URL remains `/privacy-policy`.
+- The Preview response carries `X-Robots-Tag: noindex`, which is expected for Vercel Preview and must not be confused with production indexing directives.
+
+### Gaps found and corrected
+
+The audit found two parity gaps against the requested page schema architecture:
+
+1. Tool pages had visible five-question FAQ sections but their JSON-LD graph omitted `FAQPage`.
+2. The homepage and tool pages omitted the relevant `WebApplication` type.
+
+Corrections applied:
+
+- Homepage JSON-LD now includes `WebApplication` with `MultimediaApplication`, `operatingSystem: Any`, and a zero-price offer; existing `WebSite`, `Organization`, and `WebPage` entries remain.
+- Each of the six tool pages now includes `WebApplication` and an `FAQPage` containing the same five visible FAQ questions and answers, alongside the existing `WebPage` and `BreadcrumbList`.
+- Blog index meta description expanded from 113 characters to 149 characters.
+- Registry validation now enforces 140–155 characters for every indexed page's meta description.
+- Browser test added to parse homepage/tool JSON-LD and assert the WebApplication/FAQPage entries and five FAQ items.
+
+### Live Preview schema spot-check
+
+On the READY Preview, the homepage JSON-LD parses and includes `WebSite`, `WebApplication`, `Organization`, and `WebPage`. Each of the six tool pages parses and includes `WebPage`, `WebApplication`, `FAQPage`, and `BreadcrumbList`; every FAQPage contains five questions. The blog index description is 149 characters.
+
+### CI status at documentation time
+
+GitHub Actions **Quality Checks Run #882** (`47506613479`) was still in progress when this note was written. Dependency installation, dependency security audit, TypeScript, and production build had passed; browser smoke tests and Lighthouse were still pending/in progress. Do not treat the implementation as fully CI-verified until Run #882 finishes successfully.
+
+### Remaining Phase 2 gates
+
+- Confirm Run #882 passes, including the new schema assertions and full browser suite.
+- Confirm Lighthouse results on the schema implementation commit.
+- Complete controlled AdSense/CMP account configuration and runtime verification; CI's `VITE_DISABLE_ADS=true` setting does not test live AdSense delivery.
+- Review consent and privacy wording only after the final CMP and tag behavior are known.
+
+**Phase 2 remains OPEN.** No production deployment, alias promotion, AdSense account changes, or CMP installation was performed.
