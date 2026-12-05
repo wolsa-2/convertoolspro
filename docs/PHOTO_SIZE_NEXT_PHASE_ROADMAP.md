@@ -1066,3 +1066,37 @@ The shared ImageTools helper copy and homepage compressor card description now d
 **Phase 3 status:** factual tool-accuracy, article-depth and internal-link first pass completed. Final editorial review and source-link recheck remain before marking Phase 3 fully complete.
 
 **Next exact action:** finish CI Run #919 and record the Lighthouse result. Then begin Phase 4: inspect the seven OG images (home + six tools) visually, check mobile/social crop safety and text legibility, and only then make any asset corrections. Keep all work on this branch; production remains untouched.
+
+
+## 30. Phase 4 OG image source-level layout correction — 2026-12-05
+
+**Source commit:** `35b6b4538bae384daba08cdb77da5ef709656d00`  
+**Preview:** https://photosize-elk940exa-wolsa-2s-projects.vercel.app/ — **READY**  
+**CI:** Quality Checks Run #920. TypeScript, dependency audit and production build passed; browser smoke-test tooling installation was still running at checkpoint.  
+**Production:** unchanged; no deploy or promotion.
+
+### What the source audit found
+
+The seven social cards (homepage plus six tools) are generated at 1277 × 630 by `scripts/generate-seo-assets.mjs`. The generator uses a fixed illustration frame beginning at x=850 and draws title text from a custom bitmap font at x=100. Before this correction, long one-line titles such as “COMPRESS IMAGE” and especially “BULK IMAGE RESIZER” extended into the illustration frame. This was a deterministic layout collision risk in the source geometry, not a human visual inspection result.
+
+### Change applied
+
+All seven title strings now use short, intentional two-line labels:
+
+- Home: RIGHT SIZE / EVERY TIME
+- Compressor: COMPRESS / IMAGE
+- Resizer: RESIZE / IMAGE
+- Cropper: CROP / IMAGE
+- Converter: CONVERT / IMAGE
+- Bulk resizer: BULK IMAGE / RESIZER
+- Image to PDF: IMAGE TO / PDF
+
+A geometry check using the generator's exact glyph spacing confirms that each title ends before x=850; measured overlap with the illustration frame is zero for all seven cards.
+
+### Remaining visual validation
+
+- The generator still needs a human visual review of the rendered PNGs at actual social-card size and in common link-preview crops.
+- Check contrast, text legibility on small mobile previews, logo/brand consistency and safe margins before considering Phase 4 complete.
+- This correction addresses the source-level text/frame collision only; it does not claim a full visual sign-off.
+
+**Next exact action:** finish CI Run #920, then inspect all seven rendered OG PNGs at full size and in cropped previews. Keep the work on this branch; production remains untouched.
