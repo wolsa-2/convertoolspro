@@ -358,6 +358,9 @@ test('homepage and tool pages emit valid WebApplication and FAQPage structured d
   expect(homeSchemaMatch).toBeTruthy();
   const homeSchema = JSON.parse(homeSchemaMatch[1]);
   expect(homeSchema['@graph'].some((item) => item['@type'] === 'WebApplication')).toBe(true);
+  const homeFaq = homeSchema['@graph'].find((item) => item['@type'] === 'FAQPage');
+  expect(homeFaq).toBeTruthy();
+  expect(homeFaq.mainEntity).toHaveLength(3);
 
   for (const route of routes) {
     const html = await readFile(path.join(process.cwd(), 'dist', route.slice(1), 'index.html'), 'utf8');
