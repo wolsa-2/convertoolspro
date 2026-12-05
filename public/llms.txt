@@ -17,11 +17,11 @@ Access: free to use; no account is required.
 ## Image tools
 
 - [Image Compressor](https://photosize.vercel.app/tool/image-compressor): compress one JPG/JPEG, PNG or WebP image. Target file-size matching is best-effort for JPEG and WebP; it is not an exact-size guarantee.
-- [Image Resizer](https://photosize.vercel.app/tool/image-resizer): resize one image using pixel, centimetre or inch dimensions. DPI converts physical units to pixels; the exported image does not receive embedded print-DPI metadata.
+- [Image Resizer](https://photosize.vercel.app/tool/image-resizer): resize one image using pixel, centimetre or inch dimensions. DPI converts physical units to pixels; the exported image does not receive embedded print-DPI metadata. Optional target-size matching is best-effort for JPEG and WebP, not PNG.
 - [Image Cropper](https://photosize.vercel.app/tool/image-cropper): select, move and resize a crop area with mouse or touch; preserve the crop ratio or intentionally stretch to custom output dimensions.
 - [Image Converter](https://photosize.vercel.app/tool/image-converter): convert one JPG/JPEG, PNG or WebP image to another supported format. PNG and WebP preserve transparency; JPEG output uses a white background where transparency is present. Target-size matching is best-effort for JPEG and WebP.
-- [Bulk Image Resizer](https://photosize.vercel.app/tool/bulk-image-resizer): resize up to 100 images and download the results in one ZIP. Current input limits include 25 MB per file, 100 MB total and 50 megapixels total; each output is limited to 12,000 pixels per side and 40 megapixels.
-- [Image to PDF](https://photosize.vercel.app/tool/jpg-to-pdf): combine JPG/JPEG images into one A4 PDF and arrange page order. The output is image-based, not OCR text or a searchable document. Current input limits include 100 images, 25 MB per image, 100 MB total, 40 megapixels per image and 60 megapixels total.
+- [Bulk Image Resizer](https://photosize.vercel.app/tool/bulk-image-resizer): resize up to 100 images and download the results in one ZIP. Current input limits include 25 MB per file, 100 MB total and 50 megapixels total; each output is limited to 12,000 pixels per side and 40 megapixels. Optional target-size matching is best-effort per JPEG/WebP output image, not for the ZIP archive total.
+- [Image to PDF](https://photosize.vercel.app/tool/jpg-to-pdf): combine JPG/JPEG images into one A4 PDF and arrange page order. The output is image-based, not OCR text or a searchable document. An optional target PDF size is best-effort; the tool reports when the smallest result remains above the requested size. Current input limits include 100 images, 25 MB per image, 100 MB total, 40 megapixels per image and 60 megapixels total.
 
 ## Practical guides
 
