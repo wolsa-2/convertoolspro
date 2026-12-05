@@ -342,3 +342,33 @@ test('a visitor can withdraw previously accepted optional consent from Cookie Se
   await expect(page.locator('#photosize-gtag-loader')).toHaveCount(0);
   await expect(page.locator('script[src*="googletagmanager.com/gtag/js"]')).toHaveCount(0);
 });
+
+
+test('homepage and tool pages emit valid WebApplication and FAQPage structured data', async () => {
+  const routes = [
+    '/tool/image-compressor',
+    '/tool/image-resizer',
+    '/tool/image-cropper',
+    '/tool/image-converter',
+    '/tool/bulk-image-resizer',
+    '/tool/jpg-to-pdf',
+  ];
+  const homeHtml = await readFile(path.join(process.cwd(), 'dist', 'index.html'), 'utf8');
+  const homeSchemaMatch = homeHtml.match(/<script id="photosize-static-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+  expect(homeSchemaMatch).toBeTruthy();
+  const homeSchema = JSON.parse(homeSchemaMatch[1]);
+  expect(homeSchema['@graph'].some((item) => item['@type'] === 'WebApplication')).toBe(true);
+
+  for (const route of routes) {
+    const html = await readFile(path.join(process.cwd(), 'dist', route.slice(1), 'index.html'), 'utf8');
+    const schemaMatch = html.match(/<script id="photosize-static-schema" type="application\/ld\+json">([\s\S]*?)<\/script>/i);
+    expect(schemaMatch, 'Missing JSON-LD on ' + route).toBeTruthy();
+    const schema = JSON.parse(schemaMatch[1]);
+    const graph = schema['@graph'];
+    expect(graph.some((item) => item['@type'] === 'WebApplication'), 'Missing WebApplication on ' + route).toBe(true);
+    const faq = graph.find((item) => item['@type'] === 'FAQPage');
+    expect(faq, 'Missing FAQPage on ' + route).toBeTruthy();
+    expect(faq.mainEntity).toHaveLength(5);
+    expect(html).toContain('Frequently asked questions');
+  }
+});
