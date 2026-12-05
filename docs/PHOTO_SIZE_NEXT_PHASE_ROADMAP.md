@@ -987,3 +987,47 @@ The seven OG PNGs are verified for availability, content type and generated dime
 Account-level AdSense/CMP/TCF and live analytics/ad delivery checks remain deferred to the post-domain checklist. They do not block Phase 2 or Phase 3.
 
 **Next exact action:** begin Phase 3 content-quality audit, starting with factual claims, feature/format limits and privacy/process descriptions on all six tool pages and four articles. Do not alter the design or tool behaviour during the content-only audit without evidence. Production remains unchanged.
+
+
+## 28. Phase 3 content accuracy audit — first implementation pass — 2026-12-05
+
+**Branch HEAD at checkpoint:** `a12b9c04b29d47094338b4c157771a5cec86d1ef`  
+**Preview:** https://photosize-c12ael9h9-wolsa-2s-projects.vercel.app/  
+**Preview deployment:** `dpl_4oALNwuosM8bjA6o582pQs6ymq7B` — **READY**  
+**CI:** Quality Checks Run #914 — TypeScript, dependency audit and production build passed; browser smoke-test tooling installation was still running at this checkpoint.  
+**Production:** unchanged; no deploy or promotion.
+
+### Tool-page factual corrections
+
+The six tool pages were checked against the current implementation, including input/output limits, formats, target-size behavior and local processing.
+
+- **Image Compressor:** removed copy implying a user-adjustable quality slider. The current UI offers output-format selection and an optional target file size. Target-size matching is best-effort for JPG/WebP; PNG does not support it.
+- **Image Resizer:** documented the 25 MB / 40 MP input limits, 12,000 px per-side / 40 MP output limits, and best-effort JPG/WebP target-size behavior. CM/inch values are converted to pixels using DPI; exported DPI metadata is not written.
+- **Image Cropper:** corrected the FAQ to say the crop keeps the source format; there is no output-format selector. Documented input and output limits.
+- **Image Converter:** clarified one image per run, supported JPG/PNG/WebP formats, 25 MB / 40 MP input limits and JPG/WebP-only best-effort target-size matching.
+- **Bulk Image Resizer:** clarified 100-file, 25 MB-per-file, 100 MB-total, 40 MP-per-image and 50 MP-per-batch input limits; documented 12,000 px / 40 MP output limits and that a target size applies to each JPG/WebP image, not to the combined ZIP.
+- **Image to PDF:** aligned the page title and headings with the visible product name while preserving the existing `/tool/jpg-to-pdf` route and JPG/JPEG search intent.
+
+The shared ImageTools helper copy and homepage compressor card description now describe the actual controls and lossy/lossless behavior.
+
+### Article and legal-content corrections
+
+- Updated the JPG-to-PDF article's tool link label to **Image to PDF**.
+- Changed the image-compression article's meta title to **Reduce Image File Size While Preserving Detail** without changing its established route or H1.
+- Expanded the Passport/Aadhaar/PAN/SSC guide with route-specific official guidance and direct primary-source links. It distinguishes PSK/POPSK photo capture from other Passport collection centres, Aadhaar biometric photo updates at enrolment/update centres, the different paper and DSC-based PAN Form 93/94 specifications, and an exam-specific SSC 2026 live-photo/signature workflow. The article explicitly warns against treating one size chart as universal.
+- Updated `dateModified` to 5 December 2026 for the three articles whose content or metadata changed; publication dates remain unchanged.
+- Corrected Privacy Policy wording: Google Analytics 4 and Google Ads measurement tags load only after optional consent; AdSense display ads are requested only when a valid numeric slot is configured and consent is accepted. The current Vercel project has no configured numeric AdSense slot, so do not claim live AdSense display delivery yet.
+- Updated the Terms and About copy to use **Image to PDF** consistently and refreshed the Privacy Policy and Disclaimer update dates.
+- Updated SEO hydration test expectations for the revised page titles.
+
+### Verification and remaining work
+
+- Vercel Preview build is **READY**. Build output confirms the SEO registry validates 18 routes and prerenders the homepage, blog index, six tools, four articles and five static pages; sitemap remains 17 URLs.
+- The prior CI run completed TypeScript/build and browser smoke tests, but its Lighthouse step was cancelled when the next source commit arrived. Run #914 is the current full verification run; do not mark it fully green until smoke tests and Lighthouse finish.
+- No tool-processing algorithm, page layout or production setting was changed in this content pass.
+- The creator attribution on the About page currently says “Shivam Kumar”; it was not changed because ownership attribution has not been independently verified.
+- The seven OG images still need the separate human visual review recorded in Phase 2; this remains a Phase 4 visual/SXO task.
+
+**Phase 3 status:** first factual-accuracy pass applied across all six tools and four articles, plus privacy/process copy. Phase 3 remains **IN PROGRESS**; editorial depth, uniqueness, internal-link quality and final source-link review remain.
+
+**Next exact action:** finish CI Run #914, then continue the article-depth and internal-link audit without changing tool behavior or design. Keep all changes on this branch; production remains untouched.
