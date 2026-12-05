@@ -840,3 +840,19 @@ The latest route, metadata, schema-presence, JSON validity and CI checks are gre
 5. Confirm actual consent signals, GA4/Google Ads tag gating, ad behaviour and withdrawal in a safe Preview test, then reconcile Privacy Policy/legal wording with the real deployed configuration.
 
 **Next exact action:** finish the exhaustive same-origin anchor crawl and social-image review, then continue the separate account/runtime CMP and AdSense verification. Phase 3 remains blocked until Phase 2 exit criteria are met or remaining blockers are explicitly documented and accepted. Production remains unchanged.
+
+
+## 23. Exhaustive same-origin link crawl — latest Preview — 2026-12-05
+
+**Preview:** https://photosize-ix4iflwtm-wolsa-2s-projects.vercel.app/  
+**Crawl:** Firecrawl crawl ID `01a245b6-b855-707d-b3bc-05e39a70ca53` — completed, 18/18 pages collected.
+
+- The crawler collected all 17 sitemap pages plus the sitemap resource itself (18 total fetched resources).
+- All 18 fetched resources returned HTTP 200.
+- Across the crawled HTML, 18 unique same-origin destinations were discovered; every destination matched a successfully crawled resource. No unresolved or uncrawled same-origin destination was found.
+- This verifies the discovered same-origin anchor graph for the crawl snapshot. It does not prove that every interactive JavaScript-only navigation path or every external link works.
+- External links were identified but not exhaustively validated as part of this same-origin audit.
+
+**Phase 2 update:** the internal-link crawl gate is now satisfied for the discovered same-origin anchors on this Preview snapshot. Social-preview artwork review and consent/CMP/AdSense runtime/account verification remain open. Phase 2 remains IN PROGRESS; production remains unchanged.
+
+**Next exact action:** inspect the seven OG PNG assets for actual HTTP response, dimensions and visual suitability; then continue the account-level CMP and controlled AdSense runtime checks. Do not start Phase 3 yet.
