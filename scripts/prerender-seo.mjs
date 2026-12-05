@@ -75,6 +75,7 @@ function setCanonical(html, url) {
 function writeRoute(route, meta, body, schema) {
   const url = baseUrl + route;
   const image = meta.image || baseUrl + '/og/photosize-home.png';
+  const imageAlt = meta.imageAlt || meta.title;
   if (image.startsWith(baseUrl + '/og/')) {
     const imageFile = path.join(dist, image.slice(baseUrl.length + 1));
     if (!fs.existsSync(imageFile)) throw new Error('Missing generated OG image for ' + route + ': ' + image);
@@ -87,6 +88,7 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'property="og:title"', { property: 'og:title', content: meta.title });
   html = setMeta(html, 'property="og:description"', { property: 'og:description', content: meta.description });
   html = setMeta(html, 'property="og:image"', { property: 'og:image', content: image });
+  html = setMeta(html, 'property="og:image:alt"', { property: 'og:image:alt', content: imageAlt });
   html = setMeta(html, 'property="og:image:type"', { property: 'og:image:type', content: image.endsWith('.jpg') ? 'image/jpeg' : 'image/png' });
   html = setMeta(html, 'property="og:image:width"', { property: 'og:image:width', content: '1277' });
   html = setMeta(html, 'property="og:image:height"', { property: 'og:image:height', content: '630' });
@@ -94,6 +96,7 @@ function writeRoute(route, meta, body, schema) {
   html = setMeta(html, 'name="twitter:title"', { name: 'twitter:title', content: meta.title });
   html = setMeta(html, 'name="twitter:description"', { name: 'twitter:description', content: meta.description });
   html = setMeta(html, 'name="twitter:image"', { name: 'twitter:image', content: image });
+  html = setMeta(html, 'name="twitter:image:alt"', { name: 'twitter:image:alt', content: imageAlt });
   html = setCanonical(html, url);
   const alternateTag = '<link rel="alternate" hreflang="x-default" href="' + esc(url) + '" />';
   const alternateMatcher = new RegExp('<link[^>]*rel="alternate"[^>]*hreflang="x-default"[^>]*>', 'i');
@@ -263,7 +266,7 @@ for (const post of posts) {
     '<div class="mx-auto max-w-4xl px-5 py-8 sm:px-10 lg:px-14 lg:py-12"><div class="mb-6 flex flex-wrap gap-4 text-xs font-semibold text-[#626870]"><span class="rounded-full bg-[#FFF0EB] px-3 py-1.5 text-[#B83D26]">' + esc(post.category) + '</span><span>' + esc(post.date) + '</span><span>' + Math.max(1, Math.ceil(post.content.replace(/<[^>]*>/g, ' ').trim().split(/\s+/).filter(Boolean).length / 200)) + ' min read</span></div>' +
     '<h1 class="text-3xl font-bold leading-tight tracking-[-.04em] text-[#20242B] sm:text-5xl">' + esc(post.title) + '</h1><p class="mt-6 text-lg leading-8 text-[#666D76]">' + esc(post.excerpt) + '</p><div class="my-7 border-y border-[#EEEAE5] py-4 text-sm text-[#666D76]"><strong class="text-[#20242B]">' + esc(post.author) + '</strong> · PhotoSize Journal</div>' +
     tocMarkup + '<div class="ps-blog-content">' + post.content + '</div><div class="mt-10 border-t border-[#EEEAE5] pt-6 text-sm text-[#626870]">Filed under <strong class="text-[#20242B]">' + esc(post.category) + '</strong></div></div></article>' + relatedMarkup + '</main>';
-  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, type: 'article', preloadImage: post.image }, articleBody, {
+  writeRoute(route, { title: articleTitle, description: post.metaDescription, image, imageAlt: post.title, type: 'article', preloadImage: post.image }, articleBody, {
     '@context': 'https://schema.org', '@type': 'Article', headline: post.title, description: post.metaDescription,
     image, datePublished, dateModified, author: { '@type': 'Organization', name: post.author },
     publisher: { '@type': 'Organization', name: 'PhotoSize' }, articleSection: post.category, keywords: post.keywords,
