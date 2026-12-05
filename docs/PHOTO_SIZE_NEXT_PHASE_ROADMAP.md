@@ -2009,3 +2009,62 @@ Still open:
 5. Establish and record a repeatable GEO/AEO baseline; do not claim AI-search visibility without observations.
 
 **Status:** Phase 3 remains in progress. The remaining three guides now have a source/code claim review, but rendered-page, schema/FAQ parity and GEO baseline checks remain open. No production deployment, merge, alias promotion or production setting change was performed.
+
+
+## 52. Phase 3 — rendered article, schema and internal-link verification — 2026-12-05
+
+**Branch:** `seo/unified-five-layer-architecture`  
+**Source commit reviewed:** `1a03daff782d361bdee0eac500e7df4ab47efc88`  
+**CI #941:** run `47540953628` — SUCCESS  
+**Preview deployment:** `dpl_6VJGnn26RXufeND7ww1Xm943gQKz` — READY  
+**Preview URL:** https://photosize-8wlvhhquk-wolsa-2s-projects.vercel.app/  
+**Production:** untouched; Preview deployment has `target: null`.
+
+### CI and deployment
+
+CI #941 passed all workflow steps: dependency security audit, TypeScript type check, production build, browser smoke-test tooling, image/PDF/QR browser smoke tests, mobile Lighthouse audit and job cleanup. The Vercel Preview is READY and is tied to the reviewed branch/commit. No production action was taken.
+
+Run: https://github.com/wolsa-2/convertoolspro/actions/runs/47540953628
+
+### Rendered article checks
+
+Opened all four article routes in the deployed Preview browser and inspected the hydrated DOM, metadata and JSON-LD:
+
+| Article | HTTP | H1 | Visible FAQ questions | Rendered article text |
+|---|---:|---|---:|---:|
+| JPG to PDF guide | 200 | Correct | 3 | 4,285 characters |
+| Reduce image size guide | 200 | Correct | 3 | 3,717 characters |
+| Government photo/signature guide | 200 | Correct | 5 | 7,883 characters |
+| JPG vs PNG vs WebP guide | 200 | Correct | 4 | 4,125 characters |
+
+For all four routes:
+- Document title is populated with the intended page-specific title.
+- Canonical points to the matching production URL on `https://photosize.vercel.app`.
+- Article H1 matches the intended article title.
+- Article body is present after hydration.
+- Article JSON-LD parses successfully as `Article`.
+- `headline`, `description`, `datePublished`, `dateModified`, `author`, `publisher` and `mainEntityOfPage` are populated and correspond to the visible article.
+- FAQ headings/questions are visible in the article body.
+
+### FAQ schema decision
+
+The current article JSON-LD is `Article`; there is no `FAQPage` node on these four pages. This is recorded as an intentional schema scope decision, not a blocking validation error. FAQ rich-result eligibility is restricted and adding FAQPage markup solely to pursue a rich result is not justified. If FAQ structured data is considered later, it must be supported by the exact visible question-and-answer content and current search-engine policy. Do not add hidden or non-matching FAQ content.
+
+### Internal-link verification
+
+All internal article-body links were requested against the Preview and returned HTTP 200. The verified destinations include the relevant image tools and cross-article references. No broken internal destination was found. Anchor text is descriptive and contextually relevant in the reviewed examples.
+
+External official-source URLs were not exhaustively rechecked in this rendered-link pass; their claim-level review is documented in Sections 50–51. Recheck external links separately if a source changes or returns a failure.
+
+### Social image observation
+
+The current page registry deliberately assigns the shared `/og/photosize-home.png` image to article pages until dedicated per-article OG assets are introduced. The rendered `og:image`, Twitter image and Article JSON-LD `image` therefore use that shared asset on all four articles. This is consistent with the explicit current code comment in `src/seo/pageRegistry.ts`; it is a known enhancement opportunity, not a regression introduced by this verification. Keep this deferred until dedicated, correctly sized article social images are designed and checked.
+
+### Remaining Phase 3 work
+
+1. Add a concise visible technical references section to the JPG/PNG/WebP guide if it improves reader verification without clutter.
+2. Establish a reproducible GEO/AEO baseline: record date, exact prompts, engines/surfaces checked, whether PhotoSize is cited/mentioned, cited competitor URLs and a repeatable scoring rubric. Do not infer AI-search visibility from ordinary web indexing.
+3. Continue any remaining article/tool content quality checks based on factual usefulness and search intent, not word-count targets.
+4. Consider dedicated per-article social images as a separate asset task; do not replace the shared OG asset until each new image is verified.
+
+**Status:** The rendered-page, Article schema and internal-link checks for all four articles are complete with no blocking failures. FAQPage schema is intentionally not required. Phase 3 remains open for the GEO/AEO baseline and remaining editorial enhancements. No merge, production deployment, alias promotion or production configuration change was performed.
