@@ -5,7 +5,9 @@ import path from 'node:path';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    localStorage.setItem('cookie-consent', 'rejected');
+    if (!localStorage.getItem('cookie-consent')) {
+      localStorage.setItem('cookie-consent', 'rejected');
+    }
   });
 });
 
