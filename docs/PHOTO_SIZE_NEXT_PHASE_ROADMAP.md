@@ -1869,3 +1869,76 @@ Proceed to **Phase 3 — Content quality (GEO + AEO + AIO)**:
 5. Establish a measurable AI-search visibility baseline; do not claim GEO/AIO success without measurements.
 
 No production release action is authorized by this verification. Keep all Phase 3 changes on the working branch and Preview until the user explicitly approves production release.
+
+
+## 50. Phase 3 content audit — first editorial and source-verification pass — 2026-12-05
+
+**Branch:** `seo/unified-five-layer-architecture`  
+**Code/content baseline:** `db89f81f69173d17f9f1f98b8d0cad199baa4fa3`  
+**Latest Preview deployment:** `dpl_4C5bjBjNaXgEg7aHoKt3BYdgaQ3V` — READY  
+**Preview URL:** https://photosize-r8hpxzupl-wolsa-2s-projects.vercel.app/  
+**CI #939:** run `47536938748` — SUCCESS  
+**Production:** untouched; deployment target is `null`.
+
+### CI completion
+
+The previously pending mobile Lighthouse step has now completed successfully. All workflow steps passed:
+
+- Dependency security audit
+- TypeScript type check
+- Production build
+- Browser tooling installation
+- Image, PDF and QR browser smoke tests
+- Lighthouse mobile audit
+- Job cleanup
+
+Run: https://github.com/wolsa-2/convertoolspro/actions/runs/47536938748
+
+### Editorial inventory reviewed
+
+The current four blog articles were inspected in `src/blogData.ts` for word count, heading structure, FAQ coverage, internal links and duplication risk:
+
+| Article | Approx. words | FAQ questions | Internal links |
+|---|---:|---:|---:|
+| JPG to PDF guide | 848 | 3 direct FAQ entries (plus 3 troubleshooting headings) | 5 |
+| Reduce image size guide | 711 | 3 | 5 |
+| Government photo/signature guide | 1,502 | 5 | 4 internal + 9 official sources |
+| JPG vs PNG vs WebP guide | 764 | 4 | 4 |
+
+The guides cover distinct intents and include contextual links to relevant tools/articles. No content expansion is recommended merely to increase word count. Continue reviewing for precision, useful examples and source attribution rather than length.
+
+### Tool-page content baseline
+
+The six `TOOLS_SEO_CONTENT` blocks were also reviewed in `src/toolContent.ts`:
+
+- Approximate length range: 346–542 words per page.
+- Five FAQ entries per tool page in the registered page content.
+- Tool-specific sections explain workflow, limits, format/quality considerations and practical checks.
+- No exact repeated sentences were found across the six tool content blocks in the earlier comparison.
+- Related Tools and breadcrumbs already provide navigational links; add contextual inline links only where they solve a real next-step need.
+
+Implementation-specific claims were cross-checked against the current image and PDF components in the previous Phase 3 pass: single-image limits, bulk count/aggregate limits, output pixel/megapixel ceilings, PDF page behavior, DPI calculation semantics, target-size best-effort behavior and transparency handling. Preserve those distinctions in future copy.
+
+### Government guide — source and scope review
+
+The SSC corrigendum was opened and read directly from the Commission's PDF. It applies specifically to the **Grade ‘C’ Stenographers Limited Departmental Competitive Examination, 2026**; it changes the Armed Forces Headquarters Stenographers Services crucial date and extends that examination's application deadlines. It explicitly leaves the other terms of that examination notice unchanged. The article correctly labels its SSC upload details as an exam-specific example and does not present them as universal rules for every SSC examination.
+
+The latest Preview article was fetched directly:
+
+- HTTP 200; HTML response 18,439 bytes.
+- Title is present.
+- Canonical points to the matching production article URL.
+- SSC 4 December corrigendum and Income-tax Rules 2026 Form 93 Gazette PDF links are present.
+- Passport Seva, UIDAI and Protean source references are present.
+
+Primary-source set already checked in this audit includes Passport Seva's application instructions, UIDAI's Aadhaar update guidance, the Income-tax Rules 2026 Gazette/Form 93, Protean's DSC-based PAN instructions, the SSC Grade C notice and the SSC 4 December corrigendum. The article correctly distinguishes different PAN application routes and the Aadhaar centre-based biometric/photo update from online address update.
+
+### Remaining Phase 3 work — do not mark complete yet
+
+1. Finish source-by-source verification of the remaining factual statements in the JPG-to-PDF, image-size and format-comparison articles; add primary citations only where the claim needs them.
+2. Recheck the four article FAQ answers against current tool behavior and article body; avoid FAQ repetition and generic answers.
+3. Audit title/H1/intro intent alignment and article-to-tool internal-link usefulness.
+4. Establish a repeatable AI-search/GEO baseline with named prompts, engines, date, URL citations/mentions and a reproducible scoring method. No AI-search visibility or ranking success is claimed yet.
+5. Record any edits and run Preview/CI checks before closing Phase 3.
+
+**Current decision:** Phase 3 is in progress. The first content inventory and the SSC/Form 93 source-validation pass are documented; the remaining three articles still need claim-level source review. CI #939 is fully green and the current Preview is READY. No production deployment, merge, alias promotion or production configuration change was performed.
