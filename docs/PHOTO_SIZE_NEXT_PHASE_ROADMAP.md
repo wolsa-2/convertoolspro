@@ -664,3 +664,49 @@ Observed in that crawl:
 7. Keep all further work on `seo/unified-five-layer-architecture`, update this roadmap with commit/CI/Preview evidence, and preserve the production approval gate.
 
 **Status after this cross-check:** External crawl and GSC summary cross-check completed. Keyword/competitor/backlink datasets remain incomplete. No source code changed by this audit, and production remains unchanged.
+
+
+---
+
+## 19. Consent regression and latest Lighthouse checkpoint — 2026-12-05
+
+**Latest branch HEAD:** `6b5bdafe28bafceb68edc1c63eaaaec1de6c94b4`  
+**CI:** [Run #876](https://github.com/wolsa-2/convertoolspro/actions/runs/47504109532) — completed successfully.  
+**Preview:** https://photosize-75sbrn2ln-wolsa-2s-projects.vercel.app/ — Vercel state `READY`.  
+**Production:** unchanged; no production deployment or promotion.
+
+### Consent regression coverage added
+
+Added Playwright browser tests in `tests/e2e/core-workflows.spec.mjs` for:
+1. Reject optional cookies: persist rejected choice and keep GA4/Google Ads loader absent.
+2. Accept optional cookies: verify accepted state, GA loader URL and GA4/Google Ads destinations in the data layer.
+3. Withdraw previously accepted consent through Cookie Settings: persist rejected state and remove the optional Google tag loader.
+
+The first iterations exposed test-harness state-reset issues; the setup was corrected so the default rejected state is only initialized when no choice exists, and the accept test uses the actual Cookie Settings UI. The final Run #876 passed all workflow steps, including browser smoke tests and Lighthouse.
+
+**Scope limitation:** these tests verify the site's consent state and Google tag gating/configuration with the Google Tag Manager loader stubbed. They do not prove that live GA4/Google Ads endpoints received events, nor do they verify AdSense ad requests or real ad rendering. AdSense is disabled in the CI build configuration (`VITE_DISABLE_ADS=true`), so an AdSense runtime claim must not be inferred from this CI run.
+
+### Latest Lighthouse artifact — 17 routes
+
+Artifact: `lighthouse-results`, GitHub artifact ID `15925634781`.
+
+- Performance: average **98/100**, range 96–99.
+- Accessibility: **100/100 on all 17 routes**.
+- Best Practices: **100/100 on all 17 routes**.
+- SEO: **100/100 on all 17 routes**.
+- `color-contrast`: passed across all 17 reports.
+- The previous upload-label mismatch audit is not failed; it is not applicable on the six tool pages after the accessible-name fix.
+
+These are Lighthouse lab results from the CI-built local preview, not field Core Web Vitals or a guarantee of search rankings.
+
+### Phase 2 status and remaining gates
+
+Phase 2 remains **IN PROGRESS**. The current branch has passing automated prerendered JSON-LD semantic checks, route/schema/hydration/link tests, consent-state browser tests and Lighthouse. Remaining work:
+1. Visually review social-preview artwork, especially the reused homepage OG image on article pages; check dimensions, legibility and actual share-card suitability.
+2. Re-run exact-Preview route, sitemap, canonical, redirects and internal-link checks on the latest READY Preview.
+3. Verify AdSense runtime behaviour with a safe, non-production test configuration and inspect the actual ad request/slot gating without disabling consent protections.
+4. Determine the appropriate Google-certified CMP/TCF implementation for EEA/UK traffic from current official Google requirements; do not assume the custom consent notice is certified.
+5. Check legal copy against the final real consent, analytics and advertising behaviour.
+6. Record the final Phase 2 acceptance report before Phase 3.
+
+**Next exact action:** review social preview assets and verify current Preview sitemap/route parity; then perform the separate AdSense/CMP compliance audit. Do not start Phase 3 until Phase 2 exit criteria pass or outstanding limitations are explicitly accepted. Production remains unchanged.
