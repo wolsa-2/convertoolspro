@@ -1653,3 +1653,51 @@ A fresh attempt to retrieve the rendered PNG bytes for pixel-level inspection wa
 4. After OG visual acceptance, continue remaining Phase 4 checks: real mobile file workflow, Cropper touch/keyboard and assistive-technology QA, plus read-only production TLS/headers/redirect verification.
 
 **Release boundary:** no production deployment, merge, alias assignment or promotion without explicit user approval.
+
+
+## 46. All seven OG assets visually inspected on Preview — typography remains rejected — 2026-12-05
+
+**Inspected Preview commit:** `80a662cde2f5d940bad721ca886f868fbee40d3e`  
+**Preview URL:** https://photosize-k2bv47oth-wolsa-2s-projects.vercel.app/  
+**Production:** unchanged.
+
+### Pixel-level inspection performed
+
+Retrieved the actual PNG bytes from the Preview and rendered each asset for visual inspection. All seven URLs returned HTTP 200 with `image/png`:
+
+- `/og/photosize-home.png` — 57,760 bytes.
+- `/og/image-compressor.png` — 57,258 bytes.
+- `/og/image-resizer.png` — 56,988 bytes.
+- `/og/image-cropper.png` — 57,339 bytes.
+- `/og/image-converter.png` — 57,238 bytes.
+- `/og/bulk-image-resizer.png` — 57,468 bytes.
+- `/og/jpg-to-pdf.png` — 57,276 bytes.
+
+The generator writes each social image at 1277 × 630 pixels.
+
+### Visual findings
+
+**Passed improvements:**
+- The headline/subtitle and illustration occupy separate zones; the previous subtitle/illustration collision is no longer visible.
+- The homepage illustration is a four-tile tool grid.
+- Compressor has a compression meter; Resizer has dimension guides; Cropper has a crop frame; Converter has two file panels and an arrow; Bulk Resizer has six tiles; Image-to-PDF has a PDF document.
+- Tool-specific artwork is now visibly differentiated rather than repeating the former generic framed-bar graphic.
+- Contrast and overall dark-blue palette are consistent across the set.
+
+**Still failed:**
+- Every title, brand wordmark and subtitle uses the custom 5×7 bitmap glyph table in `scripts/generate-seo-assets.mjs`.
+- At 1277 × 630, glyphs look strongly pixelated/blocky. This is a font/rendering defect, not an image availability or spacing issue.
+- The OG set is therefore **not visually accepted** despite the improved artwork and composition.
+
+### Next implementation requirement
+
+Replace bitmap typography with a deterministic, build-time anti-aliased font renderer. Before changing the build:
+1. Select a maintained renderer that works in Node 22/Vercel builds and has a compatible license.
+2. Pin the dependency and lockfile; do not rely on fonts installed on a developer machine or external network access during builds.
+3. Preserve all seven current tool-specific illustrations, text copy, layout zones, filenames and metadata references.
+4. Generate all seven images and inspect the actual PNG pixels again at native and reduced social-preview sizes.
+5. Run the full CI workflow and check all seven URLs, MIME types, dimensions and cache behaviour.
+
+Do not try to disguise the bitmap font with minor scaling or claim premium typography without visual evidence. Do not start CSP enforcement or change unrelated tool functionality while the OG typography blocker is open.
+
+**Current result:** illustration differentiation and layout separation pass visual review; typography remains a release blocker for OG acceptance. Production remains untouched.
