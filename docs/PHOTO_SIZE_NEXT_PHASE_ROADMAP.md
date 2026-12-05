@@ -2150,3 +2150,30 @@ The links point to technical references used during the earlier claim-level revi
 - No production deployment, merge, alias promotion or production configuration change is authorized or performed.
 
 **Status:** Content edit committed; CI/Preview verification pending.
+
+
+## 55. Technical references markup correction — 2026-12-05
+
+**Branch:** `seo/unified-five-layer-architecture`  
+**Previous verification commit:** `1fe05effab4ee2a4a6c0b01b1d993edce04f804e`  
+**Correction commit:** `d4a60ead179f9511ec88865ad5042ca115b85fe2`
+
+### Checks completed
+
+- CI #945 passed: dependency security audit, TypeScript, production build, image/PDF/QR browser smoke tests and mobile Lighthouse.
+- Vercel Preview for the previous commit reached READY: `https://photosize-hqqlr88to-wolsa-2s-projects.vercel.app/` (Preview target only; not production).
+- The image-format article returned HTTP 200. Its title, description, canonical URL, robots directive and Article JSON-LD were present and consistent with the article.
+- All three new technical-reference URLs appeared in the prerendered article HTML.
+
+### Issue found and correction
+
+The first rendered HTML inspection exposed an extra escaped newline sequence immediately before the new “Technical references” heading. Corrected that exact separator in `src/blogData.ts` in commit `d4a60ead179f9511ec88865ad5042ca115b85fe2`. No article claims, FAQ answers, metadata, canonical, schema or link destinations were changed.
+
+### Remaining verification
+
+- Wait for CI and Vercel Preview for correction commit `d4a60ead179f9511ec88865ad5042ca115b85fe2`.
+- Re-fetch the article HTML and confirm the heading is separated by a normal line break, not literal backslash characters.
+- Verify all three external links and existing internal links; recheck FAQ content and Article JSON-LD.
+- Only mark Section 54 complete after this corrected Preview passes.
+
+**Status:** Markup correction committed; corrected commit CI/Preview verification pending. No production deployment, merge, alias promotion or production configuration change was performed.
