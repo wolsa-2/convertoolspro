@@ -514,3 +514,39 @@ Expected Lighthouse coverage is now **17/17 sitemap URLs**. This is pending CI v
 - Current remaining Phase 2 work: verify the expanded 17-page Lighthouse run; finish structured-data semantic checks against visible content for every page type; inspect social-image previews and decide whether unique article OG images are warranted; update the final acceptance evidence.
 - Latest code change: `ebdfdf3` on `seo/unified-five-layer-architecture`.
 - Production remains unchanged. No production deploy or promotion has occurred.
+
+
+## 15. Lighthouse 17-page audit completed — 2026-12-05
+
+**Implementation commit audited:** `fc07bfad5d53da334749db114e946f3e4f24b9c7`  
+**CI run:** `47478600062` (run 857) — completed successfully; all workflow steps passed, including the mobile Lighthouse audit.  
+**Lighthouse artifact:** `lighthouse-results` (17 JSON reports + 17 HTML reports; artifact ID `15915202659`).  
+**Preview:** https://photosize-5dxifvk14-wolsa-2s-projects.vercel.app — Vercel deployment `dpl_BYDzcismhHvN81uPSoUzQC1aLj47`, state READY, exact audited commit.  
+**Production:** unchanged; no production deployment or promotion.
+
+### Lighthouse results across all 17 sitemap pages
+
+| Category | Average | Minimum | Maximum |
+|---|---:|---:|---:|
+| Performance | 97.9 | 97 | 98 |
+| Accessibility | 97.6 | 95 | 100 |
+| Best Practices | 100 | 100 | 100 |
+| SEO | 100 | 100 | 100 |
+
+The audit generated exactly 17 reports: homepage, Blog, six tool pages, four articles, About, Contact and three legal pages. Reported LCP ranged from 2.1s to 2.5s; CLS was 0 in all 17 reports. These are Lighthouse lab results from the CI environment, not field Core Web Vitals.
+
+### Verified accessibility defects to fix
+
+1. **Editorial inline links:** Article links such as Image Cropper, Image Resizer and Image Compressor were distinguished only by blue color; Lighthouse flagged `link-in-text-block` because links lacked underline styling. Fix by underlining links inside `.ps-blog-content` while retaining the existing link color.
+2. **Journal CTA contrast:** The shared dark `Explore PhotoSize` call-to-action has insufficient contrast in its eyebrow and supporting paragraph. Lighthouse measured 2.35:1 against the dark `#0F172A` background where 4.5:1 is required for the text sizes. Fix by explicitly setting a light cyan eyebrow and light neutral supporting copy within the CTA only.
+
+These are concrete accessibility issues, not SEO failures. SEO and Best Practices scored 100 on every page. Accessibility minima were 95 (About) and 96 on the other affected routes; maximum was 100. Performance was consistently high, so do not make broad performance changes without a measured bottleneck.
+
+### Next exact actions
+
+1. Apply the scoped CSS fixes for editorial link underlines and the Journal CTA contrast; do not change layout, copy, route structure or tool behaviour.
+2. Run TypeScript/build, all Playwright tests and the complete 17-page Lighthouse workflow again.
+3. Confirm the flagged `link-in-text-block` and CTA `color-contrast` audits are resolved in the new Lighthouse artifacts. If any remaining contrast issue is reported, inspect the exact node and fix only that element.
+4. Continue Phase 2 semantic JSON-LD review for all page types and final Preview acceptance checks.
+
+**Phase 2 remains IN PROGRESS.** The 17-page Lighthouse coverage gap is closed and the CI run is green, but the accessibility defects above and remaining semantic schema checks must be completed before Phase 2 acceptance. Production remains unchanged.
