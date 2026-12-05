@@ -460,7 +460,7 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div role="button" tabIndex={0} aria-disabled={busy || loadingFiles} aria-label={bulk ? 'Choose multiple images to resize' : 'Choose an image to process'} onClick={e => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !loadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:min-h-[270px] sm:p-8">
+      <div role="button" tabIndex={0} aria-disabled={busy || loadingFiles} aria-label={bulk ? 'Upload images to resize' : 'Upload an image to get started'} onClick={e => { if ((e.target as HTMLElement).closest('label, input, button, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && !busy && !loadingFiles) { e.preventDefault(); fileInputRef.current?.click(); } }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 sm:min-h-[270px] sm:p-8">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
@@ -584,7 +584,7 @@ export default function ImageTools({ toolId }: Props) {
           <label className="block max-w-[180px] space-y-1.5 text-sm font-semibold text-slate-700">Resolution
             <span className="relative block">
               <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
-              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">DPI</span>
+              <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">DPI</span>
             </span>
           </label>
 
@@ -625,7 +625,7 @@ export default function ImageTools({ toolId }: Props) {
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
             </label>
           </div>
-          <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-blue-700 disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
+          <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
           
           <label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
             <span className="flex gap-2">
