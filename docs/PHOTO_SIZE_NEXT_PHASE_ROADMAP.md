@@ -2621,3 +2621,27 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 2. Complete actual mobile and desktop interactive QA; record device/browser, viewport and outcomes.
 3. Recheck Vercel production deployment quota when the release gate is otherwise satisfied. The previously observed daily deployment limit was a Vercel 402; do not work around it by aliasing a Preview.
 4. Production remains unchanged until QA passes and Vercel accepts the approved production deployment.
+
+
+## 69. Mobile touch-test diagnosis and correction — 2026-12-06
+
+### CI #969 failure diagnosis
+
+- Branch commit under test: `2181f28ca9b980ac45147844c0285072acdb5321`.
+- CI #969 passed dependency security audit, TypeScript, production build and the existing browser tests, but the new mobile cropper touch test failed. The other 40 browser tests passed.
+- Reproduced the failure in a clean local Preview build. Instrumented browser events showed the crop-selection element was below the 800px mobile viewport (its center was at y=961). The CDP touch sequence therefore targeted the document root, emitted `pointercancel`, and never reached the cropper. This was a test-coordinate/scroll-position defect, not evidence of a cropper interaction regression.
+
+### Test correction and local verification
+
+- Updated `tests/e2e/mobile-ux.spec.mjs` to call `cropArea.scrollIntoViewIfNeeded()` before reading its bounding box and dispatching the touch gesture.
+- The targeted mobile suite passed: 2/2 tests, including cropper touch-drag and download.
+- The full Playwright suite passed: 41/41 tests across desktop and mobile Chromium. Existing image/PDF workflows, consent behaviour, SEO hydration parity, internal-link checks, structured data, mobile overflow checks and cropper download all passed.
+- `npm run build` passed in the isolated QA sandbox: TypeScript, page-registry validation, Vite production build, social asset generation and prerendering (17 sitemap URLs).
+- The sandbox's Node 24/npm 11 produced an `npm ci` lockfile-sync error because it is outside the project's declared Node 22 engine; this did not occur in CI, where dependency installation passed. Local validation used a no-lockfile sandbox install and did not change repository dependencies.
+
+### Next actions
+
+1. Confirm CI on the corrected test commit is fully green.
+2. Obtain a Preview matching the corrected branch commit and rerun the mobile route/touch checks against the deployed Preview.
+3. Continue visual inspection of the generated social cards and broader mobile/desktop interaction QA.
+4. Keep production unchanged; no merge, alias promotion or production deployment is authorized by this checkpoint.
