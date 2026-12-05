@@ -1604,3 +1604,52 @@ A CSP policy must be derived from observed required origins and validated in rep
 - Mobile real-device and assistive-technology QA: still pending.
 - Existing HTTPS redirect and security headers (HSTS, nosniff, frame denial, referrer policy and permissions policy) remain verified as recorded in the previous QA update.
 - No source or production changes were made. Continue on `seo/unified-five-layer-architecture`; do not merge, deploy to production, assign a production alias or promote a release without explicit user approval.
+
+
+## 45. OG generator redesign deployed to Preview; CI #927 passed — visual sign-off pending — 2026-12-05
+
+**Working branch:** `seo/unified-five-layer-architecture`  
+**Implementation commit:** `80a662cde2f5d940bad721ca886f868fbee40d3e` — `design: rebuild OG generator with distinct tool artwork and clear layout`  
+**Preview:** https://photosize-k2bv47oth-wolsa-2s-projects.vercel.app/ — **READY**  
+**Vercel deployment:** `dpl_DWmhMnWpNy6L8mWm88iRT5AbXAaV`  
+**CI #927:** [SUCCESS](https://github.com/wolsa-2/convertoolspro/actions/runs/47533396406), run ID `47533396406`.  
+**Production:** unchanged. Preview deployment has `target: null`; no production alias, merge, promotion or production deployment was performed.
+
+### Implementation summary
+
+The OG asset generator was reworked to give the homepage and six tool cards separate illustration concepts and explicit text/illustration zones. The generated copy is now tool-specific. Canonical asset filenames and existing metadata references were retained.
+
+Illustration concepts:
+- Home — image/tool tile grid.
+- Compressor — image panel and compression meter.
+- Resizer — dimension frame.
+- Cropper — crop selection overlay.
+- Converter — file panels and conversion arrow.
+- Bulk Resizer — multiple image tiles.
+- Image-to-PDF — PDF document.
+
+### Automated validation
+
+All 10 CI workflow steps passed:
+1. Dependency security audit.
+2. TypeScript type check.
+3. Production build.
+4. Browser smoke-test tooling installation.
+5. Image, PDF and QR browser smoke tests.
+6. Mobile Lighthouse audit.
+7. Workflow cleanup/completion.
+
+This confirms build and automated checks only. It does not establish the visual quality of the seven rendered PNGs.
+
+### Visual inspection status and blocker
+
+A fresh attempt to retrieve the rendered PNG bytes for pixel-level inspection was blocked because the Firecrawl browser service reported its maximum of two concurrent jobs. No visual approval is claimed. The generator still uses the existing bitmap `drawText` rendering function; therefore typography must be inspected at actual social-card scale before deciding whether it meets the intended quality. Do not assume the new layout is premium solely because the build passes.
+
+### Next exact actions
+
+1. Obtain inspectable pixel data for all seven Preview PNGs through a reliable supported route; review typography, text/illustration separation, spacing, contrast and distinct tool recognition at desktop and mobile social-preview sizes.
+2. If the bitmap type remains visibly pixelated, replace it with anti-aliased/vector typography using an available local font or another deterministic, build-safe method. Preserve canonical asset names.
+3. Regenerate all seven assets and re-run CI, then repeat visual inspection. Do not alter the artwork speculatively without viewing the rendered result.
+4. After OG visual acceptance, continue remaining Phase 4 checks: real mobile file workflow, Cropper touch/keyboard and assistive-technology QA, plus read-only production TLS/headers/redirect verification.
+
+**Release boundary:** no production deployment, merge, alias assignment or promotion without explicit user approval.
