@@ -497,8 +497,7 @@ GitHub Actions run **47415348557 (run 854) completed successfully**:
 - Lighthouse CI completed successfully and generated 15 reports in this run.
 
 The 15-report Lighthouse configuration did not cover every sitemap URL: it omitted two articles and used the legacy `/privacy` alias instead of canonical `/privacy-policy`. This is a coverage gap, not a failed audit.
-### Corrective improvement
-Commit `ebdfdf3f17b44c954f706ef8339b9986db5a0f7f` updates `.lighthouserc.json` to:
+### Corrective improvementCommit `ebdfdf3f17b44c954f706ef8339b9986db5a0f7f` updates `.lighthouserc.json` to:
 - Include both previously omitted articles: passport/signature size guide and JPG-vs-PNG-vs-WebP guide.
 - Audit the canonical `/privacy-policy` URL instead of the legacy `/privacy` alias.
 - Retain all other current Lighthouse routes.
@@ -997,8 +996,7 @@ Account-level AdSense/CMP/TCF and live analytics/ad delivery checks remain defer
 
 ### Tool-page factual corrections
 The six tool pages were checked against the current implementation, including input/output limits, formats, target-size behavior and local processing.
-- **Image Compressor:** removed copy implying a user-adjustable quality slider. The current UI offers output-format selection and an optional target file size. Target-size matching is best-effort for JPG/WebP; PNG does not support it.
-- **Image Resizer:** documented the 25 MB / 40 MP input limits, 12,000 px per-side / 40 MP output limits, and best-effort JPG/WebP target-size behavior. CM/inch values are converted to pixels using DPI; exported DPI metadata is not written.
+- **Image Compressor:** removed copy implying a user-adjustable quality slider. The current UI offers output-format selection and an optional target file size. Target-size matching is best-effort for JPG/WebP; PNG does not support it.- **Image Resizer:** documented the 25 MB / 40 MP input limits, 12,000 px per-side / 40 MP output limits, and best-effort JPG/WebP target-size behavior. CM/inch values are converted to pixels using DPI; exported DPI metadata is not written.
 - **Image Cropper:** corrected the FAQ to say the crop keeps the source format; there is no output-format selector. Documented input and output limits.
 - **Image Converter:** clarified one image per run, supported JPG/PNG/WebP formats, 25 MB / 40 MP input limits and JPG/WebP-only best-effort target-size matching.
 - **Bulk Image Resizer:** clarified 100-file, 25 MB-per-file, 100 MB-total, 40 MP-per-image and 50 MP-per-batch input limits; documented 12,000 px / 40 MP output limits and that a target size applies to each JPG/WebP image, not to the combined ZIP.
@@ -1518,3 +1516,43 @@ The Lighthouse step is now complete with a successful conclusion. This closes th
 5. Record actual test evidence and any defects before considering Phase 4 complete.
 
 No production changes or design changes were made. Preserve existing functionality and design. Do not deploy, merge, assign production aliases or promote a release without explicit user approval.
+
+## 43. Latest Preview deployment and live route / OG asset availability rechecked — 2026-12-05
+
+**Latest branch commit:** `2df60c380e1aa57decf83fbce4d9449d7bcf7c34`  
+**Latest Vercel Preview:** https://photosize-mhk32vv4r-wolsa-2s-projects.vercel.app/ — **READY**  
+**Deployment ID:** `dpl_9W3Lt1RuSLuf2bH1X2rcSeSTngCf`  
+**CI #926:** SUCCESS (recorded in Section 42).  
+**Production:** unchanged on `b08bddd707b1db04940182d1dd84610a16dd20e1`; no deployment, merge, alias change or promotion.
+
+### Latest Preview route checks
+
+Fresh read-only requests confirmed:
+- Homepage: HTTP 200; expected homepage title and canonical metadata.
+- Sitemap: HTTP 200, served as `application/xml`.
+- Robots: HTTP 200, served as `text/plain`.
+- All six tool routes: HTTP 200, each advertises its intended production canonical URL and `index, follow`.
+- Tool page titles remain distinct and aligned with their respective tools.
+
+### Seven live Open Graph assets — availability verified
+
+All seven canonical OG image URLs returned HTTP 200 and `image/png`:
+1. `/og/photosize-home.png`
+2. `/og/image-compressor.png`
+3. `/og/image-resizer.png`
+4. `/og/image-cropper.png`
+5. `/og/image-converter.png`
+6. `/og/bulk-image-resizer.png`
+7. `/og/jpg-to-pdf.png`
+
+This confirms reachability and MIME type only. The retrieval service did not provide inspectable pixel data, so **visual artwork review and exact pixel-dimension verification remain pending**. Do not treat semantic summaries or Open Graph metadata dimensions as pixel-level visual approval.
+
+### Remaining Phase 4 gates
+
+1. Hands-on mobile file selection, image/PDF processing, errors and downloads.
+2. Cropper touch/pointer/keyboard interaction on an actual mobile device and representative desktop browser.
+3. Visual inspection of all seven OG PNGs with actual pixel data.
+4. Read-only production TLS certificate, HTTP response-header and legacy redirect verification using a method that exposes the real network response.
+5. Record defects and evidence before Phase 4 sign-off.
+
+No application source, design, or production configuration was changed in this continuation. Continue to preserve all existing functionality and design. Production deployment, merge, alias assignment and release promotion require explicit user approval.
