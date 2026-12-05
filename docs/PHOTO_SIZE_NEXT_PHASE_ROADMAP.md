@@ -2369,3 +2369,41 @@ All four article routes returned HTTP 200. Each server-rendered page has matchin
 2. Run social crawler/debugger checks when practical (Open Graph/Twitter card rendering) and confirm canonical production assets after the user-approved production deployment.
 3. Continue interactive mobile/desktop visual QA and GEO/AEO checks.
 4. Do not merge or deploy to production without explicit approval.
+
+
+## 61. Article social-image alt metadata and GEO/AEO audit — 2026-12-05
+
+### Article image-alt metadata fix
+
+- Updated `scripts/prerender-seo.mjs` so article-specific metadata emits descriptive `og:image:alt` and `twitter:image:alt` values, using the article title rather than generic brand text.
+- The change is in code commit `c2723bb8ce4434092cdb186c001c7227f5d2c55c` on `seo/unified-five-layer-architecture`.
+- Source was re-fetched after the commit and the expected implementation was confirmed in the repository.
+- Rendered Preview HTML for this commit has not yet been verified; do not claim that crawlers currently receive the new alt values.
+
+### CI #959 — passed
+
+- GitHub Actions run #959 (run ID `47547607841`) completed with conclusion `success` for exact SHA `c2723bb8ce4434092cdb186c001c7227f5d2c55c`.
+- All job steps passed: dependency security audit, TypeScript type check, production build, image/PDF/QR browser smoke tests and mobile Lighthouse audit.
+- This validates the code in CI's production build; it does not replace deployed Preview or production verification.
+
+### GEO/AEO and article content audit
+
+- Reviewed all four published article pages. Each has Article JSON-LD, visible FAQ headings/content and contextual internal links to relevant tools and related guides.
+- Visible FAQ counts: JPG-to-PDF guide — 3; reduce-image-size guide — 3; government photo/signature guide — 5; JPG-vs-PNG-vs-WebP guide — 4.
+- No FAQPage JSON-LD was found in these article pages. No schema was added blindly: structured data must match visible page content, and FAQ rich-result display should not be promised.
+- The government photo/signature guide links to nine official references. Eight returned HTTP 200 during the check; one Passport Seva PDF returned HTTP 503. Treat that as a transient/unconfirmed response and recheck before changing or removing the reference.
+- This was a page/source audit, not a live AI-answer visibility or citation test. No GEO/AEO ranking or answer-engine visibility claim is made.
+
+### Exact-SHA Preview status
+
+- Queried Vercel for branch `seo/unified-five-layer-architecture` and exact commit `c2723bb8ce4434092cdb186c001c7227f5d2c55c`; the deployment listing returned zero matching deployments at this check.
+- The previously observed Vercel deployment rate-limit message was “retry in 24 hours”; the current query still did not return a Preview for this SHA.
+- Consequently, rendered `og:image:alt` and `twitter:image:alt` values for this commit remain unverified. No production deployment, merge, alias promotion or production configuration change was performed.
+
+### Next actions
+
+1. Retry an exact-SHA Vercel Preview for `c2723bb8ce4434092cdb186c001c7227f5d2c55c` when the deployment rate limit permits.
+2. On that Preview, verify both image-alt tags on all four article routes, along with OG/Twitter image URLs and image responses.
+3. Visually inspect the four 1277×630 OG cards for text fit, contrast, differentiation and social crop safety.
+4. Recheck the Passport Seva PDF response and perform responsive interactive QA on mobile and desktop.
+5. Keep production unchanged until explicit approval.
