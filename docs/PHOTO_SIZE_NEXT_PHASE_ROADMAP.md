@@ -1127,3 +1127,38 @@ A geometry check using the generator's exact glyph spacing confirms that each ti
 ### Next exact action
 
 Resolve a reliable way to retrieve the seven actual rendered PNG bytes or screenshots from the READY Preview, then compare each rendered card against the generator's expected title/subtitle and inspect it at full size plus common link-preview crops. If the served image does not match the generator output, investigate build output/cache/path mapping before changing artwork. After visual QA, update this roadmap with per-image findings and only then close the Phase 4 OG review. Keep work on `seo/unified-five-layer-architecture`; production remains untouched.
+
+
+## 32. Phase 4 follow-up — latest Preview READY; all seven OG endpoints serve PNG — 2026-12-05
+
+**Latest branch HEAD:** `498b5411f83e80e3d32b59a2b6d7530cd0f0577e`  
+**Latest Preview:** https://photosize-be9evjewf-wolsa-2s-projects.vercel.app/ — **READY**  
+**Code Preview with OG source correction:** https://photosize-elk940exa-wolsa-2s-projects.vercel.app/ — **READY**  
+**CI:** [Quality Checks Run #920](https://github.com/wolsa-2/convertoolspro/actions/runs/47526464831) — **SUCCESS**; all 10 workflow steps completed, including the mobile Lighthouse audit.  
+**Production:** unchanged; no deploy or promotion.
+
+### Additional live Preview checks
+
+The latest docs-only branch deployment reached **READY**. Its static asset paths were checked individually using live HTTP fetch metadata:
+
+| Generated asset | HTTP | Content type |
+|---|---:|---|
+| `photosize-home.png` | 200 | `image/png` |
+| `image-compressor.png` | 200 | `image/png` |
+| `image-resizer.png` | 200 | `image/png` |
+| `image-cropper.png` | 200 | `image/png` |
+| `image-converter.png` | 200 | `image/png` |
+| `bulk-image-resizer.png` | 200 | `image/png` |
+| `jpg-to-pdf.png` | 200 | `image/png` |
+
+This confirms the seven named asset endpoints are available and served as PNG on the latest code Preview. It does **not** prove the bytes visually match the current generator, and it does not replace the earlier CI dimension/build checks.
+
+### Visual QA remains open
+
+- Direct PNG retrieval through the available browser/file inspection path did not yield inspectable pixel data. The image endpoint's fetch metadata was available, but no reliable rendered screenshot was returned.
+- Therefore title appearance, exact line breaks in the served PNG, subtitle visibility, contrast, brand/logo consistency and social-platform crop safety remain **not visually verified**.
+- Do not mark Phase 4 OG visual QA complete based on HTTP 200, MIME type or source geometry alone.
+
+### Next exact action
+
+Obtain the seven served PNG byte streams or a real browser screenshot through a supported retrieval path, then inspect full-size and social-preview crops. If pixel retrieval remains blocked, preserve this as an explicit external/manual QA item and continue only with independent, evidence-backed SEO checks; do not change the OG artwork speculatively. Keep all work on `seo/unified-five-layer-architecture`; production remains untouched.
