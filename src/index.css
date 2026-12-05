@@ -1341,3 +1341,11 @@ html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::plac
 .ps-journal > section:last-child > div > div > p {
   color: #E2E8F0 !important;
 }
+
+
+/* Remaining Lighthouse accessibility fixes: tool controls and static-page CTA contrast. */
+.photosize-settings-panel .pointer-events-none { color: #64748B !important; }
+.photosize-tool-page .photosize-settings-panel button[aria-pressed="true"] { color: #1E40AF !important; }
+.photosize-about-creator-badge { color: #1D4ED8 !important; }
+.photosize-contact-cta .photosize-contact-eyebrow { color: #A5F3FC !important; }
+.photosize-contact-cta .photosize-contact-copy { color: #E2E8F0 !important; }
