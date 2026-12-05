@@ -945,3 +945,45 @@ A separate checklist is maintained in `docs/PHOTO_SIZE_DOMAIN_AND_ADSENSE_LAUNCH
 **Phase 2 status:** technical generation/dimension gate is green; Phase 2 remains **OPEN** until the rendered social-image visual review and any remaining account-independent page-level acceptance checks are completed or explicitly accepted. The future AdSense account is not a current blocker to Phase 2 or Phase 3.
 
 **Next exact action:** continue the remaining account-independent page-level acceptance checks and perform a visual review of the generated OG PNGs when a readable Preview asset path is available. Keep all work on this branch; do not deploy or promote production.
+
+
+## 27. Full 17-route Preview technical acceptance — 2026-12-05
+
+**Branch HEAD:** `8e3c4c1f58aec95ba913201718467bb66ca86f67`  
+**Preview:** https://photosize-itf635md6-wolsa-2s-projects.vercel.app/  
+**Preview deployment:** `dpl_A3SJJKpe92j1k9B7QxoaxqZm3sa2` — **READY**  
+**CI:** [Quality Checks Run #896](https://github.com/wolsa-2/convertoolspro/actions/runs/47520565016) — **SUCCESS**; all steps passed including dependency audit, TypeScript, production build, browser smoke tests and mobile Lighthouse.  
+**Production:** read-only spot checks only; no deployment or promotion.
+
+### Fresh all-route checks
+
+Fetched the complete 17-route sitemap inventory from the latest Preview and checked the raw response HTML for each route:
+
+- **17/17** routes returned HTTP 200.
+- **17/17** canonical tags exactly matched their expected `https://photosize.vercel.app` URL.
+- **17/17** declared `index, follow` in the page-level robots meta tag.
+- **17/17** contained a parseable `photosize-static-schema` JSON-LD object.
+- Schema types by page family:
+  - Homepage: `WebSite`, `WebApplication`, `FAQPage`, `Organization`, `WebPage`.
+  - Blog index: `Blog`.
+  - Six tool pages: `WebPage`, `WebApplication`, `FAQPage`, `BreadcrumbList`.
+  - Four articles: `Article`.
+  - About, Contact and three legal pages: `WebPage`.
+- **17/17** pages declared OG image dimensions `1277 × 630`.
+- The seven tool/home OG asset URLs returned HTTP 200 with `image/png` content type. CI #896's build regression test validates the actual generated PNG IHDR dimensions for all seven files as `1277 × 630`.
+- Sitemap endpoint returned HTTP 200 and listed exactly 17 canonical production URLs.
+- Production read-only checks on homepage, one article and one tool returned HTTP 200, `index, follow`, expected canonical URLs, and no `X-Robots-Tag: noindex` header.
+
+### Preview robots-header interpretation
+
+Vercel Preview responses include `X-Robots-Tag: noindex` at the HTTP-header level. This is expected preview-environment protection and is separate from the page's `index, follow` meta tag. Production spot checks did not include that noindex header. Do not remove or weaken Preview noindex protection to make the Preview indexable.
+
+### Phase 2 disposition
+
+**Phase 2 technical rendering/SEO acceptance: COMPLETE.** The full route inventory, canonical/robots metadata, JSON-LD parsing, OG metadata, sitemap, tool workflows, same-origin link crawl and CI/Lighthouse checks have passing evidence.
+
+The seven OG PNGs are verified for availability, content type and generated dimensions. A separate human aesthetic review of their rendered artwork remains a visual-quality task; the current browser/file inspection path did not expose the PNG bytes as an inspectable image. Keep that review as a Phase 4 visual/SXO task, not a blocker to starting Phase 3. Article routes intentionally reuse the homepage OG artwork; unique article social cards remain optional future work.
+
+Account-level AdSense/CMP/TCF and live analytics/ad delivery checks remain deferred to the post-domain checklist. They do not block Phase 2 or Phase 3.
+
+**Next exact action:** begin Phase 3 content-quality audit, starting with factual claims, feature/format limits and privacy/process descriptions on all six tool pages and four articles. Do not alter the design or tool behaviour during the content-only audit without evidence. Production remains unchanged.
