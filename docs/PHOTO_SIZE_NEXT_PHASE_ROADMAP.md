@@ -1100,3 +1100,30 @@ A geometry check using the generator's exact glyph spacing confirms that each ti
 - This correction addresses the source-level text/frame collision only; it does not claim a full visual sign-off.
 
 **Next exact action:** finish CI Run #920, then inspect all seven rendered OG PNGs at full size and in cropped previews. Keep the work on this branch; production remains untouched.
+
+
+## 31. Phase 4 checkpoint — OG source fix CI passed; visual QA still unresolved — 2026-12-05
+
+**Latest branch HEAD:** `463b700ce27cdbe5299f75aabf71a8d448ee5fc8` (docs-only checkpoint commit)  
+**Latest code implementation:** `35b6b4538bae384daba08cdb77da5ef709656d00`  
+**Code Preview:** https://photosize-elk940exa-wolsa-2s-projects.vercel.app/ — **READY**  
+**Latest branch Preview:** https://photosize-al4zb1pce-wolsa-2s-projects.vercel.app/ — **READY** (docs-only commit)  
+**CI:** [Quality Checks Run #920](https://github.com/wolsa-2/convertoolspro/actions/runs/47526464831) — **SUCCESS**. Dependency security audit, TypeScript, production build, image/PDF/QR browser smoke tests and mobile Lighthouse all passed.  
+**Production:** unchanged; no production deployment or promotion.
+
+### Current verified state
+
+- The branch ref points to `463b700ce27cdbe5299f75aabf71a8d448ee5fc8`; the latest code change remains the OG title-wrap commit `35b6b4538bae384daba08cdb77da5ef709656d00`.
+- The code Preview and latest docs-only Preview both report **READY** in Vercel.
+- CI Run #920 completed successfully. This closes the pending CI verification from Section 30.
+- The generator source still declares all seven social-card labels as two lines and keeps the illustration frame beginning at x=850. The prior exact glyph-geometry check found no title/illustration overlap.
+
+### Visual QA status — not signed off
+
+- A browser-based inspection attempt opened the homepage OG PNG and returned a 1277 × 630 image response, but the accompanying text description did not match the current generator's visible-copy source. Therefore that response is not reliable enough to certify the rendered asset.
+- A follow-up batch inspection of all seven assets failed because the browser service had reached its concurrent-job limit. No complete pixel-level visual review of all seven files has been established.
+- Do **not** claim the social cards are visually approved. Source geometry and CI are green; actual rendered artwork, cache/source consistency, small-preview legibility, logo consistency and crop-safe margins remain unverified.
+
+### Next exact action
+
+Resolve a reliable way to retrieve the seven actual rendered PNG bytes or screenshots from the READY Preview, then compare each rendered card against the generator's expected title/subtitle and inspect it at full size plus common link-preview crops. If the served image does not match the generator output, investigate build output/cache/path mapping before changing artwork. After visual QA, update this roadmap with per-image findings and only then close the Phase 4 OG review. Keep work on `seo/unified-five-layer-architecture`; production remains untouched.
