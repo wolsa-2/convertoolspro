@@ -1,5 +1,5 @@
 export const TOOL_SEO_META: Record<string, { title: string; description: string }> = {
-  "image-compressor": { title: "Compress Image Online Free in Your Browser | PhotoSize", description: "Compress JPG, PNG and WebP images in your browser. Choose an output format and set a best-effort target file size for JPG or WebP, then download the result." },
+  "image-compressor": { title: "Compress Image Online Free in Your Browser | PhotoSize", description: "Compress JPG, PNG and WebP images in your browser. Choose an output format and set an approximate target size for JPG or WebP, then download the result." },
   "image-resizer": { title: "Resize Image Online in Pixels, CM and Inches | PhotoSize", description: "Resize images online by pixels, centimetres or inches. Set DPI, adjust width and height, preserve proportions and download your resized image." },
   "image-cropper": { title: "Crop Image Online Free with Manual Selection | PhotoSize", description: "Crop images online with a mouse or touch. Draw, move and resize the crop area, set output dimensions and download your edited image in seconds, free." },
   "image-converter": { title: "Convert JPG, PNG and WebP Images Online | PhotoSize", description: "Convert JPG, PNG and WebP images in your browser. Choose an output format and set a best-effort target size for JPG or WebP, then download the result." },
