@@ -2431,3 +2431,44 @@ All four article routes returned HTTP 200. Each server-rendered page has matchin
 3. Inspect all four social-card PNGs visually, then complete responsive interactive QA.
 4. Recheck the one Passport Seva PDF that previously returned HTTP 503.
 5. Keep production unchanged until explicit approval.
+
+
+## 63. Exact-branch Preview: article OG/Twitter alt metadata verified — 2026-12-05
+
+### Preview deployment — READY
+
+- Vercel Preview deployment `dpl_9CydPv3dLckVVtAYUSRhTnPd1RES` completed with state `READY`.
+- Preview URL: `https://photosize-ovlqi98tj-wolsa-2s-projects.vercel.app`.
+- Deployment source commit: `cfa44f12389a6ad3104efb75f354b0782d733f91` on `seo/unified-five-layer-architecture`. This is a documentation-only descendant of code commit `c2723bb8ce4434092cdb186c001c7227f5d2c55c`, so the tested article-alt implementation is included.
+- Build output confirms SEO prerender completed for homepage, blog index, six tools, four full articles and five static pages; sitemap output lists 17 URLs.
+- Preview only; production alias was not changed.
+
+### Four article HTML responses — verified
+
+All four article routes returned HTTP 200. Both `og:image:alt` and `twitter:image:alt` are present in the server-rendered HTML and contain the corresponding article title:
+
+| Article | OG/Twitter alt text | Image path |
+|---|---|---|
+| JPG to PDF guide | How to Convert JPG to PDF: A Step-by-Step Guide | `/og/article-1.png` |
+| Reduce image size guide | How to Reduce Image Size Without Losing Quality | `/og/article-3.png` |
+| Government photo/signature guide | Photo and Signature Sizes for Passport, Aadhaar, PAN and SSC Forms | `/og/article-4.png` |
+| JPG vs PNG vs WebP guide | JPG vs PNG vs WebP: Which Image Format Should You Use? | `/og/article-5.png` |
+
+- For each page, the `og:image` and `twitter:image` values match and point to the expected absolute canonical URL under `https://photosize.vercel.app/og/`.
+- Canonical URLs were present and matched the respective article route.
+- The rendered Preview HTML now confirms the image-alt change; this closes the source-only verification gap recorded in Section 62.
+
+### Four social image assets — HTTP/format verified
+
+- Each Preview-host image path returned HTTP 200 and `Content-Type: image/png`.
+- All four PNG IHDR headers confirm 1277×630 pixels.
+- Response sizes: article-1 488,108 bytes; article-3 486,496 bytes; article-4 495,984 bytes; article-5 497,894 bytes.
+- These checks verify availability, MIME type and dimensions, not the visual quality of the artwork.
+
+### Remaining work
+
+1. Visually inspect the four OG cards for clipping, contrast, differentiation and social crop safety; visual QA is still pending.
+2. Recheck the Passport Seva PDF that previously returned HTTP 503.
+3. Complete responsive interactive QA at mobile and desktop breakpoints.
+4. Perform social crawler/debugger checks when practical; Preview HTML verification is not proof that third-party caches have refreshed.
+5. No production deployment, merge, alias promotion or production configuration change was performed.
