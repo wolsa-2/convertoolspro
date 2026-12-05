@@ -267,6 +267,22 @@ test('prerendered routes keep canonical, hreflang, Open Graph URL and image prel
   expect(homeHtml).not.toContain('href="/photosize-brand-hero.svg"');
   expect(homeHtml).toContain('<meta property="og:image:width" content="1277" />');
   expect(homeHtml).toContain('<meta property="og:image:height" content="630" />');
+
+  const socialImages = [
+    'photosize-home.png',
+    'image-compressor.png',
+    'image-resizer.png',
+    'image-cropper.png',
+    'image-converter.png',
+    'bulk-image-resizer.png',
+    'jpg-to-pdf.png',
+  ];
+  for (const filename of socialImages) {
+    const png = await readFile(path.join(root, 'og', filename));
+    expect(png.subarray(1, 4).toString()).toBe('PNG');
+    expect(png.readUInt32BE(16), filename + ' width').toBe(1277);
+    expect(png.readUInt32BE(20), filename + ' height').toBe(630);
+  }
 });
 
 
