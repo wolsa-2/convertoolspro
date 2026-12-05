@@ -58,6 +58,7 @@ test('JPG upload converts to a downloadable PDF', async ({ page }) => {
   });
 
   await expect(page.getByText('Selected Images (1)')).toBeVisible();
+  await expect(page.getByText('8 × 8 px')).toBeVisible();
   const downloadPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Convert to PDF', exact: true }).click();
   const download = await downloadPromise;
@@ -67,6 +68,34 @@ test('JPG upload converts to a downloadable PDF', async ({ page }) => {
   expect(filePath).not.toBeNull();
   const pdfBytes = await readFile(filePath);
   expect(pdfBytes.subarray(0, 5).toString()).toBe('%PDF-');
+});
+
+
+test('Image to PDF retains dimensions after releasing ImageBitmap and enforces cumulative batch pixels', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Model the browser ImageBitmap contract: close() detaches the bitmap and zeroes dimensions.
+    window.createImageBitmap = async () => {
+      let width = 6000;
+      let height = 6000;
+      return {
+        get width() { return width; },
+        get height() { return height; },
+        close() { width = 0; height = 0; },
+      };
+    };
+  });
+
+  await page.goto('/tool/jpg-to-pdf');
+  const image = await createImageBuffer(page, 'image/jpeg');
+  const input = page.locator('input[type="file"]');
+
+  await input.setInputFiles({ name: 'first-batch.jpg', mimeType: 'image/jpeg', buffer: image });
+  await expect(page.getByText('Selected Images (1)')).toBeVisible();
+  await expect(page.getByText('6,000 × 6,000 px')).toBeVisible();
+
+  await input.setInputFiles({ name: 'second-batch.jpg', mimeType: 'image/jpeg', buffer: image });
+  await expect(page.getByRole('status')).toContainText('60-megapixel total processing limit');
+  await expect(page.getByText('Selected Images (1)')).toBeVisible();
 });
 
 test('bulk image resizer accepts multiple files and creates resized downloads', async ({ page }) => {
