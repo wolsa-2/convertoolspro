@@ -1805,3 +1805,67 @@ All seven assets returned HTTP 200 and `image/png`; each is exactly 1277 × 630.
 ### Closure
 
 **OG typography renderer and seven-image asset set are accepted and complete on the working branch.** Do not rework this closed item unless a new defect is observed. Next roadmap work can proceed to the next outstanding account-independent Phase 2 verification task. No production deploy, merge, alias promotion or production configuration change was performed.
+
+
+## 49. Phase 2 technical SEO verification completed on latest Preview — 2026-12-05
+
+**Verified branch:** `seo/unified-five-layer-architecture`  
+**Preview deployment:** `dpl_hCejLdUnRdTvbF226MU8ABK9njTE`  
+**Preview URL:** https://photosize-9166xl1kq-wolsa-2s-projects.vercel.app/  
+**Production:** unchanged; no merge, production deployment, alias promotion or configuration change.
+
+### Sitemap and route inventory
+
+- `/sitemap.xml`: HTTP 200, valid XML, 17 canonical production URLs.
+- All 17 sitemap routes fetched from Preview: HTTP 200.
+- Each page's canonical points to the matching `https://photosize.vercel.app` route.
+- All 17 pages have a title, meta description, H1, canonical, Open Graph title/image and Twitter image.
+- No duplicate title values or duplicate meta description values found across the 17 pages.
+- `/robots.txt`: HTTP 200; contains `User-agent: *`, `Allow: /` and the canonical sitemap URL.
+- Trailing-slash tool route returns HTTP 200 with the slashless canonical.
+- Unknown page, unknown tool, unknown article and `/404` all return HTTP 404 with `noindex,follow`.
+
+### Exhaustive internal link and asset check
+
+- Raw HTML fetched for all 17 sitemap pages.
+- 26 unique same-origin destinations discovered from internal anchors; all 26 returned HTTP 200.
+- 12 unique same-origin referenced static assets (images/icons/scripts/stylesheets) checked; all returned HTTP 200 with expected content types.
+- No broken local anchors, route destinations or referenced local assets were found.
+- The crawl provider reported throttling warnings on some scraped documents; this does not affect the independent raw-HTML fetch/status verification above.
+
+### Structured data semantic checks
+
+- All 17 pages' JSON-LD blocks parsed successfully; no JSON parse errors.
+- Homepage: `WebSite`, `Organization`, `WebPage`, `WebApplication` and visible `FAQPage` data are present; application offer price is zero.
+- All six tool pages expose `WebPage`, `WebApplication`, `FAQPage` and a three-level `BreadcrumbList`; breadcrumb destination URLs use canonical production URLs.
+- All four articles expose `Article` schema. Article headline matches the visible H1; author, publication date, modification date, image and main-entity canonical are present; canonical matches the current article.
+- Homepage/tool FAQ questions and answer text were checked against visible HTML and match.
+- Informational and legal pages expose `WebPage` schema.
+
+### Prerender/hydration and layout regression
+
+- Existing Playwright suite includes `tests/e2e/seo-hydration-parity.spec.mjs`.
+- It checks all 17 registered routes for prerender/hydration title, H1, intro, canonical, description, OG/Twitter metadata, page content and page-type JSON-LD semantics.
+- It also checks same-origin anchor destinations and keeps Related Tools above long SEO content on all tool pages.
+- CI #934 ran `npx playwright test`: **39 tests passed** (21.3 seconds).
+- CI #934 security audit, TypeScript, build, image/PDF/QR smoke tests and mobile Lighthouse all passed.
+
+### Social image review
+
+- Seven homepage/tool OG images have been visually accepted and verified in Section 48.
+- Four article pages currently reuse the homepage OG image. This is intentional and documented in `src/seo/pageRegistry.ts`; the generic brand image is available and valid, but unique article-specific artwork remains a future enhancement rather than a Phase 2 blocker.
+
+### Phase 2 exit decision
+
+**Phase 2 — Rendering and technical SEO parity: COMPLETE for the current 17-page registry on this Preview.** No broken internal links, duplicate titles/descriptions, invalid JSON-LD, canonical mismatches or prerender/hydration parity failures were observed.
+
+### Next phase
+
+Proceed to **Phase 3 — Content quality (GEO + AEO + AIO)**:
+1. Audit factual accuracy, usefulness, uniqueness and search intent alignment for every tool page and all four articles.
+2. Verify every factual claim that requires evidence and improve primary-source attribution where needed.
+3. Review FAQs for real user questions, concise answers and exact agreement with tool behavior.
+4. Review content depth, heading hierarchy, internal links and unsupported/repetitive text.
+5. Establish a measurable AI-search visibility baseline; do not claim GEO/AIO success without measurements.
+
+No production release action is authorized by this verification. Keep all Phase 3 changes on the working branch and Preview until the user explicitly approves production release.
