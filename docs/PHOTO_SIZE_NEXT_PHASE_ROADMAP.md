@@ -1291,3 +1291,45 @@ These are Lighthouse lab results against the CI-built local preview (localhost:4
 - Continue only on seo/unified-five-layer-architecture; production stays untouched until explicit approval.
 
 **Next exact action:** complete manual mobile interaction and OG artwork visual QA, then perform production-domain TLS/security-header/redirect checks without changing production.
+
+## 36. Read-only mobile UX structure and asset-path review — 2026-12-05
+
+**Preview inspected:** https://photosize-c3rr282jh-wolsa-2s-projects.vercel.app/tool/image-resizer/ (code commit 2c572d7c5ab6b890052eb13f1329b75f2843ee8a)  
+**Branch:** seo/unified-five-layer-architecture  
+**Production:** unchanged.
+
+### Image Resizer interface structure observed
+
+The rendered accessibility snapshot exposes:
+- A named upload action and image file input accepting JPG/JPEG, PNG and WebP.
+- Measurement Unit selector with PX, CM and IN.
+- Width and Height numeric controls, aspect-ratio lock control, Resolution (DPI), output Format selector and Target File Size with KB/MB units.
+- Resize action disabled before a file is selected, which is the expected empty-state behavior.
+- Related Tools section immediately after the tool workspace and before the long SEO content, followed by FAQs.
+
+This verifies the controls and their accessible names are present in the rendered page. It does **not** yet prove that every selector updates dependent values correctly or that the complete file-processing/download path works on a real mobile device; the interactive browser session was unavailable for a second dynamic pass because the browser service reached its concurrent-session limit.
+
+### Related-tool image path check
+
+The apparent .png.jpg suffix is intentional and consistent between the tool registry and the repository. All six referenced public assets are present:
+- public/image-compressor.png.jpg
+- public/image-resizer.png.jpg
+- public/image-cropper.png.jpg
+- public/image-converter.png.jpg
+- public/bulk-image-resizer.png.jpg
+- public/jpg-to-pdf.png.jpg
+
+No broken-image defect is established by the filename suffix. HTTP delivery and pixel-level appearance still need visual/browser confirmation.
+
+### Cookie consent UI assessment
+
+The first-visit browser snapshot displayed the Cookie Policy consent card. Source inspection shows it is a compact fixed bottom card (mobile: 12px side/bottom insets; desktop max-width 380px), not a full-screen or full-width blocking modal. It offers Reject Optional, Accept All and Read Privacy Policy. The test browser had no saved consent, so this first-visit state is expected. No code change was made; consent choices were not clicked and no persistent browser preference was modified.
+
+### Remaining mobile QA
+
+1. Retry dynamic selector tests when a browser session is available; verify CM/IN conversion, aspect-ratio lock, and PNG target-size handling.
+2. Test actual image selection, processing, error states and downloads with safe sample files.
+3. Test crop drag/resize on touch, keyboard focus order and contrast manually.
+4. Complete OG artwork pixel review; do not treat successful image URLs as visual sign-off.
+
+**Next action:** resume dynamic mobile interaction tests and visual OG review; no speculative UI changes were made from the static snapshot.
