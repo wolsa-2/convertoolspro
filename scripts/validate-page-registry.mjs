@@ -5,6 +5,7 @@ import { TOOL_SEO_META } from '../src/toolContent.ts';
 import {
   BLOG_INDEX_META,
   HOME_PAGE_META,
+  SITE_ORIGIN,
   STATIC_PAGE_META,
   createPageRegistry,
   validatePageRegistry,
@@ -46,6 +47,8 @@ for (const post of BLOG_POSTS) {
   assert.equal(page.type, 'article');
   assert.ok(page.route.startsWith('/blog/'));
   assert.equal(page.sourceId, String(post.id));
+  assert.equal(page.ogImage, SITE_ORIGIN + '/og/article-' + post.id + '.png',
+    'Every article must map to its dedicated generated OG card: ' + post.title);
 }
 
 for (const page of STATIC_PAGE_META) {
