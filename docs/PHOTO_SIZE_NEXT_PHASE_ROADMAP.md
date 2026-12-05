@@ -1333,3 +1333,41 @@ The first-visit browser snapshot displayed the Cookie Policy consent card. Sourc
 4. Complete OG artwork pixel review; do not treat successful image URLs as visual sign-off.
 
 **Next action:** resume dynamic mobile interaction tests and visual OG review; no speculative UI changes were made from the static snapshot.
+
+## 37. PNG target-size UX fix and source-level security configuration review — 2026-12-05
+
+**Working branch:** seo/unified-five-layer-architecture  
+**Code change:** commit 756141074dd138d0b57e9a60a36179e849bafd9a (`src/components/tools/ImageTools.tsx`)  
+**Preview:** https://photosize-610wvsnhx-wolsa-2s-projects.vercel.app/ — deployment dpl_DAUjpkmGQwL5UmctSbAH17f51mz4 is building at the time of this entry.  
+**CI:** Quality Checks #924 for the code commit is queued/pending; #923 for the immediately preceding intermediate commit was superseded/cancelled.  
+**Production:** no deployment or promotion.
+
+### Confirmed UX defect and code fix
+
+The resize UI exposed editable Target File Size and KB/MB controls even when PNG was selected, although the encoder only performs target-size matching for JPG and WebP. The limitation was previously reported only after processing. The controls are now disabled for PNG, visibly styled as unavailable, and associated with an explanatory note via aria-describedby. The entered target remains in component state when switching formats, so selecting JPG/WebP again restores the prior setting.
+
+The first implementation attempt had an invalid extra JSX wrapper and its Preview build failed. That was corrected in commit 756141074dd138d0b57e9a60a36179e849bafd9a. Do not accept this change until CI #924 and its Preview build pass.
+
+### Source-level security and host configuration review
+
+Inspected `vercel.json` (blob SHA 53ab24ddd5ed4725a934b127c1720f8c12271c3c), `public/robots.txt`, and Vercel production-domain configuration.
+
+Declared response headers in `vercel.json`:
+- X-Content-Type-Options: nosniff
+- X-Frame-Options: DENY
+- Referrer-Policy: strict-origin-when-cross-origin
+- Permissions-Policy: camera=(), microphone=(), geolocation=()
+- Long-lived immutable caching for static image/font/JS/CSS assets; no-store on `/`
+
+The current repository configuration does **not** declare Strict-Transport-Security or Content-Security-Policy. This is a source-config observation only; actual production response headers have not yet been read from a live HTTP response. Do not infer that Vercel or another edge layer does not add them. Add HSTS only after checking current live behavior and domain/subdomain scope. Do not add a restrictive CSP without inventorying analytics, advertising, fonts, image workers, blob URLs and any inline runtime requirements; a guessed CSP could break tool processing or monetization scripts.
+
+The production project lists three verified domains: `photosize.vercel.app`, `convertoolspro-3yxw.vercel.app`, and `max.photosize.com`. The `vercel.json` source config declares host redirects from the latter two to the canonical `https://photosize.vercel.app/:path*`, plus `/privacy` and one legacy article-path redirect. `public/robots.txt` allows crawling and points to `https://photosize.vercel.app/sitemap.xml`. Actual redirect status codes, TLS certificate chain and live response headers remain pending direct HTTP verification.
+
+### Next acceptance gates
+
+1. CI #924 passes TypeScript, production build, browser smoke tests and Lighthouse.
+2. Preview for commit 756141074dd138d0b57e9a60a36179e849bafd9a becomes READY; verify PNG controls disabled and JPG/WebP controls enabled in a real browser.
+3. Run read-only live HTTP checks for canonical and legacy hosts, HSTS, CSP, other declared headers, TLS and redirects.
+4. Resume mobile workflow tests with sample images and pixel-level OG artwork review.
+
+No production configuration or domain records were modified during this review.
