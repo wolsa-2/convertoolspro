@@ -288,3 +288,54 @@ test('About and Contact pages load through the lazy info-page chunk', async ({ p
   await expect(page.locator('main h1').first()).toContainText('experience better.');
   await expect(page.locator('a[href^="mailto:"]').first()).toHaveAttribute('href', 'mailto:b605649@gmail.com');
 });
+
+
+test('rejecting optional cookies keeps GA4 and Google Ads tags unloaded', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Cookie Policy' })).toHaveCount(0);
+  await expect(page.locator('#photosize-gtag-loader')).toHaveCount(0);
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cookie-consent'))).toBe('rejected');
+
+  await page.getByRole('button', { name: 'Cookie Settings' }).click();
+  await expect(page.getByRole('heading', { name: 'Cookie Policy' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reject Optional' }).click();
+
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cookie-consent'))).toBe('rejected');
+  await expect(page.locator('#photosize-gtag-loader')).toHaveCount(0);
+  await expect(page.locator('script[src*="googletagmanager.com/gtag/js"]')).toHaveCount(0);
+});
+
+test('accepting optional cookies loads the configured GA4 and Google Ads destinations', async ({ page }) => {
+  await page.addInitScript(() => localStorage.removeItem('cookie-consent'));
+  await page.route('https://www.googletagmanager.com/gtag/js**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* consent test stub */' })
+  );
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Cookie Policy' })).toBeVisible();
+  await page.getByRole('button', { name: 'Accept All' }).click();
+
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cookie-consent'))).toBe('accepted');
+  await expect(page.locator('#photosize-gtag-loader')).toHaveAttribute(
+    'src',
+    'https://www.googletagmanager.com/gtag/js?id=G-E5M3FZVL7Q'
+  );
+  await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).dataLayer || []))).toContain('G-E5M3FZVL7Q');
+  await expect.poll(() => page.evaluate(() => JSON.stringify((window as any).dataLayer || []))).toContain('AW-16905142948');
+});
+
+test('a visitor can withdraw previously accepted optional consent from Cookie Settings', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
+  await page.route('https://www.googletagmanager.com/gtag/js**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/javascript', body: '/* consent test stub */' })
+  );
+
+  await page.goto('/');
+  await expect(page.locator('#photosize-gtag-loader')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Cookie Settings' }).click();
+  await page.getByRole('button', { name: 'Reject Optional' }).click();
+
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('cookie-consent'))).toBe('rejected');
+  await expect(page.locator('#photosize-gtag-loader')).toHaveCount(0);
+  await expect(page.locator('script[src*="googletagmanager.com/gtag/js"]')).toHaveCount(0);
+});
