@@ -2864,3 +2864,49 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 - CI run #983: queued at checkpoint; not yet passed.
 - Latest production deployment remains `dpl_5w7uMTVXsZFp3oh76vyJrfhwhU61` — READY, commit `1f4309e3200ef691d45269a211a8b88a883149fc`.
 - Production remains unchanged; dark-theme correction is not live until separately approved and deployed.
+
+
+## 75. Dark-theme CI and Preview verification checkpoint — 2026-12-06
+
+### CI result
+
+- GitHub Actions Quality Checks run #983 (run ID `47641598963`) initially ended as cancelled during the production build step.
+- The cancelled job was explicitly rerun. The completed retry for code commit `fcf46965639533d92d09edbef3694c4030a79483` concluded **success**.
+- Confirmed successful steps: dependency security audit, TypeScript check, production build, browser smoke tests for image/PDF/QR workflows, and Lighthouse mobile audit.
+- This confirms CI/build health, not manual visual verification of the theme.
+
+### Preview deployment and HTTP crawl
+
+- Created Vercel Preview deployment `dpl_AWkgmb7WbRRjob8vZAKqypxnuZhA` from branch `seo/unified-five-layer-architecture`, exact code SHA `fcf46965639533d92d09edbef3694c4030a79483`.
+- Preview URL: `https://photosize-hazgb7k17-wolsa-2s-projects.vercel.app`.
+- Vercel reports the Preview deployment state as **READY**.
+- Fresh Vercel fetches of all 17 sitemap URLs returned HTTP 200: homepage, blog index, six tool routes, four article routes and five static/legal routes.
+- All 17 fetched pages expose canonical URLs on `https://photosize.vercel.app`, preserving production as the canonical host.
+- All fetched pages expose theme-color `#0F172A`.
+- Preview responses include `X-Robots-Tag: noindex`, expected for a Preview deployment; do not remove this protection or treat Preview URLs as indexable.
+- `/robots.txt` and `/sitemap.xml` both return HTTP 200; robots points to the production canonical sitemap and the sitemap contains 17 production-canonical URLs.
+- `/llms.txt` returns HTTP 200 with `text/plain`, six tool descriptions, four guide links and specific tool limitations.
+- Standard security headers were present on the fetched Preview pages: HSTS, X-Content-Type-Options, X-Frame-Options and Referrer-Policy.
+
+### Important limitations / not yet passed
+
+- The available browser integration can read existing tabs but cannot launch or control a fresh browser session here. Therefore no independent rendered screenshot/DOM-computed-style check was possible.
+- The CI Playwright smoke suite passed, but its reported test scope is image/PDF/QR browser smoke tests; it does not prove first-visit dark theme, saved-light preference, mobile menu appearance, theme contrast across all routes, or touch cropper behavior.
+- The static HTML includes Tailwind light utility classes and depends on the `html.dark` CSS/Tailwind variants at runtime. Do not mark dark-mode visual acceptance as complete based only on HTTP fetches and the theme-color meta tag.
+- No production deployment or production alias mutation occurred for this change.
+
+### Next actions
+
+1. Run a dedicated browser test that clears localStorage and verifies first visit applies `html.dark`, then sets `theme=light` and verifies light mode remains after reload.
+2. Capture desktop and mobile screenshots for homepage, all six tools, blog/article and legal pages; inspect text, card, input, button, alert, cookie-consent and cropper contrast.
+3. If visual checks expose mismatches, fix selectors/tokens on the working branch and rerun CI + Preview. Do not promote until verified.
+4. After all acceptance checks pass, ask the user for explicit approval to deploy the exact final code commit to production.
+
+### Current progress tracking
+
+- Code commit under Preview: `fcf46965639533d92d09edbef3694c4030a79483`.
+- CI run #983: **success** after retry.
+- Preview deployment: `dpl_AWkgmb7WbRRjob8vZAKqypxnuZhA` — **READY**.
+- HTTP check: 17/17 sitemap URLs returned 200; canonical host preserved.
+- Dark-theme rendered visual acceptance: **pending** (no controlled browser session).
+- Production remains on the previously approved deployment; no new production release has been made.
