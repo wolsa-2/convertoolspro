@@ -1,7 +1,7 @@
 # PhotoSize — Next-Phase Execution Roadmap
 
 **Document status:** Active working plan  
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-06
 **Repository:** `wolsa-2/convertoolspro`  
 **Working branch:** `seo/unified-five-layer-architecture`  
 **Current branch HEAD at latest implementation checkpoint:** `2be4eb746b7639824c8a15146e3912336afb916d` (implementation; roadmap checkpoint commit follows)
@@ -2826,3 +2826,87 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 - Latest GitHub Actions run: #978 — cancelled; Vercel production build — successful.
 - Failed/blocked checks: independent live crawl and interactive browser session unavailable; not marked as passed.
 - Production status: deployed with explicit approval; no further production change performed.
+
+
+---
+
+## 74. External SEO, AEO and GEO report analysis — 2026-12-06
+
+### Source reports reviewed
+
+- Outrun GEO Checker report generated 2026-12-06 (two uploaded copies/snapshots were reviewed; their category findings are substantially the same).
+- AEO & GEO Readiness report for https://photosize.vercel.app/, generated 2026-12-06 at 07:55.
+- This checkpoint records third-party checker observations, not independent Google ranking or AI-citation measurements. Scores from different checkers are not directly comparable.
+
+### Reported score baseline
+
+| Report | Score / category | Reported result |
+|---|---|---:|
+| Outrun | Overall | 89% (163/184) |
+| Outrun | SEO Fundamentals | 96.5% |
+| Outrun | GEO & AI Readiness | 79.4% |
+| Outrun | Structured Data | 89.5% |
+| Outrun | Technical & Security | 80% |
+| AEO/GEO Checker | Overall AI readiness | 76/100 |
+| AEO/GEO Checker | AEO | 53/100 |
+| AEO/GEO Checker | GEO | 60/100 |
+| AEO/GEO Checker | AI crawler access | 100/100 |
+| AEO/GEO Checker | Technical SEO | 100/100 |
+| AEO/GEO Checker | Content quality | 65/100 |
+| AEO/GEO Checker | Page speed | 99/100 |
+
+These scores are dated snapshots and must be re-run after verified changes. The 89% Outrun score and 76/100 AEO score use different scoring models.
+
+### AEO report findings — homepage
+
+- The checker counted approximately 315 words of homepage content and rated content depth 0/5 and content word count 0/20.
+- Opening paragraph was counted as 25 words (2/15); the checker recommends a direct answer of at least 50 words.
+- Factual answer density and unique insight signals were each scored 0.
+- FAQPage schema scored 18/18; question-based headings scored 15/15; FAQ section scored 8/8.
+- HowTo schema scored 0/10; the report recommends it for step-by-step workflows.
+- Lists/tables scored 0/7.
+- No external links and no images were detected by this checker on the audited homepage.
+- Existing llms.txt scored 20/20.
+- AEO report's technical checks passed for HTTPS, viewport, title length (50 chars), meta description length (147 chars), canonical, Open Graph, internal links (12), single H1, page size, language and social tags.
+- Page-speed snapshot: performance 99, LCP 1.8 s, CLS 0 and INP 0 ms. These are checker/lab observations, not a substitute for field Core Web Vitals.
+- The checker reported 10/10 AI crawlers accessible and its six-bot live test returned HTTP 200 for the tested requests.
+
+### Outrun reported failures / opportunities
+
+- Organization structured-data social profile links (sameAs) were reported missing.
+- Dedicated AI crawler groups in robots.txt were reported missing. Reconcile this with the current general user-agent rules before editing; absence of a dedicated group does not itself prove a crawler is blocked.
+- max-image-preview:large was reported missing.
+- security.txt was reported missing.
+- Content-Security-Policy was reported missing.
+- Raster favicon (ICO/PNG, at least 48×48) was reported missing; checker detected an SVG favicon.
+- Additional low-impact schema suggestions included absolute @id, knowsAbout, hasOfferCatalog/makesOffer and inLanguage.
+- Other category-level findings included internal-link/crawlability, cache headers, sitemap and experimental AI-content-detection checks. Obtain exact individual check details before assigning code changes.
+
+### Prioritised actions — diagnosis first, no blind fixes
+
+1. **Homepage content usefulness:** review the live homepage and source; add a concise, accurate opening answer and practical factual content only where it helps users understand and choose the six tools. Do not pad to an arbitrary 800-word threshold.
+2. **Tool-specific factual evidence:** use verified implementation limits, formats, output behaviour and limitations. Do not invent statistics, compression percentages, processing speeds or privacy claims.
+3. **Structured data:** inspect current production JSON-LD before changing it. Add only truthful Organization profile links and page-appropriate properties; avoid duplicate or unsupported schema.
+4. **robots.txt:** inspect actual rules and test effective allow/disallow behaviour. Add explicit bot groups only if useful and consistent with the existing policy.
+5. **max-image-preview:**large:** validate current robots meta/header directives, then add only if absent and appropriate.
+6. **CSP:** inventory GTM, GA4, Google Ads, Vercel and all required script/image/connect sources. Start with Content-Security-Policy-Report-Only and test before enforcing any policy.
+7. **security.txt:** defer until a valid security contact and expiry date are confirmed; do not invent contact details.
+8. **Raster favicon:** inspect current icon assets and generate a raster derivative from the existing approved logo; do not redesign or replace the logo.
+9. **Sitemap/cache/internal-link findings:** retrieve exact failing checks and compare with live responses before changing configuration.
+10. **AI visibility measurement:** treat crawler access as access only, not evidence that ChatGPT/Claude/Perplexity cite or recommend PhotoSize. Establish a dated prompt/citation baseline separately.
+
+### Scope and release safeguards
+
+- No application code, styling, tool functionality, analytics configuration, consent logic, SEO metadata or production deployment was changed as part of this report-analysis checkpoint.
+- Preserve the last approved production design/build. No dark-theme experiment or homepage redesign is authorised by these reports.
+- All follow-up work must be read-only diagnosis first, then isolated Preview changes only when a confirmed defect justifies them.
+- Production changes require separate approval for the exact tested commit and Preview URL.
+- Do not treat third-party checker point gains as Google ranking gains or guaranteed AI citations.
+
+### Current status and next exact action
+
+- Current task: translate report findings into a source-verified audit checklist.
+- Report analysis: completed for the supplied Outrun and AEO/GEO PDFs.
+- Implementation: not started; no changes to the website.
+- Next action: inspect the exact current production source/response for JSON-LD, robots.txt, favicon, CSP/security headers, sitemap and cache behaviour. Record pass/fail with evidence before proposing any fix.
+- Production status: unchanged; user explicitly requested no website changes.
