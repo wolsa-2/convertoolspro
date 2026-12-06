@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { TOOLS } from '../src/constants.ts';
 import { BLOG_POSTS } from '../src/blogData.ts';
-import { buildRouteSchema } from '../src/seo/schema.ts';
+import { buildRouteSchema, setManagedRouteSchema } from '../src/seo/schema.ts';
 
 const types = (schema) => schema['@graph']?.map((node) => node['@type']) || [schema['@type']];
 
@@ -44,3 +44,42 @@ for (const route of ['/about', '/contact', '/privacy-policy', '/terms', '/discla
 }
 
 console.log('SEO schema tests passed: home, six tools, blog index, all articles and static routes.');
+
+const scripts = new Map();
+const headChildren = [];
+const makeScript = (id) => ({
+  id,
+  type: 'application/ld+json',
+  textContent: '',
+  remove() {
+    scripts.delete(this.id);
+    const index = headChildren.indexOf(this);
+    if (index >= 0) headChildren.splice(index, 1);
+  },
+});
+scripts.set('photosize-static-schema', makeScript('photosize-static-schema'));
+scripts.set('photosize-blog-schema', makeScript('photosize-blog-schema'));
+scripts.set('photosize-route-schema', makeScript('photosize-route-schema'));
+Object.defineProperty(globalThis, 'document', {
+  configurable: true,
+  value: {
+    getElementById: (id) => scripts.get(id) || null,
+    createElement: () => makeScript(''),
+    head: {
+      appendChild(node) {
+        scripts.set(node.id, node);
+        headChildren.push(node);
+      },
+    },
+  },
+});
+setManagedRouteSchema(home);
+assert.deepEqual([...scripts.keys()], ['photosize-route-schema']);
+assert.equal(headChildren.length, 1);
+setManagedRouteSchema(buildRouteSchema('/tool/image-resizer'));
+assert.deepEqual([...scripts.keys()], ['photosize-route-schema']);
+assert.equal(headChildren.length, 1);
+assert.equal(JSON.parse(scripts.get('photosize-route-schema').textContent)['@graph'][1]['@type'], 'WebApplication');
+delete globalThis.document;
+
+console.log('SPA schema replacement test passed: stale static/blog schema removed; one route schema retained.');
