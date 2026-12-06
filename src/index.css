@@ -1359,3 +1359,160 @@ html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-con
 html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-copy {
   color: #E2E8F0 !important;
 }
+
+
+/* PhotoSize visual correction: restore the intended deep-blue product theme across all routes. */
+:root {
+  --ps-primary: #2563EB;
+  --ps-primary-hover: #1D4ED8;
+  --ps-accent: #06B6D4;
+}
+html.dark {
+  color-scheme: dark;
+  background: #0B1220;
+}
+html.dark body,
+html.dark #app-root > .min-h-screen {
+  background: #0B1220 !important;
+  color: #EAF2FF !important;
+}
+html.dark #app-root > .min-h-screen > nav,
+html.dark #app-root > .min-h-screen > .ps-mega-bar {
+  background: rgb(15 23 42 / 94%) !important;
+  border-color: #263B59 !important;
+}
+html.dark #app-root > .min-h-screen > footer {
+  background: #0F172A !important;
+  color: #DCE8F8 !important;
+  border-color: #263B59 !important;
+}
+html.dark .ps-editorial-theme {
+  --ps-primary: #3B82F6;
+  --ps-primary-hover: #2563EB;
+  --ps-accent: #06B6D4;
+  --ps-background: #0B1220;
+  --ps-surface: #111F36;
+  --ps-text: #EAF2FF;
+  --ps-muted: #A9BCD5;
+  --ps-border: #294363;
+  background: #0B1220 !important;
+  color: #EAF2FF !important;
+}
+html.dark .ps-editorial-theme > footer,
+html.dark .ps-editorial-theme nav,
+html.dark .ps-editorial-theme .ps-mega-bar {
+  background: #0F172A !important;
+  color: #DCE8F8 !important;
+  border-color: #294363 !important;
+}
+html.dark .ps-editorial-theme > footer h2,
+html.dark .ps-editorial-theme > footer h3,
+html.dark .ps-editorial-theme > footer h4,
+html.dark .ps-editorial-theme > footer .text-slate-900,
+html.dark .ps-editorial-theme > footer .text-\[\\#20242B\\] {
+  color: #F1F7FF !important;
+}
+html.dark .ps-editorial-theme > footer p,
+html.dark .ps-editorial-theme > footer li,
+html.dark .ps-editorial-theme > footer a,
+html.dark .ps-editorial-theme > footer .text-slate-500,
+html.dark .ps-editorial-theme > footer .text-slate-600 {
+  color: #A9BCD5 !important;
+}
+html.dark .ps-hero,
+html.dark #all-tools .grid > a,
+html.dark #all-tools .grid > button,
+html.dark #all-tools > div:nth-of-type(3),
+html.dark .faq-item,
+html.dark .photosize-tool-page .bg-white,
+html.dark .photosize-tool-page .bg-slate-50,
+html.dark .photosize-tool-page .bg-slate-50\/80,
+html.dark .photosize-tool-page .bg-slate-900,
+html.dark .photosize-blog article,
+html.dark .ps-editorial-theme main section > div[class*="rounded"],
+html.dark .ps-editorial-theme main .prose > div {
+  background: #111F36 !important;
+  border-color: #294363 !important;
+  color: #EAF2FF !important;
+}
+html.dark #all-tools .grid > a,
+html.dark .photosize-tool-page a.group {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 24px rgb(2 8 23 / 22%) !important;
+}
+html.dark #all-tools .grid > a:hover,
+html.dark .photosize-tool-page a.group:hover {
+  background: #162A49 !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 12px 28px rgb(2 8 23 / 32%), 0 0 0 1px rgb(6 182 212 / 14%) !important;
+}
+html.dark #all-tools .grid > a h3,
+html.dark .photosize-tool-page a.group h3,
+html.dark .photosize-tool-page h1,
+html.dark .photosize-tool-page h2,
+html.dark .photosize-tool-page h3,
+html.dark .photosize-blog h1,
+html.dark .ps-editorial-theme main h1,
+html.dark .ps-editorial-theme main h2,
+html.dark .ps-editorial-theme main h3,
+html.dark .faq-item h3 {
+  color: #F1F7FF !important;
+}
+html.dark .ps-hero p,
+html.dark .ps-editorial-theme main .prose,
+html.dark .ps-editorial-theme main .seo-content,
+html.dark .faq-item p,
+html.dark .photosize-tool-page p {
+  color: #A9BCD5;
+}
+html.dark .photosize-tool-page .tool-container,
+html.dark .photosize-tool-page > div > div > div,
+html.dark .photosize-tool-page .bg-white,
+html.dark .photosize-tool-page .bg-slate-50,
+html.dark .photosize-tool-page .bg-slate-50\/80,
+html.dark .photosize-blog article {
+  border-color: #294363 !important;
+  box-shadow: 0 8px 24px rgb(2 8 23 / 18%) !important;
+}
+html.dark .photosize-tool-page .bg-white,
+html.dark .photosize-tool-page .bg-slate-50,
+html.dark .photosize-tool-page .bg-slate-50\/80,
+html.dark .photosize-tool-page .bg-slate-900,
+html.dark .ps-editorial-theme main .prose blockquote {
+  background: #111F36 !important;
+}
+html.dark .photosize-tool-page button[class*="bg-indigo-600"],
+html.dark .photosize-tool-page button[class*="bg-blue-600"],
+html.dark .ps-editorial-theme main button[class*="bg-indigo-600"],
+html.dark .ps-editorial-theme main button[class*="bg-blue-600"] {
+  background: #2563EB !important;
+  color: #FFFFFF !important;
+  border-color: #3B82F6 !important;
+  box-shadow: 0 6px 18px rgb(37 99 235 / 24%) !important;
+}
+html.dark .ps-editorial-theme main a:not([class*="bg-"]),
+html.dark .photosize-tool-page a:not([class*="bg-"]) {
+  color: #67DDF0;
+}
+html.dark .ps-editorial-theme main h1 span,
+html.dark .ps-editorial-theme main h2 span {
+  color: #22D3EE !important;
+}
+html.dark .ps-hero h1,
+html.dark #all-tools > div:first-child h2 {
+  color: #F1F7FF !important;
+}
+html.dark .ps-hero .bg-white,
+html.dark .ps-hero .bg-blue-50\/70,
+html.dark #all-tools .grid > a span {
+  background: #173052 !important;
+}
+html.dark .ps-mega-bar button:hover,
+html.dark nav button:hover,
+html.dark .ps-editorial-theme > footer a:hover,
+html.dark .ps-editorial-theme > footer button:hover {
+  color: #22D3EE !important;
+}
+html.dark .faq-item h3::before { color: #22D3EE !important; }
