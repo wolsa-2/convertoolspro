@@ -4,6 +4,7 @@ import {BLOG_POSTS} from '../blogData';
 import {TOOLS} from '../constants';
 import {TOOL_SEO_META} from '../toolContent';
 import {createPageRegistry,findPageByRoute,slugifyArticleTitle} from '../seo/pageRegistry';
+import { buildRouteSchema, setManagedRouteSchema } from '../seo/schema';
 const categories=['All',...Array.from(new Set(BLOG_POSTS.map(p=>p.category)))];
 const slugify=slugifyArticleTitle;
 const BLOG_PAGE_REGISTRY=createPageRegistry({tools:TOOLS,toolSeoMeta:TOOL_SEO_META,blogPosts:BLOG_POSTS});
@@ -38,33 +39,7 @@ export default function Blog(){
   let c=document.querySelector('link[rel="canonical"]') as HTMLLinkElement|null;
   if(!c){c=document.createElement('link');c.rel='canonical';document.head.appendChild(c)}
   c.href=url;
-  document.getElementById('photosize-static-schema')?.remove();
-  const old=document.getElementById('photosize-blog-schema');
-  old?.remove();
-  const schema=document.createElement('script');
-  schema.id='photosize-blog-schema';
-  schema.type='application/ld+json';
-  schema.text=JSON.stringify(post?{
-   '@context':'https://schema.org',
-   '@type':page?.schemaType||'Article',
-   headline:post.title,
-   description:desc,
-   image,
-   datePublished:new Date(post.date).toISOString(),
-   dateModified:new Date(post.dateModified||post.date).toISOString(),
-   author:{'@type':'Organization',name:post.author},
-   publisher:{'@type':'Organization',name:'PhotoSize'},
-   mainEntityOfPage:url
-  }:{
-   '@context':'https://schema.org',
-   '@type':page?.schemaType||'Blog',
-   name:'PhotoSize Journal',
-   url,
-   description:desc,
-   blogPost:BLOG_POSTS.map(item=>({'@type':'BlogPosting',headline:item.title,url:'https://photosize.vercel.app/blog/'+slugify(item.title)}))
-  });
-  document.head.appendChild(schema);
-  return()=>schema.remove();
+  setManagedRouteSchema(buildRouteSchema(route, post));
  },[post]);
  const filtered=useMemo(()=>BLOG_POSTS.filter(p=>(category==='All'||p.category===category)&&(!query.trim()||[p.title,p.excerpt,p.category,...p.keywords].join(' ').toLowerCase().includes(query.trim().toLowerCase()))),[category,query]);
  const open=(p:(typeof BLOG_POSTS)[number])=>{history.pushState({},'','/blog/'+slugify(p.title));setPost(p);setCopied(false);scrollTo({top:0,behavior:'smooth'})};

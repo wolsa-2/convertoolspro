@@ -4,6 +4,7 @@ import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { TOOL_SEO_META } from './toolContent';
 import { BLOG_POSTS } from './blogData';
 import { createPageRegistry, findPageByRoute } from './seo/pageRegistry';
+import { buildRouteSchema, setManagedRouteSchema } from './seo/schema';
 import { cn } from './lib/utils';
 import ToolLayout from './components/ToolLayout';
 import { AdUnit } from './components/AdUnit';
@@ -187,6 +188,7 @@ export default function App() {
       document.head.appendChild(link);
     }
     link.setAttribute('href', canonical);
+    setManagedRouteSchema(buildRouteSchema(route));
   }, [currentPage, activeTool]);
 
   const acceptCookies = () => {

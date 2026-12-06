@@ -6,6 +6,7 @@ import { BLOG_POSTS } from '../src/blogData.ts';
 import { TOOL_SEO_META, TOOLS_SEO_CONTENT, TOOLS_FAQ } from '../src/toolContent.ts';
 import { STATIC_PAGES_CONTENT } from '../src/content.ts';
 import { PHOTOSIZE_BRAND_PROFILE } from '../src/seo/brandProfile.ts';
+import { buildRouteSchema } from '../src/seo/schema.ts';
 import {
   SITE_ORIGIN,
   BLOG_INDEX_META,
@@ -72,7 +73,8 @@ function setCanonical(html, url) {
   const matcher = new RegExp('<link[^>]*rel="canonical"[^>]*>', 'i');
   return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + newline + '</head>');
 }
-function writeRoute(route, meta, body, schema) {
+function writeRoute(route, meta, body, _legacySchema) {
+  const schema = buildRouteSchema(route);
   const url = baseUrl + route;
   const image = meta.image || baseUrl + '/og/photosize-home.png';
   const imageAlt = meta.imageAlt || meta.title;
