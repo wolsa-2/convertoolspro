@@ -362,7 +362,7 @@ export default function App() {
             </div>
             <div className="space-y-6 max-w-2xl mx-auto">
               <h2 className="text-4xl md:text-5xl font-black text-[#1A1A3A] tracking-tight">Lost in the Digital Void?</h2>
-              <p className="text-[#A9BCD5] font-medium text-lg leading-relaxed">
+              <p className="text-slate-500 font-medium text-lg leading-relaxed">
                 The page you're looking for has vanished into thin air. Don't worry, we've got plenty of other tools to help you get back on track.
               </p>
               
@@ -370,7 +370,7 @@ export default function App() {
                 <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 font-sans">Popular Destination</h3>
                 <div className="flex flex-wrap justify-center gap-4">
                   <button onClick={() => navigateTo('home')} className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100">Home Hub</button>
-                  <button onClick={() => navigateTo('blog')} className="px-6 py-3 bg-white text-[#F1F7FF] border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">Visit Blog</button>
+                  <button onClick={() => navigateTo('blog')} className="px-6 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">Visit Blog</button>
                 </div>
               </div>
             </div>
@@ -488,7 +488,7 @@ export default function App() {
 
             <button
               type="button"
-              className="inline-flex h-9 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-[#A9BCD5] shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex h-9 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation"
@@ -534,35 +534,35 @@ export default function App() {
                 />
                 <span className="text-lg font-bold tracking-tight text-[#20242B] dark:text-white">PhotoSize</span>
               </div>
-              <p className="text-[#A9BCD5] dark:text-slate-400 max-w-sm">
+              <p className="text-slate-500 dark:text-slate-400 max-w-sm">
                 PhotoSize brings simple online image utilities together in one focused, easy-to-use workspace.
               </p>
-              <p className="text-[10px] text-[#A9BCD5] leading-relaxed max-w-xs">
+              <p className="text-[10px] text-slate-600 leading-relaxed max-w-xs">
                 Disclaimer: Tools are provided as is. Processing behavior can vary by tool; review the relevant tool details before using sensitive files or information.
               </p>
 
             </div>
             
             <div>
-              <h2 className="font-bold text-[#F1F7FF] dark:text-white mb-6">Quick Links</h2>
+              <h2 className="font-bold text-slate-900 dark:text-white mb-6">Quick Links</h2>
               <ul className="space-y-4">
-                <li><a href="/" onClick={(e) => { e.preventDefault(); navigateTo('home'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">Home Dashboard</a></li>
-                <li><a href="/blog" onClick={(e) => { e.preventDefault(); navigateTo('blog'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">SEO & Tools Blog</a></li>
-                <li><a href="/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">About Us</a></li>
-                <li><a href="/contact" onClick={(e) => { e.preventDefault(); navigateTo('contact'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">Contact Support</a></li>
+                <li><a href="/" onClick={(e) => { e.preventDefault(); navigateTo('home'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Home Dashboard</a></li>
+                <li><a href="/blog" onClick={(e) => { e.preventDefault(); navigateTo('blog'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">SEO & Tools Blog</a></li>
+                <li><a href="/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">About Us</a></li>
+                <li><a href="/contact" onClick={(e) => { e.preventDefault(); navigateTo('contact'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Contact Support</a></li>
               </ul>
             </div>
 
             <div>
-              <h2 className="font-bold text-[#F1F7FF] dark:text-white mb-6">Popular Tools</h2>
-              <ul className="space-y-4 text-[#A9BCD5] dark:text-slate-400">
+              <h2 className="font-bold text-slate-900 dark:text-white mb-6">Popular Tools</h2>
+              <ul className="space-y-4 text-slate-500 dark:text-slate-400">
                 {TOOLS.map((tool) => <li key={tool.id}><a href={`/tool/${tool.id}`} onClick={(e) => { e.preventDefault(); navigateToTool(tool); }} className="hover:text-indigo-600 transition-colors">{tool.name}</a></li>)}
               </ul>
             </div>
 
             <div>
-              <h2 className="font-bold text-[#F1F7FF] dark:text-white mb-6">Legal & Resources</h2>
-              <ul className="space-y-4 text-[#A9BCD5]">
+              <h2 className="font-bold text-slate-900 dark:text-white mb-6">Legal & Resources</h2>
+              <ul className="space-y-4 text-slate-500">
                 <li><a href="/privacy-policy" onClick={(e) => { e.preventDefault(); navigateTo('privacy'); }} className="hover:text-indigo-600 transition-colors">Privacy Policy</a></li>
                 <li><a href="/terms" onClick={(e) => { e.preventDefault(); navigateTo('terms'); }} className="hover:text-indigo-600 transition-colors">Terms of Service</a></li>
                 <li><a href="/disclaimer" onClick={(e) => { e.preventDefault(); navigateTo('disclaimer'); }} className="hover:text-indigo-600 transition-colors">Disclaimer</a></li>
@@ -575,10 +575,10 @@ export default function App() {
           </div>
           
           <div className="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-[#A9BCD5] dark:text-slate-300 text-sm">
+            <p className="text-slate-600 dark:text-slate-300 text-sm">
               © 2026 PhotoSize. All rights reserved.
             </p>
-            <div className="flex items-center gap-1 text-[#A9BCD5] dark:text-slate-300 text-sm">
+            <div className="flex items-center gap-1 text-slate-600 dark:text-slate-300 text-sm">
               Made with <Heart size={14} className="text-rose-500 fill-rose-500" /> for the community.
             </div>
           </div>
@@ -593,8 +593,8 @@ export default function App() {
                 <Shield size={18} />
               </div>
               <div className="space-y-1 min-w-0">
-                <h2 className="text-[17px] leading-5 font-bold text-[#F1F7FF] dark:text-white">Cookie Policy</h2>
-                <p className="text-[13px] leading-[1.45] text-[#A9BCD5] dark:text-slate-400">
+                <h2 className="text-[17px] leading-5 font-bold text-slate-900 dark:text-white">Cookie Policy</h2>
+                <p className="text-[13px] leading-[1.45] text-slate-500 dark:text-slate-400">
                   Essential site storage keeps the website working. Optional analytics and advertising scripts are enabled only if you choose to accept them.
                 </p>
               </div>
