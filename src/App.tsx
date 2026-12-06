@@ -202,6 +202,7 @@ export default function App() {
   };
 
   useEffect(() => {
+    // Optional analytics and Tag Manager are loaded only after cookie consent.
     if (readStorage('cookie-consent') !== 'accepted') return;
     const trackingWindow = window as Window & {
       dataLayer?: unknown[];
@@ -221,6 +222,20 @@ export default function App() {
       script.async = true;
       script.src = 'https://www.googletagmanager.com/gtag/js?id=G-E5M3FZVL7Q';
       document.head.appendChild(script);
+    }
+
+    // Standard GTM bootstrap, using the same dataLayer as the existing gtag setup.
+    // The container is intentionally consent-gated to match PhotoSize's cookie policy.
+    if (!document.getElementById('photosize-gtm-loader')) {
+      trackingWindow.dataLayer.push({
+        'gtm.start': new Date().getTime(),
+        event: 'gtm.js',
+      });
+      const gtmScript = document.createElement('script');
+      gtmScript.id = 'photosize-gtm-loader';
+      gtmScript.async = true;
+      gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M3FC46CS';
+      document.head.appendChild(gtmScript);
     }
   }, []);
 
