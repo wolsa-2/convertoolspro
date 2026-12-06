@@ -362,7 +362,7 @@ export default function App() {
             </div>
             <div className="space-y-6 max-w-2xl mx-auto">
               <h2 className="text-4xl md:text-5xl font-black text-[#1A1A3A] tracking-tight">Lost in the Digital Void?</h2>
-              <p className="text-slate-500 font-medium text-lg leading-relaxed">
+              <p className="text-[#A9BCD5] font-medium text-lg leading-relaxed">
                 The page you're looking for has vanished into thin air. Don't worry, we've got plenty of other tools to help you get back on track.
               </p>
               
@@ -370,7 +370,7 @@ export default function App() {
                 <h3 className="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 font-sans">Popular Destination</h3>
                 <div className="flex flex-wrap justify-center gap-4">
                   <button onClick={() => navigateTo('home')} className="px-6 py-3 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-colors shadow-lg shadow-indigo-100">Home Hub</button>
-                  <button onClick={() => navigateTo('blog')} className="px-6 py-3 bg-white text-slate-900 border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">Visit Blog</button>
+                  <button onClick={() => navigateTo('blog')} className="px-6 py-3 bg-white text-[#F1F7FF] border border-slate-200 rounded-xl font-bold hover:bg-slate-50 transition-colors shadow-sm">Visit Blog</button>
                 </div>
               </div>
             </div>
@@ -385,7 +385,7 @@ export default function App() {
         <section className="mx-auto max-w-4xl space-y-3 text-center">
           <span className="text-[11px] font-semibold uppercase tracking-[.18em] text-blue-600">PHOTOSIZE IMAGE TOOLS</span>
           <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">The Right Size. Every Time.</h1>
-          <p className="mx-auto max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
+          <p className="mx-auto max-w-2xl text-sm leading-6 text-[#A9BCD5] sm:text-base">
             Free online image compressor, resizer and converter for JPG, PNG and WebP. Crop images and process files in your browser for free, without signing up.
           </p>
 
@@ -394,7 +394,7 @@ export default function App() {
         <section id="all-tools" className="scroll-mt-28 space-y-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-xl font-semibold tracking-tight text-slate-900 sm:text-2xl">Choose an image tool</h2>
+              <h2 className="text-xl font-semibold tracking-tight text-[#F1F7FF] sm:text-2xl">Choose an image tool</h2>
             </div>
           </div>
 
@@ -406,59 +406,59 @@ export default function App() {
                   href={`/tool/${tool.id}`}
                   aria-label={`Open ${tool.name}`}
                   onClick={(event) => { event.preventDefault(); navigateToTool(tool); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                  className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left no-underline shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
+                  className="group flex items-center gap-4 rounded-2xl border border-[#294363] bg-[#111F36] p-4 text-left no-underline shadow-[0_8px_24px_rgba(2,8,23,0.22)] transition-all duration-200 hover:border-[#3B82F6] hover:bg-[#162A49] hover:shadow-[0_12px_28px_rgba(2,8,23,0.32)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm transition-transform group-hover:scale-110">
                     <img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" />
                   </span>
-                  <h3 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</h3>
+                  <h3 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#F1F7FF] sm:text-xl">{tool.name}</h3>
                 </a>
               ))}
             </div>
           ) : null}
         </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-950">Why PhotoSize</h2>
+        <section className="rounded-3xl border border-[#294363] bg-[#111F36] p-6 text-[#EAF2FF] shadow-[0_8px_24px_rgba(2,8,23,0.2)] sm:p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-[#F1F7FF]">Why PhotoSize</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-3">
-            <div><h3 className="font-semibold text-slate-900">Browser-based processing</h3><p className="mt-2 text-sm leading-6 text-slate-600">Selected image files are processed locally in your browser and are not intentionally uploaded to PhotoSize application servers.</p></div>
-            <div><h3 className="font-semibold text-slate-900">Clear controls and limits</h3><p className="mt-2 text-sm leading-6 text-slate-600">Each tool explains supported formats, settings and practical file limits before you download a result.</p></div>
-            <div><h3 className="font-semibold text-slate-900">Everyday image tasks</h3><p className="mt-2 text-sm leading-6 text-slate-600">Use dedicated tools for compression, dimensions, cropping, conversion, batch resizing and JPG-to-PDF work.</p></div>
+            <div><h3 className="font-semibold text-[#F1F7FF]">Browser-based processing</h3><p className="mt-2 text-sm leading-6 text-[#A9BCD5]">Selected image files are processed locally in your browser and are not intentionally uploaded to PhotoSize application servers.</p></div>
+            <div><h3 className="font-semibold text-[#F1F7FF]">Clear controls and limits</h3><p className="mt-2 text-sm leading-6 text-[#A9BCD5]">Each tool explains supported formats, settings and practical file limits before you download a result.</p></div>
+            <div><h3 className="font-semibold text-[#F1F7FF]">Everyday image tasks</h3><p className="mt-2 text-sm leading-6 text-[#A9BCD5]">Use dedicated tools for compression, dimensions, cropping, conversion, batch resizing and JPG-to-PDF work.</p></div>
           </div>
         </section>
 
-        <section className="space-y-4 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
-          <h2 className="text-2xl font-bold tracking-tight text-slate-950">Frequently asked questions</h2>
-          <div><h3 className="font-semibold text-slate-900">Are PhotoSize image tools free?</h3><p className="mt-1 text-sm leading-6 text-slate-600">The six image tools are available without creating an account. Each tool has its own file and processing limits.</p></div>
-          <div><h3 className="font-semibold text-slate-900">Are my images uploaded?</h3><p className="mt-1 text-sm leading-6 text-slate-600">Image processing runs in your browser. Selected image files are not intentionally uploaded to PhotoSize application servers. Optional analytics and advertising are separate services.</p></div>
-          <div><h3 className="font-semibold text-slate-900">Which formats are supported?</h3><p className="mt-1 text-sm leading-6 text-slate-600">The image tools support JPG/JPEG, PNG and WebP. Image to PDF currently accepts JPG/JPEG files only.</p></div>
+        <section className="space-y-4 rounded-3xl border border-[#294363] bg-[#111F36] p-6 text-[#EAF2FF] shadow-[0_8px_24px_rgba(2,8,23,0.2)] sm:p-8">
+          <h2 className="text-2xl font-bold tracking-tight text-[#F1F7FF]">Frequently asked questions</h2>
+          <div><h3 className="font-semibold text-[#F1F7FF]">Are PhotoSize image tools free?</h3><p className="mt-1 text-sm leading-6 text-[#A9BCD5]">The six image tools are available without creating an account. Each tool has its own file and processing limits.</p></div>
+          <div><h3 className="font-semibold text-[#F1F7FF]">Are my images uploaded?</h3><p className="mt-1 text-sm leading-6 text-[#A9BCD5]">Image processing runs in your browser. Selected image files are not intentionally uploaded to PhotoSize application servers. Optional analytics and advertising are separate services.</p></div>
+          <div><h3 className="font-semibold text-[#F1F7FF]">Which formats are supported?</h3><p className="mt-1 text-sm leading-6 text-[#A9BCD5]">The image tools support JPG/JPEG, PNG and WebP. Image to PDF currently accepts JPG/JPEG files only.</p></div>
         </section>
 
-        <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#DCEBFA] bg-gradient-to-br from-[#EAF5FF] via-[#F6F3FF] to-[#FFF8EC] px-5 py-9 shadow-[0_12px_35px_rgba(31,76,125,0.08)] sm:px-8 sm:py-11 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+        <section className="relative isolate overflow-hidden rounded-[2rem] border border-[#294363] bg-[#0F1B30] px-5 py-9 shadow-[0_12px_35px_rgba(2,8,23,0.28)] sm:px-8 sm:py-11 dark:border-slate-800 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
           <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-blue-200/30 blur-3xl dark:bg-blue-500/10" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-violet-200/30 blur-3xl dark:bg-violet-500/10" />
           <div className="relative mb-8 text-center sm:mb-10">
-            <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-white/75 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#0066CC] shadow-sm dark:border-slate-700 dark:bg-slate-800 dark:text-blue-300">Quick and simple</span>
-            <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#1D1D1F] sm:text-3xl dark:text-white">How PhotoSize Works</h2>
-            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-slate-600 sm:text-base dark:text-slate-300">Three simple steps to get your result.</p>
+            <span className="inline-flex items-center rounded-full border border-blue-200/80 bg-[#173052] px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em] text-[#67DDF0] shadow-sm border border-[#294363]">Quick and simple</span>
+            <h2 className="mt-3 text-2xl font-bold tracking-tight text-[#F1F7FF] sm:text-3xl dark:text-white">How PhotoSize Works</h2>
+            <p className="mx-auto mt-2 max-w-lg text-sm leading-6 text-[#A9BCD5] sm:text-base dark:text-slate-300">Three simple steps to get your result.</p>
           </div>
           <div className="relative grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
-            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-white/90 bg-white/90 p-5 shadow-[0_8px_22px_rgba(35,73,116,0.09)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
+            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-[#294363] bg-[#111F36] p-5 shadow-[0_8px_22px_rgba(2,8,23,0.25)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
               <span className="absolute right-4 top-4 text-xs font-extrabold tracking-[.16em] text-[#8BBBEA] dark:text-blue-300">01</span>
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E5F2FF] to-[#F0EAFF] text-[#0066CC] shadow-inner transition-transform duration-200 group-hover:scale-105 dark:from-slate-700 dark:to-slate-700 dark:text-blue-300"><MousePointerClick size={31} strokeWidth={1.8} /></span>
-              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#1D1D1F] dark:text-white">Choose a tool</h3><p className="mt-1.5 text-sm leading-5 text-slate-500 dark:text-slate-300">Select the image tool you need.</p></div>
+              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#F1F7FF] dark:text-white">Choose a tool</h3><p className="mt-1.5 text-sm leading-5 text-[#A9BCD5] dark:text-slate-300">Select the image tool you need.</p></div>
               <ArrowRight size={19} aria-hidden="true" className="ml-auto shrink-0 text-[#8BBBEA] sm:absolute sm:-right-3 sm:top-1/2 sm:z-10 sm:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-full sm:bg-white sm:p-0.5 dark:sm:bg-slate-700" />
             </div>
-            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-white/90 bg-white/90 p-5 shadow-[0_8px_22px_rgba(35,73,116,0.09)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
+            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-[#294363] bg-[#111F36] p-5 shadow-[0_8px_22px_rgba(2,8,23,0.25)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
               <span className="absolute right-4 top-4 text-xs font-extrabold tracking-[.16em] text-[#8BBBEA] dark:text-blue-300">02</span>
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E5F2FF] to-[#F0EAFF] text-[#0066CC] shadow-inner transition-transform duration-200 group-hover:scale-105 dark:from-slate-700 dark:to-slate-700 dark:text-blue-300"><ImagePlus size={31} strokeWidth={1.8} /></span>
-              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#1D1D1F] dark:text-white">Add your image</h3><p className="mt-1.5 text-sm leading-5 text-slate-500 dark:text-slate-300">Upload your file and adjust the options.</p></div>
+              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#F1F7FF] dark:text-white">Add your image</h3><p className="mt-1.5 text-sm leading-5 text-[#A9BCD5] dark:text-slate-300">Upload your file and adjust the options.</p></div>
               <ArrowRight size={19} aria-hidden="true" className="ml-auto shrink-0 text-[#8BBBEA] sm:absolute sm:-right-3 sm:top-1/2 sm:z-10 sm:translate-x-1/2 sm:-translate-y-1/2 sm:rounded-full sm:bg-white sm:p-0.5 dark:sm:bg-slate-700" />
             </div>
-            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-white/90 bg-white/90 p-5 shadow-[0_8px_22px_rgba(35,73,116,0.09)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
+            <div className="group relative flex min-h-[154px] items-center gap-4 rounded-2xl border border-[#294363] bg-[#111F36] p-5 shadow-[0_8px_22px_rgba(2,8,23,0.25)] backdrop-blur-sm transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_14px_28px_rgba(35,73,116,0.14)] sm:min-h-[220px] sm:flex-col sm:items-center sm:justify-center sm:gap-4 sm:p-6 sm:text-center dark:border-slate-700 dark:bg-slate-800/90">
               <span className="absolute right-4 top-4 text-xs font-extrabold tracking-[.16em] text-[#8BBBEA] dark:text-blue-300">03</span>
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#E5F2FF] to-[#F0EAFF] text-[#0066CC] shadow-inner transition-transform duration-200 group-hover:scale-105 dark:from-slate-700 dark:to-slate-700 dark:text-blue-300"><Download size={31} strokeWidth={1.8} /></span>
-              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#1D1D1F] dark:text-white">Get your result</h3><p className="mt-1.5 text-sm leading-5 text-slate-500 dark:text-slate-300">Process and download your finished file.</p></div>
+              <div className="min-w-0"><h3 className="text-base font-bold tracking-tight text-[#F1F7FF] dark:text-white">Get your result</h3><p className="mt-1.5 text-sm leading-5 text-[#A9BCD5] dark:text-slate-300">Process and download your finished file.</p></div>
             </div>
           </div>
         </section>
@@ -488,7 +488,7 @@ export default function App() {
 
             <button
               type="button"
-              className="inline-flex h-9 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-slate-600 shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              className="inline-flex h-9 w-10 items-center justify-center rounded-md border border-slate-200 bg-white text-[#A9BCD5] shadow-sm transition-colors hover:bg-slate-50 active:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               aria-label={isMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
               aria-expanded={isMenuOpen}
               aria-controls="mobile-navigation"
@@ -534,35 +534,35 @@ export default function App() {
                 />
                 <span className="text-lg font-bold tracking-tight text-[#20242B] dark:text-white">PhotoSize</span>
               </div>
-              <p className="text-slate-500 dark:text-slate-400 max-w-sm">
+              <p className="text-[#A9BCD5] dark:text-slate-400 max-w-sm">
                 PhotoSize brings simple online image utilities together in one focused, easy-to-use workspace.
               </p>
-              <p className="text-[10px] text-slate-600 leading-relaxed max-w-xs">
+              <p className="text-[10px] text-[#A9BCD5] leading-relaxed max-w-xs">
                 Disclaimer: Tools are provided as is. Processing behavior can vary by tool; review the relevant tool details before using sensitive files or information.
               </p>
 
             </div>
             
             <div>
-              <h2 className="font-bold text-slate-900 dark:text-white mb-6">Quick Links</h2>
+              <h2 className="font-bold text-[#F1F7FF] dark:text-white mb-6">Quick Links</h2>
               <ul className="space-y-4">
-                <li><a href="/" onClick={(e) => { e.preventDefault(); navigateTo('home'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Home Dashboard</a></li>
-                <li><a href="/blog" onClick={(e) => { e.preventDefault(); navigateTo('blog'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">SEO & Tools Blog</a></li>
-                <li><a href="/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">About Us</a></li>
-                <li><a href="/contact" onClick={(e) => { e.preventDefault(); navigateTo('contact'); }} className="text-slate-500 dark:text-slate-400 hover:text-indigo-600 transition-colors">Contact Support</a></li>
+                <li><a href="/" onClick={(e) => { e.preventDefault(); navigateTo('home'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">Home Dashboard</a></li>
+                <li><a href="/blog" onClick={(e) => { e.preventDefault(); navigateTo('blog'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">SEO & Tools Blog</a></li>
+                <li><a href="/about" onClick={(e) => { e.preventDefault(); navigateTo('about'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">About Us</a></li>
+                <li><a href="/contact" onClick={(e) => { e.preventDefault(); navigateTo('contact'); }} className="text-[#A9BCD5] dark:text-slate-400 hover:text-indigo-600 transition-colors">Contact Support</a></li>
               </ul>
             </div>
 
             <div>
-              <h2 className="font-bold text-slate-900 dark:text-white mb-6">Popular Tools</h2>
-              <ul className="space-y-4 text-slate-500 dark:text-slate-400">
+              <h2 className="font-bold text-[#F1F7FF] dark:text-white mb-6">Popular Tools</h2>
+              <ul className="space-y-4 text-[#A9BCD5] dark:text-slate-400">
                 {TOOLS.map((tool) => <li key={tool.id}><a href={`/tool/${tool.id}`} onClick={(e) => { e.preventDefault(); navigateToTool(tool); }} className="hover:text-indigo-600 transition-colors">{tool.name}</a></li>)}
               </ul>
             </div>
 
             <div>
-              <h2 className="font-bold text-slate-900 dark:text-white mb-6">Legal & Resources</h2>
-              <ul className="space-y-4 text-slate-500">
+              <h2 className="font-bold text-[#F1F7FF] dark:text-white mb-6">Legal & Resources</h2>
+              <ul className="space-y-4 text-[#A9BCD5]">
                 <li><a href="/privacy-policy" onClick={(e) => { e.preventDefault(); navigateTo('privacy'); }} className="hover:text-indigo-600 transition-colors">Privacy Policy</a></li>
                 <li><a href="/terms" onClick={(e) => { e.preventDefault(); navigateTo('terms'); }} className="hover:text-indigo-600 transition-colors">Terms of Service</a></li>
                 <li><a href="/disclaimer" onClick={(e) => { e.preventDefault(); navigateTo('disclaimer'); }} className="hover:text-indigo-600 transition-colors">Disclaimer</a></li>
@@ -575,10 +575,10 @@ export default function App() {
           </div>
           
           <div className="mt-12 pt-8 border-t border-slate-100 dark:border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-slate-600 dark:text-slate-300 text-sm">
+            <p className="text-[#A9BCD5] dark:text-slate-300 text-sm">
               © 2026 PhotoSize. All rights reserved.
             </p>
-            <div className="flex items-center gap-1 text-slate-600 dark:text-slate-300 text-sm">
+            <div className="flex items-center gap-1 text-[#A9BCD5] dark:text-slate-300 text-sm">
               Made with <Heart size={14} className="text-rose-500 fill-rose-500" /> for the community.
             </div>
           </div>
@@ -593,8 +593,8 @@ export default function App() {
                 <Shield size={18} />
               </div>
               <div className="space-y-1 min-w-0">
-                <h2 className="text-[17px] leading-5 font-bold text-slate-900 dark:text-white">Cookie Policy</h2>
-                <p className="text-[13px] leading-[1.45] text-slate-500 dark:text-slate-400">
+                <h2 className="text-[17px] leading-5 font-bold text-[#F1F7FF] dark:text-white">Cookie Policy</h2>
+                <p className="text-[13px] leading-[1.45] text-[#A9BCD5] dark:text-slate-400">
                   Essential site storage keeps the website working. Optional analytics and advertising scripts are enabled only if you choose to accept them.
                 </p>
               </div>
