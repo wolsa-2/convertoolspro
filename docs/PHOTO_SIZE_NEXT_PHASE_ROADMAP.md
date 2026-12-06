@@ -2929,3 +2929,12 @@ Correction made on the working branch:
 - Improved text and border contrast and removed the forced charcoal appearance without changing logo, routes, SEO metadata or image-processing logic.
 
 **Acceptance status:** source change committed; CI and a fresh Preview must pass before visual acceptance. Rendered screenshots and manual interaction review remain pending. Production is unchanged and this correction is not approved for production deployment.
+
+
+## 77. Homepage visual regression fix from mobile screenshot
+
+- User-provided mobile screenshot confirmed invisible tool-card labels, light/white legacy panels, and an inconsistent pale workflow panel on the dark navy homepage.
+- Root causes: homepage JSX retained hard-coded light surface/text classes; the previous CSS overrides were not sufficient to correct all of those component-specific styles.
+- Updated only the `renderHome` section in `src/App.tsx`: explicit high-contrast white tool titles, navy tool cards, navy Why PhotoSize/FAQ panels, and a navy How PhotoSize Works panel with consistent step cards. Existing content, routes, assets, and interactions retained.
+- Latest scoped homepage correction commit: `3c93e9837af41ccd8eea36a8f0095b0b73b165b0`.
+- QA: CI and a fresh Preview for this exact commit are required. No production deployment performed.
