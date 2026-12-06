@@ -2826,3 +2826,41 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 - Latest GitHub Actions run: #978 — cancelled; Vercel production build — successful.
 - Failed/blocked checks: independent live crawl and interactive browser session unavailable; not marked as passed.
 - Production status: deployed with explicit approval; no further production change performed.
+
+
+## 74. Dark-theme default correction and live asset verification — 2026-12-06
+
+### Fresh production asset checks
+
+- Production homepage, `/robots.txt`, `/sitemap.xml` and `/llms.txt` each returned HTTP 200 on a fresh Vercel fetch.
+- Robots response is `text/plain` and points to `https://photosize.vercel.app/sitemap.xml`.
+- Sitemap response is `application/xml` and contains 17 URLs, all on the canonical `photosize.vercel.app` host.
+- llms.txt response is `text/plain`; it documents six tools, four guides and tool-specific limitations.
+- The production homepage response exposed `<meta name="theme-color" content="#FFFFFF">` and an early script that enabled dark mode only when localStorage explicitly contained `theme=dark`. This conflicted with the intended Sapphire/Royal/Cyan dark-default visual system.
+- Source inspection confirmed the React app also initialized `isDarkMode` only when the saved value was `dark`. The CSS already contains the Sapphire palette and contrast rules, but these were not activated for first-time visitors by default.
+
+### Working-branch correction
+
+- Updated `index.html`: apply the `dark` class before first paint unless the visitor explicitly saved `theme=light`; set browser `theme-color` to `#0F172A`.
+- Updated `src/App.tsx`: initialize dark mode unless the saved preference is explicitly `light`. This keeps the React state aligned with the early HTML theme bootstrap and preserves an explicit light-mode preference.
+- Branch: `seo/unified-five-layer-architecture`.
+- Code commit: `fcf46965639533d92d09edbef3694c4030a79483`.
+- The change is on the working branch only. No Vercel deployment, production alias change or production mutation was performed.
+- GitHub Actions Quality Checks run #983 was queued at the time of this record. Do not mark it passed until a completed successful run is observed.
+
+### Remaining verification
+
+1. Wait for run #983 and inspect its final conclusion and failed jobs, if any.
+2. Create/use a Preview only after CI passes; verify first-time visitor dark mode, saved-light preference, homepage, all six tools, blog and legal pages at desktop and mobile widths.
+3. Check contrast of headings, body text, controls, inputs, cards, alerts, cropper canvas and cookie consent in both themes. Confirm no white-on-white or low-contrast regressions.
+4. Confirm browser theme-color is `#0F172A` on first load and changes appropriately if the user switches to light mode (if that preference control is retained).
+5. Re-run the 17-URL metadata/canonical/schema and internal-link checks if Preview output differs from production.
+6. Obtain the full Search Console Page Indexing export and map each sitemap URL to its exact indexing reason.
+7. Any production deployment still requires separate approval for the exact tested commit and Preview URL.
+
+### Current progress tracking
+
+- Latest working-branch code commit: `fcf46965639533d92d09edbef3694c4030a79483`.
+- CI run #983: queued at checkpoint; not yet passed.
+- Latest production deployment remains `dpl_5w7uMTVXsZFp3oh76vyJrfhwhU61` — READY, commit `1f4309e3200ef691d45269a211a8b88a883149fc`.
+- Production remains unchanged; dark-theme correction is not live until separately approved and deployed.
