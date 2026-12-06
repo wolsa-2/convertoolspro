@@ -2776,3 +2776,53 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 3. Obtain the full Search Console Page Indexing export to map each of the 16 reported URLs to its exact reason; fix only confirmed causes.
 4. Have the owner complete the SEO Rank Fixer site profile, save the seven fixed AI visibility prompts, and import Google/Bing AI performance exports. Until then, report GEO/AEO measurement as unavailable rather than inferred.
 5. Keep production unchanged until explicit approval of a named release commit and Preview URL.
+
+## 73. Approved production deployment and post-release verification — 2026-12-06
+
+### Release approval and deployment
+
+- The owner explicitly approved deployment to the final production website on 2026-12-06.
+- Released branch: `seo/unified-five-layer-architecture`.
+- Released commit: `66d71c95fafc1b2c92629ffc91d28e7d081c7cc9` — `docs: record GEO baseline and indexing priorities`.
+- Vercel production deployment: `dpl_8WQQQpT7fZekhevFpMFy1aBut4mu`.
+- Deployment state: `READY`; Vercel build completed successfully.
+- Production alias `photosize.vercel.app` was read back and confirmed to map to this exact deployment ID. The alias update timestamp matches the deployment completion.
+- The build log for this deployment confirms TypeScript lint, page-registry validation (18 registered routes: six tools, four articles and six static/legal/home routes), negative validation fixture, Vite build, social asset generation and SEO prerendering completed. The generated sitemap contains 17 URLs.
+- The deployment includes the committed application changes from the implementation history, including the six-tool design, SEO registry/prerender architecture, internal links to the JPG/PNG/WebP guide, and the final `public/llms.txt`, `robots.txt` and sitemap content present at this commit.
+- GitHub Actions run #978 (run ID `47560788886`) was cancelled; do not report it as passed. The Vercel production build itself succeeded independently.
+
+### Post-release checks performed
+
+- Production alias points to the exact released deployment.
+- Vercel deployment reports `READY` with no alias error.
+- Vercel runtime-error query for the last 24 hours returned no runtime errors.
+- Production deployment runtime-log query for the last 30 minutes returned no error/fatal log entries.
+- The current branch was re-read from GitHub; its HEAD at this checkpoint is the released commit above.
+- Repository source for `public/llms.txt`, `public/robots.txt` and `public/sitemap.xml` was inspected. The sitemap source contains 17 canonical production URLs: homepage, blog index, four articles, six tools and five static/legal pages. Robots points to the production sitemap. llms.txt documents the six tools and four guides with tool-specific capability and limitation notes.
+
+### Verification limitations — do not mark as passed
+
+- An independent live HTTP crawl of the homepage, all 17 sitemap URLs, robots.txt, sitemap.xml and llms.txt could not be completed in this session because Firecrawl's connected-app daily MCP credits were exhausted until its stated reset time.
+- Connected Browser tab inspection was unavailable because the originating browser extension context was not present.
+- Therefore this checkpoint confirms Vercel deployment/alias/build and runtime-log status, but does not independently confirm live page response codes, rendered metadata, canonical tags, JSON-LD, internal-link destinations or tool interactions after deployment.
+- No claim is made that all 17 URLs are indexed by Google. The supplied Search Console CSVs did not identify the individual URL status for all 17 pages.
+
+### Next exact actions
+
+1. When live-crawl access is available, fetch the production homepage, `/robots.txt`, `/sitemap.xml` and `/llms.txt` with a fresh request; confirm status, content type and final URL.
+2. Fetch all 17 sitemap URLs and record HTTP status, title, meta description, H1, canonical, robots directives and JSON-LD parse result.
+3. Check every internal same-origin link destination and redirects; preserve existing legacy redirects and 404 behaviour.
+4. Run browser/device interaction tests for all six tools: file selection, processing, validation/error states, output preview and download; include touch cropper interaction and mobile navigation.
+5. Obtain the complete Search Console Page Indexing export and map each sitemap URL to its exact indexing reason. Do not treat sitemap discovery as indexing.
+6. Update this roadmap with the evidence and any confirmed defects. Do not change code or redeploy solely to make a test green; diagnose the root cause first.
+7. The production release has already been explicitly approved and deployed. Any subsequent production deployment still requires a separate approval for the exact new release commit.
+
+### Current progress tracking
+
+- Current phase: post-release production verification; Phase 3 content claims were audited in Section 71 and GEO/indexing baseline was recorded in Section 72.
+- Last completed task: production deployment and alias confirmation for commit `66d71c95`.
+- Latest branch HEAD at checkpoint: `66d71c95fafc1b2c92629ffc91d28e7d081c7cc9`.
+- Latest production deployment: `dpl_8WQQQpT7fZekhevFpMFy1aBut4mu` — READY.
+- Latest GitHub Actions run: #978 — cancelled; Vercel production build — successful.
+- Failed/blocked checks: independent live crawl and interactive browser session unavailable; not marked as passed.
+- Production status: deployed with explicit approval; no further production change performed.
