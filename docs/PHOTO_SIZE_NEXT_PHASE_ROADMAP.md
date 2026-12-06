@@ -3097,3 +3097,48 @@ This confirms the generated files are an intentional build artifact, not checked
 ### Next exact action
 
 Continue read-only verification of the deployment build output and production HTTP responses. If no reliable live HTTP/browser runtime channel is available, keep those items explicitly unverified rather than inferring them from source. No design, app code, metadata, assets, consent logic or production deployment changes are authorised.
+
+
+---
+
+## 78. Production commit CI evidence and live-verification blocker — 2026-12-06
+
+### CI evidence for exact production commit
+
+GitHub Actions workflow run for production commit `87d6f7493da581725eff924a6bac56a5fd824816`:
+- Workflow: Quality Checks
+- Run: #993
+- Run ID: `47647870906`
+- Overall conclusion: success
+- Job: TypeScript and production build — success
+- Successful steps included dependency security audit, TypeScript type check, production build, browser smoke tests for image/PDF/QR flows, and Lighthouse mobile audit against the built preview.
+
+This is evidence that the repository's configured CI checks passed for the production source commit. It is not a substitute for live production browser/network verification after deployment.
+
+### Live-verification attempts
+
+- Attempted direct web retrieval of `/robots.txt`, `/sitemap.xml`, `/favicon-v2.svg?v=3`, and `/.well-known/security.txt`; the web inspection channel reported these URLs inaccessible.
+- Attempted connected-browser tab discovery; the Browser connector reported that the originating browser context is unavailable. No browser session was inspected.
+- Attempted Vercel deployment file-tree retrieval for the production deployment; Vercel returned 404 “File tree not found” for this deployment. No generated build files or response headers were retrieved through that route.
+- These are tooling/access limitations, not evidence that the live endpoints are broken or absent.
+
+### Current evidence state
+
+| Area | Evidence |
+|---|---|
+| Exact production source commit | Confirmed by Vercel deployment metadata |
+| Production source code and SEO configuration | Inspected at exact commit |
+| CI build and configured smoke tests | Passed on exact commit |
+| GTM/GA4 consent-gated implementation | Confirmed in source; runtime tag firing unverified |
+| JSON-LD schema generation | Confirmed in production build script |
+| Generated PNG/ICO favicons | Build generation confirmed; deployed HTTP response unverified |
+| robots.txt and sitemap.xml source | Confirmed; live HTTP response unverified |
+| Live response security headers | Not verified |
+| Browser accept/reject network behaviour | Not verified |
+
+### Disposition and next action
+
+- No application source, website settings, analytics, consent state, DNS or deployment was changed.
+- No Preview or production deployment was created.
+- Production remains read-only.
+- Next useful step requires a usable connected browser session or reliable HTTP response/headers access. Until then, do not label unverified live endpoints as failures and do not make speculative production changes.
