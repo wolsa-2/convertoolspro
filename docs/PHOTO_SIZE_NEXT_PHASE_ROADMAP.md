@@ -2910,3 +2910,22 @@ These are single-run CI lab measurements, not CrUX/field data or a guarantee of 
 - HTTP check: 17/17 sitemap URLs returned 200; canonical host preserved.
 - Dark-theme rendered visual acceptance: **pending** (no controlled browser session).
 - Production remains on the previously approved deployment; no new production release has been made.
+
+
+---
+
+## 76. Visual regression correction — deep-blue theme
+
+**Code commit:** `0ee51e5e27cd70709403b9cf9ceb122f1502cb3e`
+
+Root cause confirmed from source:
+- The new-visitor bootstrap and React state both enabled dark mode by default.
+- Existing dark-mode CSS then forced near-black/charcoal surfaces (`#111113`, `#1c1c1e`), while later editorial CSS also introduced cream/coral styles on non-home routes.
+- Homepage and related-tool cards retained hard-coded grey backgrounds, borders and dark text, causing inconsistent visual treatment.
+
+Correction made on the working branch:
+- Added a final, scoped dark-theme override using PhotoSize's intended deep navy foundation (`#0B1220` / `#0F172A`), blue primary actions (`#2563EB`) and cyan accent (`#06B6D4`).
+- Unified navigation, footer, tool cards, related tools, tool workspaces, blog/editorial surfaces and FAQ surfaces in dark mode.
+- Improved text and border contrast and removed the forced charcoal appearance without changing logo, routes, SEO metadata or image-processing logic.
+
+**Acceptance status:** source change committed; CI and a fresh Preview must pass before visual acceptance. Rendered screenshots and manual interaction review remain pending. Production is unchanged and this correction is not approved for production deployment.
