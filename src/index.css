@@ -1516,3 +1516,40 @@ html.dark .ps-editorial-theme > footer button:hover {
   color: #22D3EE !important;
 }
 html.dark .faq-item h3::before { color: #22D3EE !important; }
+
+
+/* Deep-blue contrast pass: catch legacy hard-coded utility surfaces and typography. */
+html.dark #app-root > .min-h-screen main [class*="bg-white"],
+html.dark #app-root > .min-h-screen main [class*="bg-slate-50"],
+html.dark #app-root > .min-h-screen main [class*="bg-[#F3F4F6]"],
+html.dark #app-root > .min-h-screen main [class*="bg-[#ECEFF3]"],
+html.dark #app-root > .min-h-screen main [class*="bg-[#FAF8F5]"] {
+  background-color: #111F36 !important;
+  border-color: #294363 !important;
+}
+html.dark #app-root > .min-h-screen main [class*="text-slate-950"],
+html.dark #app-root > .min-h-screen main [class*="text-slate-900"],
+html.dark #app-root > .min-h-screen main [class*="text-[#1A1A3A]"],
+html.dark #app-root > .min-h-screen main [class*="text-[#20242B]"],
+html.dark #app-root > .min-h-screen main [class*="text-[#1D1D1F]"] {
+  color: #F1F7FF !important;
+}
+html.dark #app-root > .min-h-screen main [class*="text-slate-700"],
+html.dark #app-root > .min-h-screen main [class*="text-slate-600"],
+html.dark #app-root > .min-h-screen main [class*="text-slate-500"] {
+  color: #A9BCD5 !important;
+}
+html.dark #app-root > .min-h-screen main .photosize-tool-page div[class*="border-2"][class*="rounded-3xl"],
+html.dark #app-root > .min-h-screen main .photosize-tool-page div[class*="bg-[#F3F4F6]"] {
+  background: #111F36 !important;
+  border-color: #294363 !important;
+  box-shadow: 0 8px 24px rgb(2 8 23 / 22%) !important;
+}
+html.dark #app-root > .min-h-screen main .photosize-tool-page div[class*="bg-[#F3F4F6]"] a,
+html.dark #app-root > .min-h-screen main .photosize-tool-page div[class*="bg-[#F3F4F6]"] h2,
+html.dark #app-root > .min-h-screen main .photosize-tool-page div[class*="bg-[#F3F4F6]"] h3 {
+  color: #F1F7FF !important;
+}
+html.dark #app-root > .min-h-screen main section[class*="rounded-3xl"] {
+  border-color: #294363 !important;
+}
