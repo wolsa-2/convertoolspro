@@ -2955,3 +2955,86 @@ Findings in that branch snapshot:
 ### Next exact action
 
 Identify the exact commit currently serving the production alias, then compare that commit's `index.html`, robots/sitemap assets, favicon assets and `vercel.json` with the live response. Re-run endpoint/header checks when a reliable live-fetch method is available. Only then classify each Outrun finding as confirmed defect, already satisfied, checker false positive, or not verifiable. Production remains read-only.
+
+
+---
+
+## 76. Production deployment source matched — GTM and SEO asset audit — 2026-12-06
+
+### Production deployment identity — confirmed
+
+Read-only Vercel lookup of the canonical production alias `photosize.vercel.app` returned:
+- Deployment ID: `dpl_CLUNo8bi1LCSkRvosabDnKeJsUV1`
+- Deployment state: `READY`
+- Target: `production`
+- Aliases include `photosize.vercel.app` and `max.photosize.com`
+- Project: `photosize`
+- Git branch: `photosize/production-baseline-safe-work`
+- Exact source commit: `87d6f7493da581725eff924a6bac56a5fd824816`
+- Commit message: `feat: add consent-gated Google Tag Manager container`
+
+The safe-work branch head at this checkpoint is `c094c8ba70b2dfc2de5ac63b4177e2b012173d2d`. GitHub comparison confirms it is two commits ahead of the production SHA and that the only changed file across those two commits is this roadmap document. Therefore, the inspected application source files on the safe-work branch match the production deployment source for this comparison.
+
+### Exact production source files inspected
+
+At production commit `87d6f7493da581725eff924a6bac56a5fd824816`, inspected:
+- `index.html`
+- `src/App.tsx`
+- `src/main.tsx`
+- `public/robots.txt`
+- `public/sitemap.xml`
+- `public/favicon-v2.svg`
+- `public/site.webmanifest`
+- `vercel.json`
+
+### Analytics and consent implementation — source-confirmed
+
+- The production `index.html` does not contain a static GTM bootstrap snippet. GTM is injected dynamically by the React application after the stored cookie consent value equals `accepted`.
+- The consent-gated effect initializes/reuses `dataLayer`, defines `gtag`, sends the `js` event and configures the existing GA4 measurement ID `G-E5M3FZVL7Q` and Google Ads ID `AW-16905142948`.
+- It dynamically loads `gtag.js` and then injects the GTM container script for `GTM-M3FC46CS`, adding the standard `gtm.start` timestamp and `gtm.js` event to the shared data layer.
+- This confirms the implementation exists in the exact production source and is gated by the app's stored consent state. It does not prove a live browser session actually fired the tags or that every consent edge case works; that requires browser runtime/network testing.
+- No analytics code was changed in this checkpoint.
+
+### SEO, sitemap, favicon and security source findings
+
+- `index.html` has `lang="en"`, `index, follow`, canonical `https://photosize.vercel.app/`, title, description, hreflang x-default, Open Graph and Twitter metadata.
+- The icon link points to `/favicon-v2.svg?v=3`, and that exact file exists at the production SHA.
+- `site.webmanifest` exists and references the same SVG icon. It does not declare a PNG/ICO raster icon in the inspected source.
+- `public/robots.txt` allows all paths for the general `User-agent: *` and points to `https://photosize.vercel.app/sitemap.xml`. No explicit named AI crawler groups are declared. This is not evidence that AI crawlers are blocked.
+- `public/sitemap.xml` contains 17 canonical URLs: homepage, blog index, four blog articles, six tool routes, and five informational/legal routes. All listed URLs use the canonical non-www host. Their source lastmod values are 2026-12-02.
+- `vercel.json` defines homepage no-store/no-cache, long-lived immutable caching for selected static assets, and X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy headers.
+- No CSP directive is defined in the inspected `vercel.json`. Do not enforce CSP until all runtime dependencies and report-only testing are assessed.
+- `public/favicon.ico` was not found at the inspected path. The manifest and page currently use the SVG favicon.
+- The attempted exact paths `src/components/CookieConsent.tsx` and `src/seo/structuredData.ts` do not exist at this commit; no conclusions about schema should be drawn from those path misses.
+
+### Live-response boundary
+
+- The live homepage was readable and its visible content matches the current six-tool product positioning.
+- The web inspection service could not retrieve live `/robots.txt` or `/sitemap.xml`; therefore this checkpoint verifies their contents in the exact production source commit, not their live HTTP status, MIME type, caching, or edge response.
+- No direct live response-header capture or browser network trace was available. Do not claim HSTS, CSP, cache headers, or successful tag firing as runtime-verified.
+- Firecrawl remains unavailable due to the connected account's insufficient credits; do not retry it as part of this audit.
+
+### Classification and next actions
+
+| Finding | Current classification | Next action |
+|---|---|---|
+| Production commit identity | Confirmed | Use `87d6f749...` as source-of-truth baseline |
+| GTM container code | Present and consent-gated in source | Browser network test after consent acceptance/rejection |
+| Robots policy | Source-confirmed; generic allow-all | Decide whether explicit crawler groups add real value |
+| Sitemap | 17 URLs in source | Verify live HTTP response and compare all routes with indexability |
+| Canonical host | Canonical metadata and sitemap use photosize.vercel.app | Live redirect/host response test still needed |
+| SVG favicon | Referenced asset exists | Optional raster derivative only if justified; preserve approved logo |
+| CSP | Not present in inspected Vercel headers config | Inventory dependencies; test report-only before any enforcement |
+| security.txt | Not verified in this source pass | Defer until valid security contact is supplied |
+| Runtime headers and tag firing | Not verified | Obtain browser/network or reliable HTTP evidence |
+
+### Scope and release safeguards
+
+- This was a read-only source and deployment audit.
+- No application source, website settings, consent configuration, analytics IDs, assets, DNS, or deployment were changed.
+- No Preview deployment was created.
+- Production remains untouched. User's instruction not to change the live website remains in force.
+
+### Next exact action
+
+Perform a read-only browser/runtime verification of consent accept/reject behaviour and GTM/GA4 network requests, plus a reliable HTTP response check for robots.txt, sitemap.xml, favicon and security headers. Record observed requests/status/headers only; do not alter production. Any proposed code fix must first be isolated to a Preview and separately approved before production release.
