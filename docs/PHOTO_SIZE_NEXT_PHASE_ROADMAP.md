@@ -2910,3 +2910,48 @@ These scores are dated snapshots and must be re-run after verified changes. The 
 - Implementation: not started; no changes to the website.
 - Next action: inspect the exact current production source/response for JSON-LD, robots.txt, favicon, CSP/security headers, sitemap and cache behaviour. Record pass/fail with evidence before proposing any fix.
 - Production status: unchanged; user explicitly requested no website changes.
+
+
+---
+
+## 75. Read-only production SEO audit — first evidence checkpoint — 2026-12-06
+
+### Live production page observation
+
+- Opened the live canonical homepage at https://photosize.vercel.app/.
+- Search-readable page content includes the six tools, a concise value proposition, browser-processing explanation, limits guidance, everyday-use descriptions, three FAQs and footer links to the blog/about/contact/privacy/terms/disclaimer pages.
+- The live homepage says selected image files are processed locally in the browser and are not intentionally uploaded to PhotoSize application servers; analytics and advertising are described as separate services.
+- This confirms the current homepage's visible text and link inventory only. It does not independently verify the underlying runtime network behaviour, consent gating, GTM firing, or every page's rendered DOM.
+
+### Repository source inspection — baseline branch only
+
+Inspected these files on `photosize/production-baseline-safe-work`:
+- `index.html`
+- `public/robots.txt`
+- `public/favicon.svg`
+- `vercel.json`
+
+Findings in that branch snapshot:
+- `public/robots.txt` contains a general `User-agent: *`, `Allow: /`, and the canonical sitemap URL. It has no explicit named AI crawler groups. This alone does not mean AI crawlers are blocked.
+- `index.html` declares `index, follow`, a canonical homepage URL, title and description, Open Graph/Twitter metadata, and an SVG favicon reference.
+- The inspected branch contains `public/favicon.svg`; `public/favicon.ico` was not found at that path.
+- `vercel.json` sets HTML homepage response to no-store/no-cache, long-lived immutable caching for selected static asset extensions, and X-Content-Type-Options, X-Frame-Options, Referrer-Policy and Permissions-Policy headers.
+- No Content-Security-Policy or security.txt definition was found in the inspected files.
+- These are findings about the inspected baseline branch snapshot, not proof that every file exactly matches the currently live production deployment. The branch's index.html snapshot does not include the later reported GTM addition, so do not treat it as the authoritative live HTML for analytics verification.
+
+### Verification limitations
+
+- Firecrawl live scrape was unavailable because the connected account had insufficient credits; the request did not run and was not retried.
+- The web inspection service could read the homepage but could not retrieve robots.txt, sitemap.xml or /.well-known/security.txt. Their live HTTP status and response headers therefore remain unverified in this checkpoint.
+- No conclusion is recorded about live CSP/HSTS/cache headers, current live favicon response, sitemap URL count, security.txt availability, or live GTM/GA4 execution.
+- Do not implement fixes based solely on the baseline branch snapshot until the exact production deployment source is matched.
+
+### Disposition
+
+- No source code or website settings were changed.
+- No Preview was created and no deployment was triggered.
+- The approved production design, tool functionality, analytics and consent configuration remain untouched.
+
+### Next exact action
+
+Identify the exact commit currently serving the production alias, then compare that commit's `index.html`, robots/sitemap assets, favicon assets and `vercel.json` with the live response. Re-run endpoint/header checks when a reliable live-fetch method is available. Only then classify each Outrun finding as confirmed defect, already satisfied, checker false positive, or not verifiable. Production remains read-only.
