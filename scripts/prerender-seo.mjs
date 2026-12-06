@@ -81,6 +81,22 @@ function writeRoute(route, meta, body, schema) {
     if (!fs.existsSync(imageFile)) throw new Error('Missing generated OG image for ' + route + ': ' + image);
   }
   let html = template.replace(new RegExp('<title>[^<]*</title>', 'i'), '<title>' + esc(meta.title) + '</title>');
+  // Geordy AI references are homepage-only. This file is the shared prerender
+  // template, so never add the fixed index.* URLs to inner pages.
+  if (route === '/') {
+    const geordyTags = [
+      '<meta name="geordy-site-verification" content="gsv_omJbzfQNSNCKQqmv9hsoLygWqNZO-R6P" />',
+      '<link rel="alternate" type="application/yaml" href="https://files.geordy.ai/photosize.vercel.app/index.yaml" title="YAML" data-ai="true" />',
+      '<link rel="alternate" type="text/markdown" href="https://files.geordy.ai/photosize.vercel.app/index.md" title="Markdown" data-ai="true" />',
+      '<link rel="llms" type="text/plain" href="https://files.geordy.ai/photosize.vercel.app/llms.txt" title="LLMs.txt" data-ai="true" data-purpose="llm-policy" />',
+      '<link rel="alternate" type="application/ld+json" href="https://files.geordy.ai/photosize.vercel.app/index.schema.json" title="Schema" data-ai="true" />',
+      '<link rel="alternate" type="application/rss+xml" href="https://files.geordy.ai/photosize.vercel.app/index.xml" title="RSS" data-ai="true" />',
+      '<link rel="alternate" type="application/json" href="https://files.geordy.ai/photosize.vercel.app/index.manifest.json" title="Manifest" data-ai="true" />',
+      '<link rel="alternate" type="text/plain" href="https://files.geordy.ai/photosize.vercel.app/humans.txt" title="Humans.txt" data-ai="true" />',
+      '<link rel="alternate" type="application/json" href="https://files.geordy.ai/photosize.vercel.app/index.og.json" title="Open Graph" data-ai="true" />',
+    ].join(newline);
+    html = html.replace('</head>', '  <!-- Geordy AI homepage references -->' + newline + '  ' + geordyTags + newline + '</head>');
+  }
   html = setMeta(html, 'name="description"', { name: 'description', content: meta.description });
   html = setMeta(html, 'name="robots"', { name: 'robots', content: 'index, follow' });
   html = setMeta(html, 'property="og:type"', { property: 'og:type', content: meta.type || 'website' });
