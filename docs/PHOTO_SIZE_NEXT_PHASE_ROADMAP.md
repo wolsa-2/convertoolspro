@@ -3142,3 +3142,24 @@ This is evidence that the repository's configured CI checks passed for the produ
 - No Preview or production deployment was created.
 - Production remains read-only.
 - Next useful step requires a usable connected browser session or reliable HTTP response/headers access. Until then, do not label unverified live endpoints as failures and do not make speculative production changes.
+
+
+---
+
+## 79. Visual-lock recovery checkpoint — 2026-12-07
+
+**Authoritative visual baseline:** commit `bdb4411c1c26d9d8c1195492ed8dd7b99ab5fc5e` (`Use valid homepage prerender shell semantics`). This is the selected 6 December light/off-white deployment. Keep its homepage composition, logo, typography, tool-card treatment, spacing, colours, navigation and responsive appearance unchanged unless the user explicitly approves a visual change.
+
+**Isolated Preview branch:** `photosize/visual-lock-preview-dec-07`, created directly from the visual baseline commit. Production aliases and deployment settings have not been changed.
+
+**Technical architecture:** the baseline commit is a descendant of `2be4eb746b7639824c8a15146e3912336afb916d`, the recorded five-layer SEO architecture implementation checkpoint. Preserve and continue the technical work from this baseline; do not cherry-pick the dark-theme experiment commits from `photosize/recovery-from-last-production`.
+
+**CI diagnosis on the baseline:** the latest completed Quality Checks run for this commit (run #1005, GitHub run ID `47665850636`) passed dependency audit, TypeScript and production build. Browser smoke tests reported 41 passed and one failed. The failure was a brittle homepage H1 assertion that expected an obsolete CSS class string, while the actual prerendered page contains the same visible H1 text with the current class list. The failed assertion was changed to a semantic H1-content match; no production UI, CSS, tool code or visual asset was changed.
+
+**Current task:** run the full CI suite and inspect the newly generated Vercel Preview from this isolated branch. Validate the homepage at desktop and mobile sizes, all six tool routes and key workflows, SEO metadata/schema, sitemap and legal pages before accepting the Preview.
+
+**Preview status:** pending successful branch deployment and verification. A READY deployment alone is not a visual QA pass.
+
+**Production status:** unchanged; no production deployment, promotion, alias change or rollback is authorized.
+
+**Visual acceptance rule:** compare the Preview with the selected baseline; reject any unintended visual difference. Technical internals may improve only when the rendered design and working user workflows remain intact.
