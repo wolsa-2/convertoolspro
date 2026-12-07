@@ -79,7 +79,7 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
 
 const PrerenderHandoff = () => {
   useLayoutEffect(() => {
-    const appRoot = document.getElementById('app-root');
+    const appRoot = document.getElementById('root');
     const prerender = document.querySelector('[data-seo-prerender="true"]');
     if (appRoot) appRoot.hidden = false;
     prerender?.remove();
