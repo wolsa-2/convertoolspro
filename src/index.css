@@ -1393,3 +1393,46 @@ html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.
 html.dark #app-root > .min-h-screen > main #all-tools > div:first-child h2 {
   color: #F8FAFC !important;
 }
+
+
+/* Homepage dark-theme fix — the React mount point is #root (not #app-root).
+   Scope these rules to the real DOM so the homepage cards receive the intended
+   navy surfaces and readable foreground colors without changing layout. */
+html.dark #root > .min-h-screen > main #all-tools .grid > a {
+  background-color: #1E293B !important;
+  border-color: #475569 !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 8px 22px rgb(2 6 23 / 28%) !important;
+}
+html.dark #root > .min-h-screen > main #all-tools .grid > a h3 {
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > main #all-tools .grid > a > span {
+  background-color: #0F172A !important;
+  border: 1px solid #334155;
+}
+html.dark #root > .min-h-screen > main #all-tools .grid > a:hover {
+  background-color: #26364F !important;
+  border-color: #06B6D4 !important;
+}
+html.dark #root > .min-h-screen > main > .space-y-8 > section.rounded-3xl {
+  background-color: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > main > .space-y-8 > section.rounded-3xl h2,
+html.dark #root > .min-h-screen > main > .space-y-8 > section.rounded-3xl h3 {
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > main > .space-y-8 > section.rounded-3xl p {
+  color: #CBD5E1 !important;
+}
+html.dark #root > .min-h-screen > main #all-tools > div:first-child h2 {
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > main .space-y-8 > section:first-child h1 {
+  color: #F8FAFC !important;
+}
+html.dark #root > .min-h-screen > main .space-y-8 > section:first-child p {
+  color: #CBD5E1 !important;
+}
