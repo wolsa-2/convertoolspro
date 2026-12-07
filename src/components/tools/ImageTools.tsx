@@ -466,7 +466,7 @@ export default function ImageTools({ toolId }: Props) {
         </div>
         <h2 id="photosize-upload-heading" className="text-lg font-bold text-slate-900">{bulk ? 'Upload images to resize' : 'Upload an image to get started'}</h2>
         <p id="photosize-upload-hint" className="mt-1 text-sm text-slate-600">Drag files here or choose them from your device</p>
-        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || loadingFiles} className="mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || loadingFiles} className="photosize-select-image-control mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
           <ImagePlus size={18} className="text-blue-600" />
           {loadingFiles ? 'Loading…' : bulk ? 'Select Images' : 'Select Image'}
         </button>
