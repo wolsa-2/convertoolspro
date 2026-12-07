@@ -1247,20 +1247,22 @@ html.dark .ps-editorial-theme > footer {
   fill: currentColor;
 }
 
-/* Keep upload selection labels readable across every image tool, including mobile browsers. */
+/* Blue upload buttons with high-contrast white labels across all tools. */
 .photosize-tool-page .photosize-select-image-control {
-  background-color: #F1F5F9 !important;
-  border-color: #CBD5E1 !important;
-  color: #1D4ED8 !important;
-  -webkit-text-fill-color: #1D4ED8 !important;
+  background-color: #0066CC !important;
+  border-color: #0066CC !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
 }
-.photosize-tool-page .photosize-select-image-control * {
-  color: #1D4ED8 !important;
-  -webkit-text-fill-color: #1D4ED8 !important;
+.photosize-tool-page .photosize-select-image-control *,
+.photosize-tool-page .photosize-select-image-control svg {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  fill: currentColor;
 }
 .photosize-tool-page .photosize-select-image-control:hover {
-  background-color: #DBEAFE !important;
-  border-color: #93C5FD !important;
+  background-color: #0057B8 !important;
+  border-color: #0057B8 !important;
 }
 
 /* Settings panels: consistent contrast in both color schemes. */
