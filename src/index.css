@@ -1359,3 +1359,37 @@ html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-con
 html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-copy {
   color: #E2E8F0 !important;
 }
+
+
+/* Default-dark homepage contrast and first-paint surface corrections. */
+html.dark #app-root > .min-h-screen > main #all-tools .grid > a {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+  box-shadow: 0 8px 22px rgb(2 6 23 / 24%) !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools .grid > a h3 {
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools .grid > a > span {
+  background: #0F172A !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools .grid > a:hover {
+  background: #26364F !important;
+  border-color: #06B6D4 !important;
+}
+html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white {
+  background: #1E293B !important;
+  border-color: #334155 !important;
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white h2,
+html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white h3 {
+  color: #F8FAFC !important;
+}
+html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white p {
+  color: #CBD5E1 !important;
+}
+html.dark #app-root > .min-h-screen > main #all-tools > div:first-child h2 {
+  color: #F8FAFC !important;
+}
