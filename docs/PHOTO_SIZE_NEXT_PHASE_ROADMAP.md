@@ -1,7 +1,7 @@
 # PhotoSize — Next-Phase Execution Roadmap
 
 **Document status:** Active working plan  
-**Last updated:** 2026-12-06
+**Last updated:** 2026-12-07
 **Repository:** `wolsa-2/convertoolspro`  
 **Working branch:** `seo/unified-five-layer-architecture`  
 **Current branch HEAD at latest implementation checkpoint:** `2be4eb746b7639824c8a15146e3912336afb916d` (implementation; roadmap checkpoint commit follows)
@@ -13,13 +13,12 @@
 
 ## 1. Mission and scope lock
 
-Build a permanent, reusable architecture for all five disciplines across the complete PhotoSize website and every future page:
+Build and maintain PhotoSize around two practical disciplines:
 
-1. **SEO** — crawlability, indexing signals, metadata, canonical URLs, sitemap, internal linking and valid structured data.
-2. **GEO** — clear, useful, attributable information that generative search systems can understand and potentially cite.
-3. **AIO** — consistent and verifiable PhotoSize brand/product identity across the site and machine-readable sources. AIO is a working discipline, not a guaranteed ranking factor.
-4. **AEO** — direct answers, semantic content structure, useful FAQs and only eligible structured data.
-5. **SXO** — fast, accessible, mobile-first experiences that help visitors complete the actual image/PDF task.
+1. **SEO** — crawlability, indexability, keyword research, search intent, metadata, canonical URLs, sitemap, internal linking, content quality, structured data, authority and organic search performance.
+2. **SXO** — fast, accessible, mobile-first experiences that help visitors complete the actual image/PDF task.
+
+**Out of active scope:** GEO, AEO, AIO and dedicated AI Visibility optimization or measurement. Do not create tasks, audits, subscriptions or deliverables for these disciplines unless the owner explicitly changes this decision.
 
 **Applies to:** homepage, all existing tools, blog index, every article, About, Contact, legal pages, future category pages and every future page type.
 
@@ -107,7 +106,7 @@ Remaining exit-gate work:
 
 ## 3. What is not finished
 
-The typed foundation is in place, but the five optimization systems are **not yet fully implemented or accepted site-wide**.
+The typed foundation is in place, but SEO and SXO are **not yet fully implemented or accepted site-wide**.
 
 Outstanding work includes:
 
@@ -121,7 +120,6 @@ Outstanding work includes:
 - Verify brand facts and file-processing/privacy claims against actual tool code and policies.
 - Audit consent/AdSense/GA4 behaviour without weakening existing consent safeguards.
 - Define privacy-safe analytics events and avoid duplicate page views.
-- Establish a repeatable AI visibility baseline; do not claim GEO/AIO success without measurements.
 - Manually review mobile usability and tool task completion.
 - Complete full sitemap, schema, legal, accessibility and regression checks on the latest Preview.
 
@@ -178,7 +176,7 @@ Do not skip ahead. Finish the acceptance criteria of one phase before starting t
 - No invalid JSON-LD or broken internal links.
 - Client/prerender metadata and content order agree.
 
-### Phase 3 — Content quality: GEO + AEO + AIO
+### Phase 3 — SEO content quality and search intent
 
 **Tasks**
 1. Audit every tool page against its real code: supported formats, limits, output, processing method and failure cases.
@@ -233,22 +231,7 @@ Do not skip ahead. Finish the acceptance criteria of one phase before starting t
 - No sensitive file content is collected.
 - Legal pages accurately describe actual integrations and processing.
 
-### Phase 6 — GEO/AIO measurement baseline
-
-**Tasks**
-1. Create a fixed set of real user questions covering PhotoSize brand, each tool, supported formats and common tasks.
-2. Record baseline answers and whether PhotoSize is cited, linked or omitted across selected AI/search surfaces.
-3. Record date, query, platform and evidence for every observation.
-4. Configure available SEO/AI visibility tools only after checking account connection and data access.
-5. Separate measured citations from unverified assumptions.
-6. Repeat the same question set after material content changes.
-
-**Exit criteria**
-- A reproducible baseline exists.
-- Visibility claims are supported by dated observations.
-- No ranking or citation guarantees are made.
-
-### Phase 7 — Full Preview release audit
+### Phase 6 — Full Preview release audit
 
 **Tasks**
 1. Run the complete quality workflow on the latest branch HEAD.
@@ -266,7 +249,7 @@ Do not skip ahead. Finish the acceptance criteria of one phase before starting t
 - No critical or high-severity unresolved issue.
 - User receives the Preview URL and a clear change summary.
 
-### Phase 8 — Production approval gate
+### Phase 7 — Production approval gate
 
 **This phase requires explicit user approval.**
 
@@ -3163,3 +3146,39 @@ This is evidence that the repository's configured CI checks passed for the produ
 **Production status:** unchanged; no production deployment, promotion, alias change or rollback is authorized.
 
 **Visual acceptance rule:** compare the Preview with the selected baseline; reject any unintended visual difference. Technical internals may improve only when the rendered design and working user workflows remain intact.
+
+
+---
+
+## 80. Owner scope decision — SEO-first roadmap — 2026-12-07
+
+The owner has explicitly decided that GEO, AEO, AIO and dedicated AI Visibility work are not part of PhotoSize's roadmap. SEO is the chosen growth strategy.
+
+### Active priorities
+
+1. Technical SEO: crawlability, indexability, status codes, canonical URLs, sitemap, robots rules, rendering, metadata and valid structured data where it supports ordinary search SEO.
+2. Keyword research: identify relevant queries, search intent, geography and realistic opportunities for the six tools and four existing articles.
+3. On-page SEO: unique titles/descriptions, headings, page relevance, useful content, image alt text and contextual internal links.
+4. Content SEO: improve existing tool pages and articles based on verified user intent, factual accuracy and genuine usefulness; create new content only where demand and differentiation justify it.
+5. Off-page SEO: earn relevant, legitimate backlinks and brand mentions without buying spam links or using manipulative schemes.
+6. Search performance: monitor Google Search Console and Bing Webmaster Tools for indexing, queries, impressions, clicks, CTR and positions; diagnose specific page-level issues.
+7. SXO and performance: preserve the approved visual design while improving mobile usability, accessibility, task completion and Core Web Vitals.
+8. Monetization readiness: preserve consent safeguards, analytics, legal disclosures and AdSense compliance.
+9. Preview QA and release control: verify changes on Preview; production deployment still requires explicit user approval.
+
+### Explicitly removed from active scope
+
+- GEO as a separate optimization program.
+- AEO as a separate optimization program.
+- AIO / AI brand-identity optimization as a separate program.
+- AI Visibility prompt tracking, AI citation scoring, AI answer-engine benchmarking and paid AI visibility subscriptions.
+- Any future roadmap task whose primary purpose is to improve or measure AI-answer recommendations rather than ordinary search SEO.
+
+### Boundary rules
+
+- Historical GEO/AEO/AI Visibility reports and measurements in Sections 53 and 72–74 remain as historical records only. They are not pending work and must not be resumed as next steps.
+- Existing files such as `llms.txt` are not to be deleted merely because this scope changed. No extra maintenance or AI-specific expansion is required for them.
+- Keep ordinary SEO elements such as crawl access, accurate structured data, useful FAQs, clear answers and factual brand information when they independently serve users or conventional search SEO. Do not label or prioritize them as GEO/AEO work.
+- Do not change the approved visual design, existing tool functionality, URLs, analytics, consent or production deployment as part of this roadmap scope update.
+
+**Current strategic direction: SEO-first. The next task must be selected from the active SEO/SXO priorities above, not from historical GEO/AEO/AI Visibility notes.**
