@@ -292,7 +292,7 @@ test('prerendered routes keep canonical, hreflang, Open Graph URL and image prel
   }
 
   const homeHtml = await readFile(path.join(root, 'index.html'), 'utf8');
-  expect(homeHtml).toMatch(/<h1\\b[^>]*>\\s*The Right Size\\. Every Time\\.\\s*<\\/h1>/);
+  expect(homeHtml).toMatch(/<h1\b[^>]*>\s*The Right Size\. Every Time\.\s*<\/h1>/);
   expect(homeHtml).not.toContain('href="/photosize-brand-hero.svg"');
   expect(homeHtml).toContain('<meta property="og:image:width" content="1277" />');
   expect(homeHtml).toContain('<meta property="og:image:height" content="630" />');
