@@ -56,24 +56,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 button:disabled { cursor: not-allowed; }
 img { max-width: 100%; height: auto; }
 main { min-height: 60vh; }
-#app-root > .min-h-screen { background: var(--ps-background) !important; color: var(--ps-text); }
+#root > .min-h-screen { background: var(--ps-background) !important; color: var(--ps-text); }
 
 /* Shared site frame and navigation */
-#app-root > .min-h-screen > nav {
+#root > .min-h-screen > nav {
   background: rgb(255 255 255 / 88%) !important;
   border-color: var(--ps-border) !important;
   -webkit-backdrop-filter: saturate(180%) blur(18px);
   backdrop-filter: saturate(180%) blur(18px);
 }
-#app-root > .min-h-screen > nav > div > div { height: 64px !important; }
-#app-root > .min-h-screen > nav .w-12.h-12 {
+#root > .min-h-screen > nav > div > div { height: 64px !important; }
+#root > .min-h-screen > nav .w-12.h-12 {
   width: 36px;
   height: 36px;
   border-radius: 11px;
   box-shadow: none;
 }
-#app-root > .min-h-screen > nav .text-2xl { font-size: 20px; font-weight: 700; color: var(--ps-text) !important; }
-#app-root > .min-h-screen > nav button { border-radius: 999px; }
+#root > .min-h-screen > nav .text-2xl { font-size: 20px; font-weight: 700; color: var(--ps-text) !important; }
+#root > .min-h-screen > nav button { border-radius: 999px; }
 .ps-mega-bar {
   top: 64px !important;
   background: rgb(255 255 255 / 94%) !important;
@@ -84,12 +84,12 @@ main { min-height: 60vh; }
 }
 .ps-mega-bar > div { max-width: var(--ps-container); min-height: 48px; }
 .ps-mega-bar button { border-radius: 999px; }
-#app-root > .min-h-screen > main {
+#root > .min-h-screen > main {
   max-width: var(--ps-container) !important;
   padding-top: 48px;
   padding-bottom: 64px;
 }
-#app-root > .min-h-screen > footer { border-color: var(--ps-border) !important; }
+#root > .min-h-screen > footer { border-color: var(--ps-border) !important; }
 
 /* Minimalist homepage */
 .ps-hero {
@@ -200,10 +200,10 @@ main .prose blockquote {
 .animate-marquee-right { animation: marquee-right linear infinite; }
 
 @media (max-width: 767px) {
-  #app-root > .min-h-screen > main { padding-top: 28px; padding-bottom: 40px; }
-  #app-root > .min-h-screen > nav > div > div { height: 60px !important; }
+  #root > .min-h-screen > main { padding-top: 28px; padding-bottom: 40px; }
+  #root > .min-h-screen > nav > div > div { height: 60px !important; }
   .ps-mega-bar { top: 60px !important; }
-  #app-root > .min-h-screen > nav .text-2xl { font-size: 18px; }
+  #root > .min-h-screen > nav .text-2xl { font-size: 18px; }
   .ps-hero { border-radius: 18px !important; }
   .ps-hero > div.relative { padding: 2rem 1.25rem !important; }
   .ps-hero h1 { font-size: clamp(2.25rem, 10vw, 3.1rem) !important; }
@@ -223,8 +223,8 @@ main .prose blockquote {
 
 /* Dark mode remains available; light mode is the default. */
 .dark { color-scheme: dark; }
-.dark body, .dark #app-root > .min-h-screen { background: #111113 !important; color: #f5f5f7; }
-.dark #app-root > .min-h-screen > nav,
+.dark body, .dark #root > .min-h-screen { background: #111113 !important; color: #f5f5f7; }
+.dark #root > .min-h-screen > nav,
 .dark .ps-mega-bar { background: rgb(28 28 30 / 92%) !important; border-color: #343438 !important; }
 .dark .ps-hero,
 .dark #all-tools .grid > button,
@@ -245,7 +245,7 @@ main .prose blockquote {
 .dark .faq-item h3 { color: #f5f5f7; }
 
 /* Keep the mobile drawer aligned with the compact navigation height. */
-#app-root > .min-h-screen > div[class*='fixed'][class*='top-20'] { top: 60px !important; }
+#root > .min-h-screen > div[class*='fixed'][class*='top-20'] { top: 60px !important; }
 
 /* Unify legacy utility colors with the PhotoSize blue-and-neutral palette. */
 .bg-indigo-600, .bg-blue-600 { background-color: var(--ps-primary) !important; }
@@ -496,23 +496,23 @@ main .prose blockquote {
 }
 .dark body,
 .dark #root,
-.dark #app-root > .min-h-screen {
+.dark #root > .min-h-screen {
   background: #0F172A !important;
   color: #F8FAFC !important;
 }
-.dark #app-root > .min-h-screen > nav,
-.dark #app-root > .min-h-screen .ps-mega-bar {
+.dark #root > .min-h-screen > nav,
+.dark #root > .min-h-screen .ps-mega-bar {
   background: rgb(15 23 42 / 92%) !important;
   border-color: #334155 !important;
   color: #F8FAFC !important;
   -webkit-backdrop-filter: saturate(150%) blur(18px);
   backdrop-filter: saturate(150%) blur(18px);
 }
-.dark #app-root > .min-h-screen > nav .text-2xl,
-.dark #app-root > .min-h-screen > nav .text-\[\#20242B\],
-.dark #app-root > .min-h-screen > nav .text-slate-800,
-.dark #app-root > .min-h-screen > nav .text-slate-700,
-.dark #app-root > .min-h-screen > nav .text-slate-600,
+.dark #root > .min-h-screen > nav .text-2xl,
+.dark #root > .min-h-screen > nav .text-\[\#20242B\],
+.dark #root > .min-h-screen > nav .text-slate-800,
+.dark #root > .min-h-screen > nav .text-slate-700,
+.dark #root > .min-h-screen > nav .text-slate-600,
 .dark .ps-mega-bar button {
   color: #F8FAFC !important;
 }
@@ -521,7 +521,7 @@ main .prose blockquote {
   color: #06B6D4 !important;
   background: rgb(6 182 212 / 12%) !important;
 }
-.dark #app-root > .min-h-screen > main { color: #F8FAFC; }
+.dark #root > .min-h-screen > main { color: #F8FAFC; }
 .dark .ps-hero,
 .dark #all-tools .grid > button,
 .dark #all-tools > div:nth-of-type(3),
@@ -651,21 +651,21 @@ main .prose blockquote {
   color: #F8FAFC !important;
 }
 .dark .ps-editorial-theme > footer,
-.dark #app-root > .min-h-screen > footer {
+.dark #root > .min-h-screen > footer {
   background: #0B1220 !important;
   color: #CBD5E1 !important;
   border-color: #334155 !important;
 }
 .dark .ps-editorial-theme > footer h2,
 .dark .ps-editorial-theme > footer h4,
-.dark #app-root > .min-h-screen > footer h2,
-.dark #app-root > .min-h-screen > footer h4 {
+.dark #root > .min-h-screen > footer h2,
+.dark #root > .min-h-screen > footer h4 {
   color: #FFFFFF !important;
 }
 .dark .ps-editorial-theme > footer a,
-.dark #app-root > .min-h-screen > footer a { color: #CBD5E1 !important; }
+.dark #root > .min-h-screen > footer a { color: #CBD5E1 !important; }
 .dark .ps-editorial-theme > footer a:hover,
-.dark #app-root > .min-h-screen > footer a:hover { color: #06B6D4 !important; }
+.dark #root > .min-h-screen > footer a:hover { color: #06B6D4 !important; }
 .dark .ps-editorial-theme .photosize-tool-page .tool-container {
   background: #1E293B !important;
   border-color: #06B6D4 !important;
@@ -700,14 +700,14 @@ main .prose blockquote {
   background: #1E293B !important;
   border-color: #334155 !important;
 }
-.dark #app-root > .min-h-screen > footer { border-top-color: #334155 !important; }
+.dark #root > .min-h-screen > footer { border-top-color: #334155 !important; }
 .dark #root .shadow-blue-600\/20,
 .dark #root .shadow-indigo-100 { --tw-shadow-color: rgb(37 99 235 / 20%) !important; }
 .dark :focus-visible { outline-color: rgb(6 182 212 / 65%) !important; }
 
 @media (max-width: 767px) {
-  .dark #app-root > .min-h-screen > nav { background: rgb(15 23 42 / 96%) !important; }
-  .dark #app-root > .min-h-screen > div[id="mobile-navigation"] {
+  .dark #root > .min-h-screen > nav { background: rgb(15 23 42 / 96%) !important; }
+  .dark #root > .min-h-screen > div[id="mobile-navigation"] {
     background: #0F172A !important;
     border-color: #334155 !important;
   }
@@ -730,86 +730,86 @@ main .prose blockquote {
 html.dark,
 html.dark body,
 html.dark #root,
-html.dark #app-root > .min-h-screen,
-html.dark #app-root > .min-h-screen > main,
-html.dark #app-root > .min-h-screen > .ps-editorial-theme {
+html.dark #root > .min-h-screen,
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > .ps-editorial-theme {
   background: #0F172A !important;
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > nav,
-html.dark #app-root > .min-h-screen .ps-mega-bar {
+html.dark #root > .min-h-screen > nav,
+html.dark #root > .min-h-screen .ps-mega-bar {
   background: rgb(15 23 42 / 96%) !important;
   color: #F8FAFC !important;
   border-color: #334155 !important;
 }
-html.dark #app-root > .min-h-screen > nav *,
-html.dark #app-root > .min-h-screen .ps-mega-bar button {
+html.dark #root > .min-h-screen > nav *,
+html.dark #root > .min-h-screen .ps-mega-bar button {
   color: #F8FAFC;
 }
-html.dark #app-root > .min-h-screen > nav a:hover,
-html.dark #app-root > .min-h-screen > nav button:hover,
-html.dark #app-root > .min-h-screen .ps-mega-bar button:hover,
-html.dark #app-root > .min-h-screen .ps-mega-bar button[aria-expanded="true"] {
+html.dark #root > .min-h-screen > nav a:hover,
+html.dark #root > .min-h-screen > nav button:hover,
+html.dark #root > .min-h-screen .ps-mega-bar button:hover,
+html.dark #root > .min-h-screen .ps-mega-bar button[aria-expanded="true"] {
   color: #06B6D4 !important;
 }
-html.dark #app-root > .min-h-screen > main h1,
-html.dark #app-root > .min-h-screen > main h2,
-html.dark #app-root > .min-h-screen > main h3,
-html.dark #app-root > .min-h-screen > main h4,
-html.dark #app-root > .min-h-screen > main .text-slate-900,
-html.dark #app-root > .min-h-screen > main .text-slate-800,
-html.dark #app-root > .min-h-screen > main .text-slate-950,
-html.dark #app-root > .min-h-screen > main .text-\[\#20242B\] {
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main .text-slate-900,
+html.dark #root > .min-h-screen > main .text-slate-800,
+html.dark #root > .min-h-screen > main .text-slate-950,
+html.dark #root > .min-h-screen > main .text-\[\#20242B\] {
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > main p,
-html.dark #app-root > .min-h-screen > main li,
-html.dark #app-root > .min-h-screen > main label,
-html.dark #app-root > .min-h-screen > main .text-slate-500,
-html.dark #app-root > .min-h-screen > main .text-slate-600,
-html.dark #app-root > .min-h-screen > main .text-slate-700,
-html.dark #app-root > .min-h-screen > main .prose,
-html.dark #app-root > .min-h-screen > main .seo-content {
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-700,
+html.dark #root > .min-h-screen > main .prose,
+html.dark #root > .min-h-screen > main .seo-content {
   color: #CBD5E1 !important;
 }
 
 /* Pale content surfaces always use dark ink: prevents white-on-white text. */
-html.dark #app-root > .min-h-screen > main .ps-hero .bg-white,
-html.dark #app-root > .min-h-screen > main #all-tools .grid > button,
-html.dark #app-root > .min-h-screen > main #all-tools > div:nth-of-type(3),
-html.dark #app-root > .min-h-screen > main .faq-item,
-html.dark #app-root > .min-h-screen > main .photosize-blog article,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-white,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container,
-html.dark #app-root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
-html.dark #app-root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+html.dark #root > .min-h-screen > main .ps-hero .bg-white,
+html.dark #root > .min-h-screen > main #all-tools .grid > button,
+html.dark #root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #root > .min-h-screen > main .faq-item,
+html.dark #root > .min-h-screen > main .photosize-blog article,
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-white,
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #root > .min-h-screen > main .ps-editorial-theme main .prose > div {
   background: #F0F5FA !important;
   border-color: #D7E3F0 !important;
   color: #0F172A !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools .grid > button *,
-html.dark #app-root > .min-h-screen > main .faq-item *,
-html.dark #app-root > .min-h-screen > main .photosize-blog article *,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container * {
+html.dark #root > .min-h-screen > main #all-tools .grid > button *,
+html.dark #root > .min-h-screen > main .faq-item *,
+html.dark #root > .min-h-screen > main .photosize-blog article *,
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container * {
   color: #0F172A !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools .grid > button .text-blue-600,
-html.dark #app-root > .min-h-screen > main #all-tools .grid > button .text-blue-700,
-html.dark #app-root > .min-h-screen > main .photosize-blog article a,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page a {
+html.dark #root > .min-h-screen > main #all-tools .grid > button .text-blue-600,
+html.dark #root > .min-h-screen > main #all-tools .grid > button .text-blue-700,
+html.dark #root > .min-h-screen > main .photosize-blog article a,
+html.dark #root > .min-h-screen > main .photosize-tool-page a {
   color: #2563EB !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools input,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page input,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page textarea,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page select {
+html.dark #root > .min-h-screen > main #all-tools input,
+html.dark #root > .min-h-screen > main .photosize-tool-page input,
+html.dark #root > .min-h-screen > main .photosize-tool-page textarea,
+html.dark #root > .min-h-screen > main .photosize-tool-page select {
   background: #FFFFFF !important;
   color: #0F172A !important;
   border-color: #CBD5E1 !important;
 }
-html.dark #app-root > .min-h-screen > main input::placeholder,
-html.dark #app-root > .min-h-screen > main textarea::placeholder {
+html.dark #root > .min-h-screen > main input::placeholder,
+html.dark #root > .min-h-screen > main textarea::placeholder {
   color: #64748B !important;
 }
 
@@ -830,21 +830,21 @@ html.dark #root .text-cyan-600,
 html.dark #root .text-cyan-500 {
   color: #06B6D4 !important;
 }
-html.dark #app-root > .min-h-screen > footer {
+html.dark #root > .min-h-screen > footer {
   background: #0B1220 !important;
   color: #CBD5E1 !important;
   border-color: #334155 !important;
 }
-html.dark #app-root > .min-h-screen > footer h2,
-html.dark #app-root > .min-h-screen > footer h4 {
+html.dark #root > .min-h-screen > footer h2,
+html.dark #root > .min-h-screen > footer h4 {
   color: #FFFFFF !important;
 }
-html.dark #app-root > .min-h-screen > footer p,
-html.dark #app-root > .min-h-screen > footer a,
-html.dark #app-root > .min-h-screen > footer li {
+html.dark #root > .min-h-screen > footer p,
+html.dark #root > .min-h-screen > footer a,
+html.dark #root > .min-h-screen > footer li {
   color: #CBD5E1 !important;
 }
-html.dark #app-root > .min-h-screen > footer a:hover {
+html.dark #root > .min-h-screen > footer a:hover {
   color: #06B6D4 !important;
 }
 html.dark #root #mobile-navigation {
@@ -857,135 +857,135 @@ html.dark #root #mobile-navigation {
    white text is reserved for dark navigation, footer and primary buttons. */
 html.dark body,
 html.dark #root,
-html.dark #app-root > .min-h-screen {
+html.dark #root > .min-h-screen {
   background: #F0F5FA !important;
   color: #0F172A !important;
 }
-html.dark #app-root > .min-h-screen > main,
-html.dark #app-root > .min-h-screen > .ps-editorial-theme,
-html.dark #app-root > .min-h-screen > .ps-editorial-theme > main {
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > .ps-editorial-theme,
+html.dark #root > .min-h-screen > .ps-editorial-theme > main {
   background: #F0F5FA !important;
   color: #0F172A !important;
 }
-html.dark #app-root > .min-h-screen > main h1,
-html.dark #app-root > .min-h-screen > main h2,
-html.dark #app-root > .min-h-screen > main h3,
-html.dark #app-root > .min-h-screen > main h4,
-html.dark #app-root > .min-h-screen > main p,
-html.dark #app-root > .min-h-screen > main li,
-html.dark #app-root > .min-h-screen > main label,
-html.dark #app-root > .min-h-screen > main span:not(.bg-blue-600 *):not(.bg-indigo-600 *) {
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main span:not(.bg-blue-600 *):not(.bg-indigo-600 *) {
   color: #0F172A;
 }
-html.dark #app-root > .min-h-screen > main .text-slate-400,
-html.dark #app-root > .min-h-screen > main .text-slate-500,
-html.dark #app-root > .min-h-screen > main .text-slate-600,
-html.dark #app-root > .min-h-screen > main .text-slate-700 {
+html.dark #root > .min-h-screen > main .text-slate-400,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-700 {
   color: #475569 !important;
 }
-html.dark #app-root > .min-h-screen > main .ps-hero,
-html.dark #app-root > .min-h-screen > main #all-tools .grid > button,
-html.dark #app-root > .min-h-screen > main #all-tools > div:nth-of-type(3),
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container,
-html.dark #app-root > .min-h-screen > main .photosize-blog article,
-html.dark #app-root > .min-h-screen > main .faq-item,
-html.dark #app-root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
-html.dark #app-root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+html.dark #root > .min-h-screen > main .ps-hero,
+html.dark #root > .min-h-screen > main #all-tools .grid > button,
+html.dark #root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #root > .min-h-screen > main .photosize-blog article,
+html.dark #root > .min-h-screen > main .faq-item,
+html.dark #root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #root > .min-h-screen > main .ps-editorial-theme main .prose > div {
   background: #FFFFFF !important;
   color: #0F172A !important;
   border-color: #D7E3F0 !important;
   box-shadow: 0 8px 24px rgb(15 23 42 / 7%) !important;
 }
-html.dark #app-root > .min-h-screen > main .ps-hero h1,
-html.dark #app-root > .min-h-screen > main .ps-hero h2,
-html.dark #app-root > .min-h-screen > main #all-tools h2,
-html.dark #app-root > .min-h-screen > main #all-tools h3,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page h1,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page h2,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page h3,
-html.dark #app-root > .min-h-screen > main .photosize-blog h1,
-html.dark #app-root > .min-h-screen > main .faq-item h3,
-html.dark #app-root > .min-h-screen > main .prose h1,
-html.dark #app-root > .min-h-screen > main .prose h2,
-html.dark #app-root > .min-h-screen > main .prose h3 {
+html.dark #root > .min-h-screen > main .ps-hero h1,
+html.dark #root > .min-h-screen > main .ps-hero h2,
+html.dark #root > .min-h-screen > main #all-tools h2,
+html.dark #root > .min-h-screen > main #all-tools h3,
+html.dark #root > .min-h-screen > main .photosize-tool-page h1,
+html.dark #root > .min-h-screen > main .photosize-tool-page h2,
+html.dark #root > .min-h-screen > main .photosize-tool-page h3,
+html.dark #root > .min-h-screen > main .photosize-blog h1,
+html.dark #root > .min-h-screen > main .faq-item h3,
+html.dark #root > .min-h-screen > main .prose h1,
+html.dark #root > .min-h-screen > main .prose h2,
+html.dark #root > .min-h-screen > main .prose h3 {
   color: #0F172A !important;
 }
-html.dark #app-root > .min-h-screen > main .ps-hero p,
-html.dark #app-root > .min-h-screen > main #all-tools p,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page p,
-html.dark #app-root > .min-h-screen > main .photosize-blog p,
-html.dark #app-root > .min-h-screen > main .faq-item p,
-html.dark #app-root > .min-h-screen > main .prose,
-html.dark #app-root > .min-h-screen > main .seo-content {
+html.dark #root > .min-h-screen > main .ps-hero p,
+html.dark #root > .min-h-screen > main #all-tools p,
+html.dark #root > .min-h-screen > main .photosize-tool-page p,
+html.dark #root > .min-h-screen > main .photosize-blog p,
+html.dark #root > .min-h-screen > main .faq-item p,
+html.dark #root > .min-h-screen > main .prose,
+html.dark #root > .min-h-screen > main .seo-content {
   color: #334155 !important;
 }
-html.dark #app-root > .min-h-screen > main a:not([class*="bg-"]) {
+html.dark #root > .min-h-screen > main a:not([class*="bg-"]) {
   color: #1D4ED8 !important;
 }
-html.dark #app-root > .min-h-screen > main button[class*="bg-blue-"],
-html.dark #app-root > .min-h-screen > main button[class*="bg-indigo-"],
-html.dark #app-root > .min-h-screen > main a[class*="bg-blue-"],
-html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
+html.dark #root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
   background: #2563EB !important;
   color: #FFFFFF !important;
 }
-html.dark #app-root > .min-h-screen > main input,
-html.dark #app-root > .min-h-screen > main textarea,
-html.dark #app-root > .min-h-screen > main select {
+html.dark #root > .min-h-screen > main input,
+html.dark #root > .min-h-screen > main textarea,
+html.dark #root > .min-h-screen > main select {
   background: #FFFFFF !important;
   color: #0F172A !important;
   border-color: #CBD5E1 !important;
 }
-html.dark #app-root > .min-h-screen > nav,
-html.dark #app-root > .min-h-screen .ps-mega-bar,
-html.dark #app-root > .min-h-screen > footer {
+html.dark #root > .min-h-screen > nav,
+html.dark #root > .min-h-screen .ps-mega-bar,
+html.dark #root > .min-h-screen > footer {
   background: #0F172A !important;
   color: #FFFFFF !important;
 }
-html.dark #app-root > .min-h-screen > nav *,
-html.dark #app-root > .min-h-screen .ps-mega-bar *,
-html.dark #app-root > .min-h-screen > footer h2,
-html.dark #app-root > .min-h-screen > footer h3,
-html.dark #app-root > .min-h-screen > footer h4 {
+html.dark #root > .min-h-screen > nav *,
+html.dark #root > .min-h-screen .ps-mega-bar *,
+html.dark #root > .min-h-screen > footer h2,
+html.dark #root > .min-h-screen > footer h3,
+html.dark #root > .min-h-screen > footer h4 {
   color: #FFFFFF;
 }
-html.dark #app-root > .min-h-screen > footer p,
-html.dark #app-root > .min-h-screen > footer a,
-html.dark #app-root > .min-h-screen > footer li {
+html.dark #root > .min-h-screen > footer p,
+html.dark #root > .min-h-screen > footer a,
+html.dark #root > .min-h-screen > footer li {
   color: #CBD5E1 !important;
 }
 
 
 /* Final typography pass: use rich midnight ink instead of flat pure black.
    Keep secondary copy dark enough to read on the Ice Blue / white surfaces. */
-html.dark #app-root > .min-h-screen > main,
-html.dark #app-root > .min-h-screen > main h1,
-html.dark #app-root > .min-h-screen > main h2,
-html.dark #app-root > .min-h-screen > main h3,
-html.dark #app-root > .min-h-screen > main h4,
-html.dark #app-root > .min-h-screen > main h5,
-html.dark #app-root > .min-h-screen > main p,
-html.dark #app-root > .min-h-screen > main li,
-html.dark #app-root > .min-h-screen > main label,
-html.dark #app-root > .min-h-screen > main .text-black,
-html.dark #app-root > .min-h-screen > main .text-slate-950,
-html.dark #app-root > .min-h-screen > main .text-slate-900,
-html.dark #app-root > .min-h-screen > main .text-slate-800 {
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main h5,
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main .text-black,
+html.dark #root > .min-h-screen > main .text-slate-950,
+html.dark #root > .min-h-screen > main .text-slate-900,
+html.dark #root > .min-h-screen > main .text-slate-800 {
   color: #0B1220 !important;
 }
-html.dark #app-root > .min-h-screen > main .text-slate-700,
-html.dark #app-root > .min-h-screen > main .text-slate-600,
-html.dark #app-root > .min-h-screen > main .text-slate-500,
-html.dark #app-root > .min-h-screen > main .text-gray-700,
-html.dark #app-root > .min-h-screen > main .text-gray-600,
-html.dark #app-root > .min-h-screen > main .text-gray-500 {
+html.dark #root > .min-h-screen > main .text-slate-700,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-gray-700,
+html.dark #root > .min-h-screen > main .text-gray-600,
+html.dark #root > .min-h-screen > main .text-gray-500 {
   color: #334155 !important;
 }
 /* Keep intentional white text on saturated action controls and dark navigation. */
-html.dark #app-root > .min-h-screen > main button[class*="bg-blue-"],
-html.dark #app-root > .min-h-screen > main button[class*="bg-indigo-"],
-html.dark #app-root > .min-h-screen > main a[class*="bg-blue-"],
-html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
+html.dark #root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
   color: #FFFFFF !important;
 }
 
@@ -1128,95 +1128,95 @@ html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
 /* A real dark theme: deep sapphire canvas, raised slate surfaces, readable text. */
 html.dark body,
 html.dark #root,
-html.dark #app-root > .min-h-screen,
-html.dark #app-root > .min-h-screen > main,
-html.dark #app-root > .min-h-screen > .ps-editorial-theme,
-html.dark #app-root > .min-h-screen > .ps-editorial-theme > main,
+html.dark #root > .min-h-screen,
+html.dark #root > .min-h-screen > main,
+html.dark #root > .min-h-screen > .ps-editorial-theme,
+html.dark #root > .min-h-screen > .ps-editorial-theme > main,
 html.dark .ps-editorial-theme,
 html.dark .ps-editorial-theme .ps-journal {
   background: #0F172A !important;
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > nav,
-html.dark #app-root > .min-h-screen .ps-mega-bar,
-html.dark #app-root > .min-h-screen > footer {
+html.dark #root > .min-h-screen > nav,
+html.dark #root > .min-h-screen .ps-mega-bar,
+html.dark #root > .min-h-screen > footer {
   background: #0B1220 !important;
   color: #F8FAFC !important;
   border-color: #334155 !important;
 }
-html.dark #app-root > .min-h-screen > nav *,
-html.dark #app-root > .min-h-screen .ps-mega-bar button,
-html.dark #app-root > .min-h-screen > footer h2,
-html.dark #app-root > .min-h-screen > footer h3,
-html.dark #app-root > .min-h-screen > footer h4 { color: #F8FAFC !important; }
-html.dark #app-root > .min-h-screen > footer p,
-html.dark #app-root > .min-h-screen > footer a,
-html.dark #app-root > .min-h-screen > footer li { color: #CBD5E1 !important; }
+html.dark #root > .min-h-screen > nav *,
+html.dark #root > .min-h-screen .ps-mega-bar button,
+html.dark #root > .min-h-screen > footer h2,
+html.dark #root > .min-h-screen > footer h3,
+html.dark #root > .min-h-screen > footer h4 { color: #F8FAFC !important; }
+html.dark #root > .min-h-screen > footer p,
+html.dark #root > .min-h-screen > footer a,
+html.dark #root > .min-h-screen > footer li { color: #CBD5E1 !important; }
 
-html.dark #app-root > .min-h-screen > main .ps-hero,
-html.dark #app-root > .min-h-screen > main #all-tools .grid > button,
-html.dark #app-root > .min-h-screen > main #all-tools > div:nth-of-type(3),
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-white,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .bg-slate-50\/80,
-html.dark #app-root > .min-h-screen > main .photosize-tool-page .tool-container,
-html.dark #app-root > .min-h-screen > main .photosize-blog article,
-html.dark #app-root > .min-h-screen > main .ps-journal article,
-html.dark #app-root > .min-h-screen > main .faq-item,
-html.dark #app-root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
-html.dark #app-root > .min-h-screen > main .ps-editorial-theme main .prose > div {
+html.dark #root > .min-h-screen > main .ps-hero,
+html.dark #root > .min-h-screen > main #all-tools .grid > button,
+html.dark #root > .min-h-screen > main #all-tools > div:nth-of-type(3),
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-white,
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-slate-50,
+html.dark #root > .min-h-screen > main .photosize-tool-page .bg-slate-50\/80,
+html.dark #root > .min-h-screen > main .photosize-tool-page .tool-container,
+html.dark #root > .min-h-screen > main .photosize-blog article,
+html.dark #root > .min-h-screen > main .ps-journal article,
+html.dark #root > .min-h-screen > main .faq-item,
+html.dark #root > .min-h-screen > main .ps-editorial-theme main section > div[class*="rounded"],
+html.dark #root > .min-h-screen > main .ps-editorial-theme main .prose > div {
   background: #1E293B !important;
   border-color: #334155 !important;
   color: #F8FAFC !important;
   box-shadow: 0 10px 28px rgb(2 6 23 / 20%) !important;
 }
-html.dark #app-root > .min-h-screen > main h1,
-html.dark #app-root > .min-h-screen > main h2,
-html.dark #app-root > .min-h-screen > main h3,
-html.dark #app-root > .min-h-screen > main h4,
-html.dark #app-root > .min-h-screen > main .text-slate-900,
-html.dark #app-root > .min-h-screen > main .text-slate-800,
-html.dark #app-root > .min-h-screen > main .text-slate-950,
-html.dark #app-root > .min-h-screen > main .text-\[\#0F172A\],
-html.dark #app-root > .min-h-screen > main .text-\[\#20242B\] {
+html.dark #root > .min-h-screen > main h1,
+html.dark #root > .min-h-screen > main h2,
+html.dark #root > .min-h-screen > main h3,
+html.dark #root > .min-h-screen > main h4,
+html.dark #root > .min-h-screen > main .text-slate-900,
+html.dark #root > .min-h-screen > main .text-slate-800,
+html.dark #root > .min-h-screen > main .text-slate-950,
+html.dark #root > .min-h-screen > main .text-\[\#0F172A\],
+html.dark #root > .min-h-screen > main .text-\[\#20242B\] {
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > main p,
-html.dark #app-root > .min-h-screen > main li,
-html.dark #app-root > .min-h-screen > main label,
-html.dark #app-root > .min-h-screen > main .text-slate-500,
-html.dark #app-root > .min-h-screen > main .text-slate-600,
-html.dark #app-root > .min-h-screen > main .text-slate-700,
-html.dark #app-root > .min-h-screen > main .text-\[\#475569\],
-html.dark #app-root > .min-h-screen > main .seo-content,
-html.dark #app-root > .min-h-screen > main .prose {
+html.dark #root > .min-h-screen > main p,
+html.dark #root > .min-h-screen > main li,
+html.dark #root > .min-h-screen > main label,
+html.dark #root > .min-h-screen > main .text-slate-500,
+html.dark #root > .min-h-screen > main .text-slate-600,
+html.dark #root > .min-h-screen > main .text-slate-700,
+html.dark #root > .min-h-screen > main .text-\[\#475569\],
+html.dark #root > .min-h-screen > main .seo-content,
+html.dark #root > .min-h-screen > main .prose {
   color: #CBD5E1 !important;
 }
-html.dark #app-root > .min-h-screen > main input,
-html.dark #app-root > .min-h-screen > main textarea,
-html.dark #app-root > .min-h-screen > main select {
+html.dark #root > .min-h-screen > main input,
+html.dark #root > .min-h-screen > main textarea,
+html.dark #root > .min-h-screen > main select {
   background: #0F172A !important;
   color: #F8FAFC !important;
   border-color: #475569 !important;
 }
-html.dark #app-root > .min-h-screen > main input::placeholder,
-html.dark #app-root > .min-h-screen > main textarea::placeholder { color: #94A3B8 !important; }
-html.dark #app-root > .min-h-screen > main .bg-slate-100,
-html.dark #app-root > .min-h-screen > main .bg-slate-50 { background: #0B1220 !important; }
-html.dark #app-root > .min-h-screen > main .bg-blue-50,
-html.dark #app-root > .min-h-screen > main .bg-indigo-50 {
+html.dark #root > .min-h-screen > main input::placeholder,
+html.dark #root > .min-h-screen > main textarea::placeholder { color: #94A3B8 !important; }
+html.dark #root > .min-h-screen > main .bg-slate-100,
+html.dark #root > .min-h-screen > main .bg-slate-50 { background: #0B1220 !important; }
+html.dark #root > .min-h-screen > main .bg-blue-50,
+html.dark #root > .min-h-screen > main .bg-indigo-50 {
   background: rgb(6 182 212 / 12%) !important;
   color: #67E8F9 !important;
 }
-html.dark #app-root > .min-h-screen > main a:not([class*="bg-"]) { color: #67E8F9 !important; }
-html.dark #app-root > .min-h-screen > main button[class*="bg-blue-"],
-html.dark #app-root > .min-h-screen > main button[class*="bg-indigo-"],
-html.dark #app-root > .min-h-screen > main a[class*="bg-blue-"],
-html.dark #app-root > .min-h-screen > main a[class*="bg-indigo-"] {
+html.dark #root > .min-h-screen > main a:not([class*="bg-"]) { color: #67E8F9 !important; }
+html.dark #root > .min-h-screen > main button[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main button[class*="bg-indigo-"],
+html.dark #root > .min-h-screen > main a[class*="bg-blue-"],
+html.dark #root > .min-h-screen > main a[class*="bg-indigo-"] {
   background: #2563EB !important;
   color: #FFFFFF !important;
 }
-html.dark #app-root > .min-h-screen > main .ps-journal .bg-\[\#0F172A\] {
+html.dark #root > .min-h-screen > main .ps-journal .bg-\[\#0F172A\] {
   background: #070D18 !important;
   color: #FFFFFF !important;
 }
@@ -1252,24 +1252,24 @@ html.dark .ps-editorial-theme > footer {
 .photosize-settings-panel input,
 .photosize-settings-panel select,
 .photosize-settings-panel textarea { background-color: #FFFFFF; }
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel {
+html.dark #root > .min-h-screen > main .photosize-settings-panel {
   background: #1E293B !important;
   border-color: #475569 !important;
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel label,
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel h2,
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel p {
+html.dark #root > .min-h-screen > main .photosize-settings-panel label,
+html.dark #root > .min-h-screen > main .photosize-settings-panel h2,
+html.dark #root > .min-h-screen > main .photosize-settings-panel p {
   color: #CBD5E1 !important;
 }
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel input,
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel select,
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel textarea {
+html.dark #root > .min-h-screen > main .photosize-settings-panel input,
+html.dark #root > .min-h-screen > main .photosize-settings-panel select,
+html.dark #root > .min-h-screen > main .photosize-settings-panel textarea {
   background: #0F172A !important;
   color: #F8FAFC !important;
   border-color: #64748B !important;
 }
-html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::placeholder {
+html.dark #root > .min-h-screen > main .photosize-settings-panel input::placeholder {
   color: #94A3B8 !important;
 }
 
@@ -1353,49 +1353,49 @@ html.dark #app-root > .min-h-screen > main .photosize-settings-panel input::plac
 
 /* Dark-mode cascade override: keep the Contact CTA copy readable above the
    site-wide dark-mode paragraph color rule. */
-html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-eyebrow {
+html.dark #root > .min-h-screen > main .photosize-contact-cta .photosize-contact-eyebrow {
   color: #A5F3FC !important;
 }
-html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-copy {
+html.dark #root > .min-h-screen > main .photosize-contact-cta .photosize-contact-copy {
   color: #E2E8F0 !important;
 }
 
 
 /* Default-dark homepage contrast and first-paint surface corrections. */
-html.dark #app-root > .min-h-screen > main #all-tools .grid > a {
+html.dark #root > .min-h-screen > main #all-tools .grid > a {
   background: #1E293B !important;
   border-color: #334155 !important;
   color: #F8FAFC !important;
   box-shadow: 0 8px 22px rgb(2 6 23 / 24%) !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools .grid > a h3 {
+html.dark #root > .min-h-screen > main #all-tools .grid > a h3 {
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools .grid > a > span {
+html.dark #root > .min-h-screen > main #all-tools .grid > a > span {
   background: #0F172A !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools .grid > a:hover {
+html.dark #root > .min-h-screen > main #all-tools .grid > a:hover {
   background: #26364F !important;
   border-color: #06B6D4 !important;
 }
-html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white {
+html.dark #root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white {
   background: #1E293B !important;
   border-color: #334155 !important;
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white h2,
-html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white h3 {
+html.dark #root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white h2,
+html.dark #root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white h3 {
   color: #F8FAFC !important;
 }
-html.dark #app-root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white p {
+html.dark #root > .min-h-screen > main section.rounded-3xl.border-slate-200.bg-white p {
   color: #CBD5E1 !important;
 }
-html.dark #app-root > .min-h-screen > main #all-tools > div:first-child h2 {
+html.dark #root > .min-h-screen > main #all-tools > div:first-child h2 {
   color: #F8FAFC !important;
 }
 
 
-/* Homepage dark-theme fix — the React mount point is #root (not #app-root).
+/* Homepage dark-theme fix — the React mount point is #root (not #root).
    Scope these rules to the real DOM so the homepage cards receive the intended
    navy surfaces and readable foreground colors without changing layout. */
 html.dark #root > .min-h-screen > main #all-tools .grid > a {
@@ -1435,4 +1435,16 @@ html.dark #root > .min-h-screen > main .space-y-8 > section:first-child h1 {
 }
 html.dark #root > .min-h-screen > main .space-y-8 > section:first-child p {
   color: #CBD5E1 !important;
+}
+
+
+/* Correct root scoping: the Vite app mounts at #root. Use deep navy, not near-black,
+   for the dark canvas while retaining the existing slate card hierarchy. */
+html.dark #root > .min-h-screen {
+  background-color: #0F172A !important;
+  color: #F8FAFC;
+}
+html.dark body,
+html.dark {
+  background-color: #0F172A;
 }
