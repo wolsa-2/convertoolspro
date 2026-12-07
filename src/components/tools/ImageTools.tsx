@@ -533,7 +533,7 @@ export default function ImageTools({ toolId }: Props) {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>Drag inside to move · Drag handles to resize · Touch supported</span>
-                  <button type="button" disabled={busy || loadingFiles} onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="rounded-lg border border-slate-200 px-3 py-1.5 font-semibold text-blue-700 hover:bg-blue-50">Reset crop</button>
+                  <button type="button" disabled={busy || loadingFiles} onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="photosize-select-image-control rounded-lg border px-3 py-1.5 font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">Reset crop</button>
                 </div>
               </div>
             ) : (
