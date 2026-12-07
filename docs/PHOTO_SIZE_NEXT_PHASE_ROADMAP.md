@@ -3182,3 +3182,76 @@ The owner has explicitly decided that GEO, AEO, AIO and dedicated AI Visibility 
 - Do not change the approved visual design, existing tool functionality, URLs, analytics, consent or production deployment as part of this roadmap scope update.
 
 **Current strategic direction: SEO-first. The next task must be selected from the active SEO/SXO priorities above, not from historical GEO/AEO/AI Visibility notes.**
+
+
+---
+
+## 81. Roadmap efficiency audit — anti-waste rules — 2026-12-07
+
+This section is the current owner-approved execution filter. It supersedes older immediate-next-action notes and historical progress snapshots wherever their status or next action conflicts with Sections 79–81.
+
+### Hard scope limits
+
+- SEO and SXO only. GEO, AEO, AIO, AI-answer visibility prompts, AI citation scoring and AI visibility subscriptions are out of scope.
+- Preserve the approved 6 December light/off-white visual baseline. No redesign, theme experiment, logo/card/layout changes or cosmetic polishing without explicit approval.
+- Preserve all six tools, their functionality, the 17 existing URLs, analytics, consent, legal pages and AdSense configuration. No migrations, URL changes, domain changes or tool removals as part of this work.
+- No production deploy, alias promotion, merge to production or rollback without separate explicit approval.
+
+### Do not spend time on these low-value or premature tasks
+
+1. **No repeated full-site audits without a trigger.** Run the complete route/sitemap/schema regression once at the release gate, or when a relevant code change could affect it. For an isolated page change, test that page and its affected links first.
+2. **No manual repetition of automated checks.** If CI validates registry coverage, build, route parity or schema syntax, do not manually redo the same check unless CI fails or a real-world browser/runtime behaviour is not covered.
+3. **No repeated Google URL Inspection requests.** Respect Search Console quota. Use sitemap processing, page-level indexing reports and time-based observation; request URL inspection only for a specific important diagnosis when quota is available.
+4. **No chasing third-party SEO scores.** Semrush/SEO tool health scores, DA/DR, generic warnings and AI visibility scores are diagnostic hints, not project goals. Act only when a finding maps to a verified search issue or user-facing defect.
+5. **No speculative schema additions.** Keep valid, relevant schema that matches visible content. Do not add HowTo, sameAs, ratings, reviews or other markup solely to satisfy a checker; use only when eligible and factually supported.
+6. **No thin pages or keyword stuffing.** Do not create category/location pages, mass FAQs or articles unless keyword research confirms a distinct intent and the page can offer genuinely useful, differentiated information.
+7. **No backlink shortcuts.** No paid link packages, bulk directory submissions, PBNs, automated outreach or spam comments. Off-page work is limited to relevant, legitimate opportunities; it is not a blocker for the next technical/content task.
+8. **No unnecessary analytics rebuild.** Do not create a large custom event taxonomy or change GA4/GTM unless a specific measurement question cannot be answered with current reporting. Preserve consent and current IDs.
+9. **No optional security/asset projects without evidence.** Do not add CSP, security.txt, extra favicon formats, social artwork or headers merely because a scanner reports a missing item. Verify actual need, risk and implementation cost first.
+10. **No custom-domain migration now.** Keep `https://photosize.vercel.app` as the canonical host until a separately planned migration is explicitly approved.
+11. **No paid tools, APIs or subscriptions by default.** Use current free/connected resources; ask before any new recurring cost.
+12. **No work that only makes the roadmap longer.** Each task must state the search/user problem, expected benefit, evidence, estimated effort and pass/fail outcome before implementation.
+
+### Priority order — value before completeness
+
+**P0 — Protect the live product**
+- Confirm approved visual baseline and production remain unchanged.
+- Fix only reproducible critical defects affecting availability, indexing, canonicalization, tool operation, consent or downloads.
+
+**P1 — Search fundamentals**
+- Verify the six tool pages and four existing articles target distinct, relevant search intents.
+- Fix demonstrable title/description/H1/canonical/indexability/internal-link issues.
+- Use actual Google Search Console and Bing Webmaster Tools query/page data where available; do not infer demand from guessed volumes.
+
+**P2 — High-value content improvements**
+- Improve existing pages first. Prioritize pages with impressions but weak CTR/rank, or pages that fail to answer the intent.
+- Create a new article/page only after confirming demand, intent separation, source quality and a clear reason it should exist.
+
+**P3 — SXO and monetization**
+- Test actual mobile task completion and fix blockers.
+- Check AdSense/consent/legal only when a relevant defect, policy change or release requires it.
+
+**P4 — Release verification**
+- Run one complete CI + Preview acceptance pass after selected changes.
+- Present exact commit, Preview URL, test evidence, known limitations and rollback path; wait for explicit production approval.
+
+### Definition of a worthwhile task
+
+Before starting any task, record:
+- **Problem:** a specific, evidenced SEO or visitor problem.
+- **Affected scope:** exact URL(s), tool(s) or workflow(s).
+- **Expected impact:** what should improve and how it will be measured.
+- **Effort cap:** a bounded estimate; split or reject work that cannot be bounded.
+- **Acceptance test:** objective pass/fail criteria.
+
+If any of these is missing, do not start the task. If the expected benefit is marginal, defer it.
+
+### Current execution checkpoint
+
+- **Strategy:** SEO-first; SXO supports task completion and retention.
+- **Visual baseline:** locked; no visual changes authorized.
+- **Production:** unchanged; production deployment is not authorized.
+- **Latest roadmap commit:** `3bd873acf41ccfb6c6bf339f0d9892039056c655`; GitHub combined status returned Vercel success for that documentation commit only. This does not prove the pending application Preview has passed full QA.
+- **Next action:** inspect the newest Preview and CI for branch `photosize/visual-lock-preview-dec-07` at its latest source commit. Confirm desktop/mobile visual parity, six tool routes and representative core workflows, and the SEO acceptance checks. Do not redo already-passing checks without a failure or change trigger. Once verified, record one concise release-gate result and stop; production still requires separate approval.
+
+**Owner's time-protection rule:** never ask the owner to perform repetitive technical steps that can be verified directly through repository, CI or connected tools. Ask for input only when a decision, credential, factual confirmation or explicit approval is genuinely required.
