@@ -98,7 +98,7 @@ export default function App() {
   const [openMegaMenu, setOpenMegaMenu] = useState<string | null>(null);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(() => {
-    return readStorage('theme') === 'dark';
+    return readStorage('theme') !== 'light';
   });
   const [showCookieConsent, setShowCookieConsent] = useState(() => {
     const savedConsent = readStorage('cookie-consent');
@@ -117,6 +117,8 @@ export default function App() {
       document.documentElement.classList.remove('dark');
       writeStorage('theme', 'light');
     }
+    const themeColor = document.querySelector('meta[name="theme-color"]');
+    themeColor?.setAttribute('content', isDarkMode ? '#0F172A' : '#FFFFFF');
   }, [isDarkMode]);
 
   useEffect(() => {
