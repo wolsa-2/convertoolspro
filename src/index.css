@@ -1247,6 +1247,22 @@ html.dark .ps-editorial-theme > footer {
   fill: currentColor;
 }
 
+/* Keep upload selection labels readable across every image tool, including mobile browsers. */
+.photosize-tool-page .photosize-select-image-control {
+  background-color: #F1F5F9 !important;
+  border-color: #CBD5E1 !important;
+  color: #1D4ED8 !important;
+  -webkit-text-fill-color: #1D4ED8 !important;
+}
+.photosize-tool-page .photosize-select-image-control * {
+  color: #1D4ED8 !important;
+  -webkit-text-fill-color: #1D4ED8 !important;
+}
+.photosize-tool-page .photosize-select-image-control:hover {
+  background-color: #DBEAFE !important;
+  border-color: #93C5FD !important;
+}
+
 /* Settings panels: consistent contrast in both color schemes. */
 .photosize-settings-panel { color: #334155; }
 .photosize-settings-panel input,
