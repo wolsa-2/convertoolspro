@@ -68,6 +68,12 @@ For each tool, verify: file selection, input validation, processing, success/err
 
 Compare the current production experience against the owner's approved design on desktop and mobile. Check homepage, all six tools, Blog and a representative article.
 
+**Partial mobile evidence (2026-12-08):** downloaded the Lighthouse artifact from CI run `48112175759` and inspected its 17 mobile reports and captured screenshots. The reports cover the homepage, Blog, all six tools, four articles and four legal/information pages. Mobile Lighthouse category scores were **96–99 Performance** and **100 Accessibility, Best Practices and SEO** across all 17 routes; the viewport audit passed on each. Emulation was 412 × 823 using an Android 11 / Moto G Power profile. This is CI-built preview evidence, not a live-production or desktop review, and Lighthouse scores do not establish visual parity with the owner's approved reference.
+
+**Screenshot observation:** the first-visit cookie consent panel is visible over the lower portion of the homepage and tool screenshots, obscuring some content beneath it until a consent choice is made. This is recorded for review only; no change is authorized or justified until the post-consent state is checked and the panel is compared with the approved design.
+
+**Still blocked:** connected browser access has no originating browser context, so live desktop screenshots and a direct comparison with the approved design reference are not currently available. Do not claim P1 complete.
+
 **Acceptance:** no unintended visual regression, clipped controls, horizontal overflow or blocked tool actions. If screenshot/browser access is unavailable, record the limitation; do not infer a pass. No redesign is part of this task.
 
 ### P2 — Search/indexing monitoring using real data
@@ -106,7 +112,7 @@ If evidence is weak or expected impact is marginal, defer the task.
 
 ## 6. Next exact action
 
-**P0 automated QA is now passed:** 42 Playwright tests passed on the CI-built app corresponding to deployed code `f067be2`, including all six tools and mobile cropper touch interaction. Next: P1 visual parity review on desktop and mobile. The connected browser extension had no originating browser context and Firecrawl could not run because its connected account had insufficient credits; therefore no screenshot-based visual pass is claimed. Keep the live design unchanged; fix only reproducible defects.
+**P0 automated QA is passed:** 42 Playwright tests passed on the CI-built app corresponding to deployed code `f067be2`, including all six tools and mobile cropper touch interaction. **P1 is partially evidenced, not complete:** all 17 CI mobile Lighthouse reports were inspected (Performance 96–99; Accessibility, Best Practices and SEO 100; viewport audit passed), and screenshots were captured for review. Desktop parity and direct comparison with the approved design remain blocked because the connected browser extension has no originating browser context; Firecrawl also remains unavailable due insufficient credits. Review the cookie-consent overlay after a consent choice when browser access is restored. Keep the live design unchanged; fix only reproducible defects.
 
 ## 7. Progress record
 
@@ -118,5 +124,6 @@ If evidence is weak or expected impact is marginal, defer the task.
 | PR #34 | Open / Draft / Unmerged |
 | Homepage + six tool routes | Route delivery confirmed |
 | Six interactive workflows | CI Playwright suite: all six passed; live production runtime not manually verified |
-| Desktop/mobile visual parity | Not independently verified in this checkpoint |
-| Next task | P1 — desktop/mobile visual parity review |
+| Mobile Lighthouse evidence | 17 CI preview routes; Performance 96–99, Accessibility/Best Practices/SEO 100; viewport audit passed |
+| Desktop/mobile visual parity | Partial mobile evidence only; desktop and approved-reference comparison still pending |
+| Next task | P1 — desktop review and post-consent screenshot comparison when browser access is available |
