@@ -81,11 +81,12 @@ Compare the current production experience against the owner's approved design on
 - Monitor Google Search Console sitemap processing, Page Indexing, query/page clicks, impressions, CTR and position.
 - Monitor Bing Webmaster data when the reporting period is complete.
 - Avoid repeated URL Inspection requests; use them only to diagnose a specific important URL when quota permits.
-- Current recorded baseline (2026-11-10 to 2026-12-07): GSC **4 clicks, 9 impressions, average position 17.56**. This is too little data to justify broad title/content rewrites.
-- Bing baseline (2026-11-08 to 2026-12-05): **9 impressions, 0 clicks**, but only 6 of 28 days were reported; treat as incomplete.
+- **Fresh connected-data snapshot (2026-11-08 to 2026-12-05; checked 2026-12-08):** Google Search Console reports **3 clicks, 7 impressions, CTR 42.86%, average position 22.29**. All 7 recorded impressions and all 3 clicks are attributed to the homepage in the returned top-page data; 2 clicks were desktop and 1 mobile. Query-level volume is extremely sparse (one returned query record), so CTR and position are not stable decision signals. This window differs from the older baseline and should not be compared directly with it.
+- **Bing, same requested window:** **0 clicks, 9 impressions**, but only **6 of 28 days** are available (2026-11-30 to 2026-12-05 in the returned daily series; latest available date reported as 2026-12-06). Coverage is partial, so no period-over-period conclusion is valid. Bing's top page records include three blog URLs with 1–2 impressions each and no clicks; query/page rows are non-exhaustive and updated weekly.
+- **Sitemap check (2026-12-08):** Google lists `https://photosize.vercel.app/sitemap.xml`, last submitted 2026-12-03 and last downloaded 2026-12-07, with 0 errors and 0 warnings; Google reports 17 submitted URLs. Bing lists the same sitemap with status `success`, last submitted 2026-12-07 but last downloaded 2026-11-29; Bing reports 35 URLs found. Treat the 17-vs-35 difference as an unresolved freshness/scope discrepancy, not proof of a sitemap defect: the engines' download dates differ, and the Bing response does not provide error/warning counts. Verify the currently served sitemap and allow Bing to recrawl before changing sitemap code or resubmitting.
 - Semrush API units were exhausted at the last check. Do not buy units or a subscription. Use Semrush again only when connected data is available without additional cost.
 
-**Acceptance:** report actual changes in indexed URLs and search performance with date ranges. Make page edits only when a specific URL/query opportunity or technical defect is supported by evidence.
+**Acceptance:** report actual changes in indexed URLs and search performance with date ranges. Make page edits only when a specific URL/query opportunity or technical defect is supported by evidence. Current evidence is too small/partial for broad content or metadata changes; next P2 check is to verify the live sitemap content and recheck Bing after its sitemap download date advances.
 
 ### P3 — Evidence-led SEO/SXO fixes only
 
@@ -112,7 +113,7 @@ If evidence is weak or expected impact is marginal, defer the task.
 
 ## 6. Next exact action
 
-**P0 automated QA is passed:** 42 Playwright tests passed on the CI-built app corresponding to deployed code `f067be2`, including all six tools and mobile cropper touch interaction. **P1 is partially evidenced, not complete:** all 17 CI mobile Lighthouse reports were inspected (Performance 96–99; Accessibility, Best Practices and SEO 100; viewport audit passed), and screenshots were captured for review. Desktop parity and direct comparison with the approved design remain blocked because the connected browser extension has no originating browser context; Firecrawl also remains unavailable due insufficient credits. Review the cookie-consent overlay after a consent choice when browser access is restored. Keep the live design unchanged; fix only reproducible defects.
+**P0 automated QA is passed:** 42 Playwright tests passed on the CI-built app corresponding to deployed code `f067be2`, including all six tools and mobile cropper touch interaction. **P1 is partially evidenced, not complete:** all 17 CI mobile Lighthouse reports were inspected (Performance 96–99; Accessibility, Best Practices and SEO 100; viewport audit passed), and screenshots were captured for review. Desktop parity and direct comparison with the approved design remain blocked because the connected browser extension has no originating browser context; Firecrawl also remains unavailable due insufficient credits. **P2 data refresh (2026-12-08):** GSC 3 clicks / 7 impressions / average position 22.29 for 2026-11-08 to 2026-12-05; Bing 0 clicks / 9 impressions with partial 6/28-day coverage. Google sitemap last downloaded 2026-12-07 (17 URLs, 0 errors/warnings); Bing last downloaded 2026-11-29 (35 URLs reported). No SEO edits or sitemap resubmission are justified yet. Next P2 action: verify the currently served sitemap and recheck Bing after its download date advances. Keep the live design unchanged.
 
 ## 7. Progress record
 
@@ -125,5 +126,7 @@ If evidence is weak or expected impact is marginal, defer the task.
 | Homepage + six tool routes | Route delivery confirmed |
 | Six interactive workflows | CI Playwright suite: all six passed; live production runtime not manually verified |
 | Mobile Lighthouse evidence | 17 CI preview routes; Performance 96–99, Accessibility/Best Practices/SEO 100; viewport audit passed |
+| Search data (2026-11-08 to 2026-12-05) | GSC 3 clicks / 7 impressions / avg position 22.29; Bing 0 clicks / 9 impressions (6/28 days only) |
+| Sitemap status (checked 2026-12-08) | Google: 17 URLs, 0 errors/warnings, downloaded 2026-12-07; Bing: 35 URLs, last downloaded 2026-11-29; discrepancy pending recrawl |
 | Desktop/mobile visual parity | Partial mobile evidence only; desktop and approved-reference comparison still pending |
-| Next task | P1 — desktop review and post-consent screenshot comparison when browser access is available |
+| Next task | P2 — verify live sitemap contents and recheck Bing after next download; P1 desktop review remains blocked by browser context |
