@@ -3255,3 +3255,57 @@ If any of these is missing, do not start the task. If the expected benefit is ma
 - **Next action:** inspect the newest Preview and CI for branch `photosize/visual-lock-preview-dec-07` at its latest source commit. Confirm desktop/mobile visual parity, six tool routes and representative core workflows, and the SEO acceptance checks. Do not redo already-passing checks without a failure or change trigger. Once verified, record one concise release-gate result and stop; production still requires separate approval.
 
 **Owner's time-protection rule:** never ask the owner to perform repetitive technical steps that can be verified directly through repository, CI or connected tools. Ask for input only when a decision, credential, factual confirmation or explicit approval is genuinely required.
+
+
+---
+
+## 82. Performance split Preview verification — 2026-12-08
+
+### Scope and visual lock
+
+- Working branch: `photosize/perf-blog-metadata-split-dec08`.
+- PR: #34 (draft), base `photosize/seo-sxo-safe-live-baseline-dec08`.
+- Application commit verified: `1f7f2ffc6c7e95748973570998d9644f09059d8f`.
+- Preview: https://photosize-1bnh5q1iu-wolsa-2s-projects.vercel.app/
+- Vercel Preview deployment: `dpl_AQQPw4ZckuuuhFGhb5FvK38t8xgW`, state READY.
+- PR contains 10 changed files; no CSS/SCSS or image assets changed. The changes are limited to metadata/content module separation and deferred loading of tool SEO copy.
+- The owner reported that the latest Preview looked correct. No independent screenshot capture was available in this verification session, so this is not recorded as a new screenshot-based visual audit.
+- Approved light/off-white visual baseline remains locked. Do not change colours, layout, cards, typography, spacing, navigation, logos or assets.
+
+### CI and Lighthouse evidence
+
+GitHub Actions run `48103298766`, attempt 2, completed successfully. The workflow generated 17 Lighthouse reports:
+
+- SEO: 100 on all 17 pages.
+- Accessibility: 100 on all 17 pages.
+- Best Practices: 100 on all 17 pages.
+- Performance: homepage 99; blog index 96; six tool routes 97–98; four article routes 96–97; five static/legal routes 98–99.
+- Homepage on attempt 2: TBT 10 ms and LCP 2.0 s.
+- Attempt 1 homepage Performance was 65, but the same job's attempt 2 returned 99. The low first result did not reproduce and is classified as a transient test-run anomaly, not a confirmed code regression.
+- Configured checks for dependency audit, TypeScript, production build and image/PDF/QR browser smoke tests passed.
+
+### Measured bundle change
+
+- Main JS before split: 260.16 KB raw / 78.34 KB gzip.
+- Main JS after split: 245.55 KB raw / 73.87 KB gzip.
+- Main bundle reduction: 14.61 KB raw / 4.47 KB gzip (about 5.7% of the previous gzipped main bundle).
+- Deferred tool SEO content chunk: 16.81 KB raw / 5.96 KB gzip.
+- These are build output measurements; Lighthouse scores are recorded separately and should not be attributed solely to the bundle change.
+
+### Search performance snapshot (connected Search Console / Bing data)
+
+- Google Search Console, 2026-11-10 to 2026-12-07: 4 clicks, 9 impressions, average position 17.56. The dataset is too small to justify page-copy or title changes; keyword-opportunity analysis returned no reliable striking-distance or low-CTR opportunities.
+- Bing, 2026-11-08 to 2026-12-05: 9 impressions, 0 clicks, but only 6 of 28 days were reported. Treat the period as incomplete; do not compare it as a full 28-day period.
+- Bing reported three existing blog URLs as crawled on 2026-11-29 with no crawl issues. Crawl state alone is not an index verdict.
+- Semrush reports were unavailable because the connected account had no API units remaining. No paid units or subscription were purchased.
+
+### Disposition
+
+- PR #34 remains draft and unmerged.
+- Production domain, aliases and deployment remain unchanged.
+- No CSS, visual assets, user-facing layout, tool functionality, consent or analytics settings were changed.
+- No further content/metadata changes are justified by the current low-volume search dataset.
+
+### Next exact action
+
+Keep PR #34 isolated and draft. If any further code change is proposed, require a reproducible defect or measurable search/user problem, preserve the visual baseline, and rerun only the affected checks plus CI. Complete a final Preview release-gate review before asking for separate production approval. Do not merge or deploy to production on a generic “continue” instruction.
