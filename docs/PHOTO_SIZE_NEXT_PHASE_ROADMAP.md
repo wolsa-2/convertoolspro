@@ -1,6 +1,6 @@
 # PhotoSize — Current Execution Roadmap
 
-**Last reviewed:** 2026-12-08 (search + deployment refresh)  
+**Last reviewed:** 2026-12-08 (CI #1076 + current PR/branch refresh)  
 **Repository:** `wolsa-2/convertoolspro`  
 **Live website:** https://photosize.vercel.app/  
 **Working branch:** `photosize/perf-blog-metadata-split-dec08`  
@@ -11,7 +11,7 @@
 - **Production app commit:** `f067be21776127fc12cdd91e4b9f96d423752728` (`f067be2`).
 - **Production deployment:** `dpl_Fj4pJ5K1Dk3A6vGeAYLTMUCCDYae` — Vercel state `READY`; alias `photosize.vercel.app`.
 - **Application-code baseline before this roadmap cleanup:** `c18c84a538cd41d71924140f5278a94a62061eab` (`c18c84a`). This cleanup changes documentation only.
-- **PR #34:** OPEN, DRAFT, UNMERGED; latest head `a8bebcd8992656181e36e9d17f55724ca5a3850c`. The current Preview deployment for this head is READY (`dpl_7V14QPdTq3beQWmcoMtHStgMAaRa`). No merge or production release is authorized.
+- **PR #34:** OPEN, DRAFT, UNMERGED; latest head `c5a753aded75a8c6dc2f0df2021f7731a00beb20` (`c5a753a`). Preview deployment for this head is READY (`dpl_DxEiQjKrSQM6fSaWCFyiwdLu4ffh`). No merge or production release is authorized.
 - **CI on deployed app commit:** run `48109502368` — passed.
 - **Latest completed CI:** run `48118887081` (#1072) on `7be5c29` — passed, including dependency audit, TypeScript, production build, browser smoke tests and mobile Lighthouse. This is a PR-branch CI result, not a production deployment.
 - **Sitemap:** production build reported 17 URLs. Homepage and all six tool routes were confirmed to respond; this is route-delivery evidence, not proof that each tool's interactive workflow works.
@@ -133,3 +133,16 @@ If evidence is weak or expected impact is marginal, defer the task.
 | Sitemap status (checked 2026-12-08) | Google: 17 URLs, 0 errors/warnings, downloaded 2026-12-07; Bing: 35 URLs, last downloaded 2026-11-29; discrepancy pending recrawl |
 | Desktop/mobile visual parity | Partial mobile evidence only; desktop and approved-reference comparison still pending |
 | Next task | P2 — verify live sitemap contents and recheck Bing after next download; P1 desktop review remains blocked by browser context |
+
+
+## 9. Latest CI and branch refresh (2026-12-08, run #1076)
+
+- GitHub Actions run `48123954093` (#1076) on branch `photosize/perf-blog-metadata-split-dec08`, commit `c5a753aded75a8c6dc2f0df2021f7731a00beb20`: **completed successfully**.
+- All workflow steps passed: dependency security audit, TypeScript check, production build, image/PDF/QR browser smoke tests, and mobile Lighthouse audit.
+- Lighthouse artifact `16197840666` contains **17 mobile route reports** (homepage, Blog, six tools, four articles and five information/legal pages). Scores across the 17 reports: **Performance 96–99** (median 97; average 97.5), **Accessibility 100**, **Best Practices 100**, and **SEO 100**. The 17 reports cover the 17 tested routes; do not interpret Lighthouse SEO scores as proof of search-engine indexing.
+- Lighthouse report details identify optimization opportunities concentrated on Blog/article routes: image delivery and responsive sizing, LCP image prioritization, and unused JavaScript. These are audit suggestions, not yet confirmed production defects. No code change is authorized from these scores alone.
+- The CI Lighthouse target was the locally built app at `localhost:4173`; this is **not** a live-production performance measurement or visual-parity check.
+- Current branch head and PR #34 head are `c5a753a`; PR #34 remains **OPEN / DRAFT / UNMERGED**. Its base branch is `7dc48638e9ab05c3c340f8258375f11fe4a748c9`, which is behind the production app commit `f067be2`; compare PR changes against the production app baseline before interpreting the PR's displayed aggregate diff.
+- Production remains on app commit `f067be2` and deployment `dpl_Fj4pJ5K1Dk3A6vGeAYLTMUCCDYae`. No merge, production deploy, app-code change or design change occurred in this refresh.
+- Owner instruction remains in force: GSC and Bing reports are unreliable for this site. Treat provider data as unverified diagnostics only; do not use it alone to change sitemap, page content or SEO implementation.
+- **Next:** preserve the approved design; obtain a real browser session or owner screenshots for visual comparison. Keep direct live sitemap verification pending until a reliable fetch path is available. Do not buy Firecrawl credits or other paid access.
