@@ -158,8 +158,8 @@ test('blog article prerender emits its hero image and preload in the built HTML'
   const html = await readFile(articlePath, 'utf8');
 
   expect(html).toContain('<title>JPG to PDF: Step-by-Step Guide for Photos | PhotoSize</title>');
-  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog\/jpg-to-pdf-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
-  expect(html).toMatch(/<img[^>]*src="\/blog\/jpg-to-pdf-guide\.svg"[^>]*>/i);
+  expect(html).toMatch(/<link rel="preload" as="image" href="\/blog-covers\/jpg-to-pdf-blog\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(html).toMatch(/<img[^>]*src="\/blog-covers\/jpg-to-pdf-blog\.jpg"[^>]*>/i);
   expect(html).toContain('data-seo-prerender="true"');
 });
 
@@ -197,7 +197,7 @@ test('prerendered article remains visible while the lazy Blog module loads', asy
 });
 
 test('direct article navigation requests its hero image from the prerendered document', async ({ page }) => {
-  const heroUrl = new URL('/blog/jpg-to-pdf-guide.svg', 'http://127.0.0.1:4173').href;
+  const heroUrl = new URL('/blog-covers/jpg-to-pdf-blog.jpg', 'http://127.0.0.1:4173').href;
   const heroRequestPromise = page.waitForRequest((request) =>
     request.url() === heroUrl && request.resourceType() === 'image'
   );
@@ -208,7 +208,7 @@ test('direct article navigation requests its hero image from the prerendered doc
   expect(articleResponse).not.toBeNull();
   expect(articleResponse.ok()).toBeTruthy();
   const documentHtml = await articleResponse.text();
-  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog\/jpg-to-pdf-guide\.svg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
+  expect(documentHtml).toMatch(/<link rel="preload" as="image" href="\/blog-covers\/jpg-to-pdf-blog\.jpg"[^>]*fetchpriority="high"\s*\/?\s*>/i);
   expect(documentHtml).toContain('data-seo-prerender="true"');
 
   const heroRequest = await heroRequestPromise;
