@@ -363,7 +363,7 @@ const routeSources = new Map([
   [baseUrl + '/', ['src/App.tsx', 'src/constants.ts', 'scripts/prerender-seo.mjs']],
   [baseUrl + '/blog', ['src/blogData.ts', 'src/components/Blog.tsx']],
   ...posts.map((post) => [baseUrl + '/blog/' + slugify(post.title), ['src/blogData.ts']]),
-  ...tools.map((tool) => [baseUrl + '/tool/' + tool.id, ['src/toolContent.ts', 'src/constants.ts', 'src/components/ToolLayout.tsx']]),
+  ...tools.map((tool) => [baseUrl + '/tool/' + tool.id, ['src/toolMeta.ts', 'src/toolSeoContent.ts', 'src/constants.ts', 'src/components/ToolLayout.tsx']]),
   ...pages.map((page) => [baseUrl + '/' + page.slug, page.slug === 'about' || page.slug === 'contact'
     ? ['src/components/StaticInfoPage.tsx', 'scripts/prerender-seo.mjs']
     : ['src/content.ts', 'src/components/StaticLegalPage.tsx']])
