@@ -23,13 +23,13 @@ const attr = (tag, name) => {
 let converted = 0;
 for (const file of htmlFiles) {
   let html = fs.readFileSync(file, 'utf8');
-  html = html.replace(/<img\\b[^>]*>/gi, (tag) => {
+  html = html.replace(/<img\b[^>]*>/gi, (tag) => {
     const src = attr(tag, 'src');
-    if (!src.startsWith('/') || !/\\.jpe?g$/i.test(src)) return tag;
+    if (!src.startsWith('/') || !/\.jpe?g$/i.test(src)) return tag;
     const sourceFile = path.join(dist, src.slice(1));
     if (!fs.existsSync(sourceFile)) return tag;
 
-    const base = src.replace(/\\.jpe?g$/i, '');
+    const base = src.replace(/\.jpe?g$/i, '');
     const widths = [96, 480, 768, 1200].filter((width) =>
       fs.existsSync(path.join(dist, base.slice(1) + '-' + width + '.webp'))
     );
