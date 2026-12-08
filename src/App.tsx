@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code, MousePointerClick, ImagePlus, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
 import { TOOL_SEO_META } from './toolContent';
-import { BLOG_POSTS } from './blogData';
+import { BLOG_POSTS_META } from './blogMeta';
 import { createPageRegistry, findPageByRoute } from './seo/pageRegistry';
 import { buildRouteSchema, setManagedRouteSchema } from './seo/schema';
 import { cn } from './lib/utils';
@@ -27,7 +27,7 @@ import { Suspense } from 'react';
 
 
 type Page = 'home' | 'blog' | 'about' | 'contact' | 'privacy' | 'terms' | 'disclaimer' | '404';
-const APP_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META, blogPosts: BLOG_POSTS });
+const APP_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META, blogPosts: BLOG_POSTS_META });
 
 const readStorage = (key: string): string | null => {
   try { return localStorage.getItem(key); } catch { return null; }
