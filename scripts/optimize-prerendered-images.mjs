@@ -16,7 +16,7 @@ collect(dist);
 
 const escapeAttr = (value) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const attr = (tag, name) => {
-  const match = tag.match(new RegExp('\\b' + name + '=["\\']([^"\\']*)["\\']', 'i'));
+  const match = tag.match(new RegExp('\\b' + name + '="([^"]*)"', 'i'));
   return match?.[1] ?? '';
 };
 
