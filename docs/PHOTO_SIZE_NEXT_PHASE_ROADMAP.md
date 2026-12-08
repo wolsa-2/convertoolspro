@@ -4,16 +4,16 @@
 **Repository:** `wolsa-2/convertoolspro`  
 **Live website:** https://photosize.vercel.app/  
 **Working branch:** `photosize/perf-blog-metadata-split-dec08`  
-**Roadmap status:** Current; replaces the older phase-by-phase plan below this file's previous revision.
+**Roadmap status:** Current; supersedes the previous long-form roadmap and its stale checkpoints.
 
 ## 1. Current source of truth
 
 - **Production app commit:** `f067be21776127fc12cdd91e4b9f96d423752728` (`f067be2`).
 - **Production deployment:** `dpl_Fj4pJ5K1Dk3A6vGeAYLTMUCCDYae` — Vercel state `READY`; alias `photosize.vercel.app`.
-- **Latest working-branch HEAD at review:** `c18c84a538cd41d71924140f5278a94a62061eab` (`c18c84a`, roadmap/documentation update).
+- **Application-code baseline before this roadmap cleanup:** `c18c84a538cd41d71924140f5278a94a62061eab` (`c18c84a`). This cleanup changes documentation only.
 - **PR #34:** OPEN, DRAFT, UNMERGED. It is not the production release mechanism for the already-deployed `f067be2` app commit.
 - **CI on deployed app commit:** run `48109502368` — passed.
-- **Latest CI on current documentation commit:** run `48112175759` — passed, including TypeScript, production build, dependency audit, browser smoke tests and mobile Lighthouse.
+- **Latest completed CI evidence before this roadmap-only cleanup:** run `48112175759` on `c18c84a` — passed, including TypeScript, production build, dependency audit, browser smoke tests and mobile Lighthouse. No CI result is claimed for this new documentation commit.
 - **Sitemap:** production build reported 17 URLs. Homepage and all six tool routes were confirmed to respond; this is route-delivery evidence, not proof that each tool's interactive workflow works.
 - **Production design:** approved visual baseline is locked. Do not change layout, colours, cards, typography, spacing, navigation, logo or image assets unless the owner explicitly asks.
 
@@ -109,8 +109,8 @@ If evidence is weak or expected impact is marginal, defer the task.
 | Item | Current status |
 |---|---|
 | Production | Live; `f067be2`; deployment READY |
-| Latest branch HEAD | `c18c84a` |
-| Latest CI | `48112175759` — passed |
+| App-code baseline | `c18c84a` (roadmap-only cleanup follows) |
+| Latest completed CI | `48112175759` on `c18c84a` — passed |
 | PR #34 | Open / Draft / Unmerged |
 | Homepage + six tool routes | Route delivery confirmed |
 | Six interactive workflows | Not yet individually verified |
