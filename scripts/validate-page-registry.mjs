@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { TOOLS } from '../src/constants.ts';
 import { BLOG_POSTS } from '../src/blogData.ts';
-import { TOOL_SEO_META } from '../src/toolContent.ts';
+import { TOOL_SEO_META } from '../src/toolMeta.ts';
 import {
   BLOG_INDEX_META,
   HOME_PAGE_META,

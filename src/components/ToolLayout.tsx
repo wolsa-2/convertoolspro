@@ -1,5 +1,5 @@
-import React from 'react';
-import { TOOLS_SEO_CONTENT, TOOLS_FAQ, TOOL_SEO_META } from '../toolContent';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
+import { TOOLS_FAQ, TOOL_SEO_META } from '../toolMeta';
 import { TOOLS, Tool } from '../constants';
 import { createPageRegistry, findPageByRoute } from '../seo/pageRegistry';
 import { AdUnit } from './AdUnit';
@@ -16,7 +16,29 @@ interface ToolLayoutProps {
 const TOOL_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
 
 export default function ToolLayout({ children, title, description, toolId, onToolNavigate }: ToolLayoutProps) {
-  const seoContent = TOOLS_SEO_CONTENT[toolId] || ''; 
+  const [seoContentState, setSeoContentState] = useState<{ toolId: string; html: string } | null>(null);
+  const seoContent = seoContentState?.toolId === toolId ? seoContentState.html : null;
+
+  useEffect(() => {
+    let cancelled = false;
+    import('../toolSeoContent')
+      .then(({ TOOLS_SEO_CONTENT }) => {
+        if (!cancelled) setSeoContentState({ toolId, html: TOOLS_SEO_CONTENT[toolId] || '' });
+      })
+      .catch(() => {
+        if (!cancelled) setSeoContentState({ toolId, html: '' });
+      });
+    return () => { cancelled = true; };
+  }, [toolId]);
+
+  useLayoutEffect(() => {
+    if (seoContent === null) return;
+    const appRoot = document.getElementById('app-root');
+    const prerender = document.querySelector('[data-seo-prerender="true"]');
+    if (appRoot) appRoot.hidden = false;
+    prerender?.remove();
+  }, [seoContent]);
+
   const faqs = TOOLS_FAQ[toolId] || [];
 
   const currentTool = TOOLS.find(t => t.id === toolId);
@@ -103,7 +125,7 @@ export default function ToolLayout({ children, title, description, toolId, onToo
           {/* SEO Content Section - The "Publisher Content" */}
           <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 shadow-sm p-5 sm:p-8 space-y-6">
              <div className="prose prose-indigo prose-lg dark:prose-invert max-w-none text-slate-600 dark:text-slate-400 leading-relaxed space-y-8 seo-content" 
-                  dangerouslySetInnerHTML={{ __html: seoContent }} />
+                  dangerouslySetInnerHTML={{ __html: seoContent || '' }} />
           </div>
 
           {/* Reusable FAQ Section */}
