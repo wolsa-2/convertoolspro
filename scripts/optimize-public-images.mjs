@@ -36,7 +36,7 @@ async function main() {
   for (const dir of blogDirs) {
     if (!fs.existsSync(dir)) continue;
     for (const name of fs.readdirSync(dir)) {
-      if (!/\\.jpe?g$/i.test(name)) continue;
+      if (!/\.jpe?g$/i.test(name)) continue;
       await writeWebp(path.join(dir, name), [480, 768, 1200]);
       blogCount += 1;
     }
