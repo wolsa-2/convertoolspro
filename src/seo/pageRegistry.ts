@@ -43,6 +43,10 @@ export interface BlogPostSeoInput {
   metaDescription: string;
   category: string;
   image: string;
+  date: string;
+  dateModified?: string;
+  author: string;
+  keywords: string[];
 }
 
 export type ToolSeoMetaMap = Record<string, { title: string; description: string }>;
