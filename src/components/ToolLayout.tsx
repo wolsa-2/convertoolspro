@@ -16,15 +16,17 @@ interface ToolLayoutProps {
 const TOOL_PAGE_REGISTRY = createPageRegistry({ tools: TOOLS, toolSeoMeta: TOOL_SEO_META });
 
 export default function ToolLayout({ children, title, description, toolId, onToolNavigate }: ToolLayoutProps) {
-  const [seoContent, setSeoContent] = useState<string | null>(null);
+  const [seoContentState, setSeoContentState] = useState<{ toolId: string; html: string } | null>(null);
+  const seoContent = seoContentState?.toolId === toolId ? seoContentState.html : null;
+
   useEffect(() => {
     let cancelled = false;
     import('../toolSeoContent')
       .then(({ TOOLS_SEO_CONTENT }) => {
-        if (!cancelled) setSeoContent(TOOLS_SEO_CONTENT[toolId] || '');
+        if (!cancelled) setSeoContentState({ toolId, html: TOOLS_SEO_CONTENT[toolId] || '' });
       })
       .catch(() => {
-        if (!cancelled) setSeoContent('');
+        if (!cancelled) setSeoContentState({ toolId, html: '' });
       });
     return () => { cancelled = true; };
   }, [toolId]);
