@@ -2957,16 +2957,17 @@ Correction made on the working branch:
 
 ### SEO audit continuation
 
-The user's latest SEO Site Checkup screenshot is the basis for the next investigation. The seven reported failures must be verified against the exact affected production routes and rendered HTML before code changes. Do not assume an audit warning is a defect without checking its target element and context.
+The user's latest SEO Site Checkup screenshot is the basis for the next investigation. It explicitly reports seven failed checks: Image ALT, Responsive Images, Google Analytics detection, Favicon, Modern Image Format, Render-Blocking Resources and Plaintext Emails. The screenshot separately shows Meta Descriptions and Heading Tags as passed; do not rework them. Its summary card and detailed test panel contain different statuses, so verify current production behaviour and exact affected elements before treating a service-side recommendation as a code defect.
 
-Source inspection on the current working branch found:
-- Homepage title and meta description are present in `index.html`.
-- The homepage has one visible H1 in the React component, and the prerendered homepage H1 uses the same text.
-- Tool-card and related-tool icons intentionally use `alt=""` with `aria-hidden="true"`; these are decorative icons next to visible tool names, so do not add repetitive ALT text blindly.
-- User-selected image previews use filenames as ALT text; blog hero images use article titles.
-- A favicon SVG is referenced by the homepage and a web manifest is present.
-- The Inter font is preloaded in `index.html` and declared with `font-display: swap` in CSS. Inspect actual render-blocking diagnostics before changing font loading.
-- GA4/GTM and consent behavior must be inspected on the exact current production branch before any analytics edits; do not replace or duplicate tracking.
+Source inspection on the current production branch found:
+- Homepage title and meta description are present; the screenshot confirms both pass.
+- Homepage has one H1; prerendered and client-rendered H1 text match. The screenshot confirms Heading Tags pass.
+- Tool-card and related-tool icons intentionally use `alt=""` with `aria-hidden="true"` next to visible tool names; these are decorative, so do not add repetitive ALT text blindly. User-selected image previews use filenames as ALT text; blog hero images use article titles.
+- `favicon-v2.svg` is referenced and `site.webmanifest` exists, but `public/favicon.ico` is absent. The audit says it could not find a working favicon. Verify actual icon URL responses and browser recognition; a conventional ICO derived from the existing brand mark may be the lowest-risk fix.
+- Six homepage tool-card images are JPEG files with `.png.jpg` names. The screenshot reports 7 image requests totaling about 152.84 KB and flags responsive images and modern image formats. Inspect dimensions and generate properly sized WebP variants only if quality and all image references are preserved.
+- Inter is preloaded and uses `font-display: swap`; CSS includes Tailwind. The audit flags render-blocking resources, but its detailed resource list is collapsed in the screenshot. Obtain that list before changing CSS/font loading.
+- GA4 and Google Ads IDs are configured in `src/App.tsx`, but tracking initializes only after cookie consent is accepted. The crawler may not have accepted consent. Do not add a duplicate tag or weaken consent.
+- Contact page visibly displays the support email as a `mailto:` link. This is intentional contact information; do not remove the support channel without a replacement.
 
 ### Next exact actions
 
