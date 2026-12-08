@@ -1,5 +1,5 @@
 import { TOOLS } from '../constants';
-import { BLOG_POSTS, type BlogPost } from '../blogData';
+import { BLOG_POSTS_META } from '../blogMeta';
 import { TOOL_SEO_META, TOOLS_FAQ } from '../toolContent';
 import { PHOTOSIZE_BRAND_PROFILE } from './brandProfile';
 import { createPageRegistry, findPageByRoute, SITE_ORIGIN, slugifyArticleTitle } from './pageRegistry';
@@ -7,7 +7,7 @@ import { createPageRegistry, findPageByRoute, SITE_ORIGIN, slugifyArticleTitle }
 const PAGE_REGISTRY = createPageRegistry({
   tools: TOOLS,
   toolSeoMeta: TOOL_SEO_META,
-  blogPosts: BLOG_POSTS,
+  blogPosts: BLOG_POSTS_META,
 });
 
 const HOME_FAQS = [
@@ -39,7 +39,7 @@ function breadcrumbSchema(route: string) {
 }
 
 /** Build the canonical JSON-LD for one PhotoSize route, shared by prerender and SPA navigation. */
-export function buildRouteSchema(route: string, selectedPost?: BlogPost | null): Record<string, unknown> {
+export function buildRouteSchema(route: string, selectedPost?: import('./pageRegistry').BlogPostSeoInput | null): Record<string, unknown> {
   const page = findPageByRoute(PAGE_REGISTRY, route);
   const url = SITE_ORIGIN + route;
 
@@ -137,7 +137,7 @@ export function buildRouteSchema(route: string, selectedPost?: BlogPost | null):
       name: 'PhotoSize Journal',
       url,
       description: page?.description,
-      blogPost: BLOG_POSTS.map((post) => ({
+      blogPost: BLOG_POSTS_META.map((post) => ({
         '@type': 'BlogPosting',
         headline: post.title,
         url: SITE_ORIGIN + '/blog/' + slugifyArticleTitle(post.title),
@@ -145,7 +145,7 @@ export function buildRouteSchema(route: string, selectedPost?: BlogPost | null):
     };
   }
 
-  const post = selectedPost || BLOG_POSTS.find((item) => '/blog/' + slugifyArticleTitle(item.title) === route);
+  const post = selectedPost || BLOG_POSTS_META.find((item) => '/blog/' + slugifyArticleTitle(item.title) === route);
   if (post && page?.type === 'article') {
     const published = new Date(post.date);
     const modified = new Date(post.dateModified || post.date);
