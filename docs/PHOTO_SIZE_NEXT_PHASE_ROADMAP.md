@@ -1,6 +1,6 @@
 # PhotoSize — Current Execution Roadmap
 
-**Last reviewed:** 2026-12-08  
+**Last reviewed:** 2026-12-08 (latest CI refresh)  
 **Repository:** `wolsa-2/convertoolspro`  
 **Live website:** https://photosize.vercel.app/  
 **Working branch:** `photosize/perf-blog-metadata-split-dec08`  
@@ -13,7 +13,7 @@
 - **Application-code baseline before this roadmap cleanup:** `c18c84a538cd41d71924140f5278a94a62061eab` (`c18c84a`). This cleanup changes documentation only.
 - **PR #34:** OPEN, DRAFT, UNMERGED. It is not the production release mechanism for the already-deployed `f067be2` app commit.
 - **CI on deployed app commit:** run `48109502368` — passed.
-- **Latest completed CI evidence before this roadmap-only cleanup:** run `48112175759` on `c18c84a` — passed, including TypeScript, production build, dependency audit, browser smoke tests and mobile Lighthouse. No CI result is claimed for this new documentation commit.
+- **Latest completed CI:** run `48118887081` (#1072) on `7be5c29` — passed, including dependency audit, TypeScript, production build, browser smoke tests and mobile Lighthouse. This is a PR-branch CI result, not a production deployment.
 - **Sitemap:** production build reported 17 URLs. Homepage and all six tool routes were confirmed to respond; this is route-delivery evidence, not proof that each tool's interactive workflow works.
 - **Production design:** approved visual baseline is locked. Do not change layout, colours, cards, typography, spacing, navigation, logo or image assets unless the owner explicitly asks.
 
@@ -36,7 +36,7 @@ Out of scope: GEO, AEO, AIO, AI-visibility tracking, speculative schema, redesig
 - Production deployment `f067be2` is READY and the canonical production alias is active.
 - Homepage and all six production tool routes return successfully.
 - CI run `48109502368` passed on the deployed app commit.
-- CI run `48112175759` passed on the latest documentation commit.
+- CI run `48118887081` (#1072) passed on PR branch commit `7be5c29`.
 - No CSS/SCSS or image assets were changed in the performance-split release.
 
 Do not rerun these checks without a code change, failure, regression signal or specific reason.
@@ -72,7 +72,7 @@ Compare the current production experience against the owner's approved design on
 
 **Screenshot observation:** the first-visit cookie consent panel is visible over the lower portion of the homepage and tool screenshots, obscuring some content beneath it until a consent choice is made. This is recorded for review only; no change is authorized or justified until the post-consent state is checked and the panel is compared with the approved design.
 
-**Still blocked:** connected browser access has no originating browser context, so live desktop screenshots and a direct comparison with the approved design reference are not currently available. Do not claim P1 complete.
+**Latest CI evidence (2026-12-08):** run `48118887081` (#1072) completed successfully. Its Lighthouse artifact `16194971970` contains 17 mobile reports. Performance scores: homepage 99; Blog 96; six tool routes 97–98; four articles 96–97; About/Contact/Privacy/Terms/Disclaimer 98. Accessibility, Best Practices and SEO each scored 100 on all 17 reports; viewport audit passed all 17. These are Lighthouse scores from CI's locally built preview, not live-production measurements or proof of visual parity.\n\n**Still blocked:** connected browser access has no originating browser context, so live desktop screenshots and a direct comparison with the approved design reference are not currently available. Do not claim P1 complete.
 
 **Acceptance:** no unintended visual regression, clipped controls, horizontal overflow or blocked tool actions. If screenshot/browser access is unavailable, record the limitation; do not infer a pass. No redesign is part of this task.
 
@@ -116,17 +116,17 @@ If evidence is weak or expected impact is marginal, defer the task.
 
 **P0 automated QA is passed:** 42 Playwright tests passed on the CI-built app corresponding to deployed code `f067be2`, including all six tools and mobile cropper touch interaction. **P1 is partially evidenced, not complete:** all 17 CI mobile Lighthouse reports were inspected (Performance 96–99; Accessibility, Best Practices and SEO 100; viewport audit passed), and screenshots were captured for review. Desktop parity and direct comparison with the approved design remain blocked because the connected browser extension has no originating browser context; Firecrawl also remains unavailable due insufficient credits. **P2 data refresh (2026-12-08):** GSC 3 clicks / 7 impressions / average position 22.29 for 2026-11-08 to 2026-12-05; Bing 0 clicks / 9 impressions with partial 6/28-day coverage. Google sitemap last downloaded 2026-12-07 (17 URLs, 0 errors/warnings); Bing last downloaded 2026-11-29 (35 URLs reported). No SEO edits or sitemap resubmission are justified yet. Next P2 action: verify the currently served sitemap and recheck Bing after its download date advances. Keep the live design unchanged.
 
-## 7. Progress record
+## 7. Latest CI refresh (2026-12-08)\n\n- Workflow run `48118887081` (#1072), head commit `7be5c29a06e64060402662309a7992f2231ca4fd`: **completed successfully**.\n- Dependency security audit, TypeScript check, production build, browser smoke tests and mobile Lighthouse audit all passed.\n- Lighthouse artifact `16194971970`: 17 mobile route reports; Performance 96–99, Accessibility 100, Best Practices 100, SEO 100; viewport audit passed on all 17.\n- Vercel Preview deployment `dpl_25a92h6cSMb1VpHDxiVcDkh2cXF7` is READY for the same branch commit. Preview URL: https://photosize-6oyyuu6sz-wolsa-2s-projects.vercel.app. Browser-context access is still unavailable, so visual inspection remains pending.\n- No production deployment, merge, app-code change, design change, sitemap edit or sitemap resubmission occurred. PR #34 remains OPEN / DRAFT / UNMERGED.\n\n## 8. Progress record
 
 | Item | Current status |
 |---|---|
 | Production | Live; `f067be2`; deployment READY |
 | App-code baseline | `c18c84a` (roadmap-only cleanup follows) |
-| Latest completed CI | `48112175759` on `c18c84a` — passed |
+| Latest completed CI | `48118887081` (#1072) on `7be5c29` — passed |
 | PR #34 | Open / Draft / Unmerged |
 | Homepage + six tool routes | Route delivery confirmed |
 | Six interactive workflows | CI Playwright suite: all six passed; live production runtime not manually verified |
-| Mobile Lighthouse evidence | 17 CI preview routes; Performance 96–99, Accessibility/Best Practices/SEO 100; viewport audit passed |
+| Mobile Lighthouse evidence | Latest run #1072: 17 CI preview routes; Performance 96–99, Accessibility/Best Practices/SEO 100; viewport audit passed |
 | Search data (2026-11-08 to 2026-12-05) | GSC 3 clicks / 7 impressions / avg position 22.29; Bing 0 clicks / 9 impressions (6/28 days only) |
 | Sitemap status (checked 2026-12-08) | Google: 17 URLs, 0 errors/warnings, downloaded 2026-12-07; Bing: 35 URLs, last downloaded 2026-11-29; discrepancy pending recrawl |
 | Desktop/mobile visual parity | Partial mobile evidence only; desktop and approved-reference comparison still pending |
