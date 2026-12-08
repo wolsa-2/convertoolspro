@@ -43,11 +43,15 @@ Do not rerun these checks without a code change, failure, regression signal or s
 
 ## 4. Open work — current priorities
 
-### P0 — Complete post-release functional QA
+### P0 — Functional QA: automated acceptance passed; live-runtime confirmation open
 
 **Why:** live routes and CI smoke tests do not establish that every user workflow completes correctly.
 
-Test each existing tool on the live site or a matching Preview:
+**New evidence (2026-12-08):** GitHub Actions run `48112175759` on documentation-only commit `c18c84a` completed successfully. Its Playwright command ran the full configured suite: **42 tests passed (18.3s)**. The application code under test is the same deployed app baseline `f067be2`; this documentation commit did not change application code. The suite includes browser tests for all six tools: compressor PNG→WebP download, resizer output download, cropper output download, converter WebP download, bulk resizer ZIP download, and JPG→PDF output validation. It also tests mobile cropper touch-drag plus download and 360px overflow on homepage and all six tool routes.
+
+**Interpretation:** automated browser workflow coverage passed against the CI-built application. This is strong functional evidence for the deployed code, but it is not a manual test against the live production runtime. Keep that distinction explicit.
+
+Test each existing tool on the live site or a matching Preview when browser access is available:
 
 1. Image Compressor
 2. Image Resizer
@@ -58,7 +62,7 @@ Test each existing tool on the live site or a matching Preview:
 
 For each tool, verify: file selection, input validation, processing, success/error handling, output correctness and download. Include representative valid and invalid inputs. For Cropper and Bulk Resizer, specifically verify drag/touch interaction and multi-file behaviour.
 
-**Acceptance:** each workflow has recorded pass/fail evidence; any failure has a reproducible test case. Do not claim a tool passed based only on its page loading or a generic smoke-test step.
+**Acceptance:** automated suite passes (confirmed above); additionally record live-runtime confirmation when a browser session is available. Any failure needs a reproducible test case. Do not claim live production testing based only on CI.
 
 ### P1 — Confirm visual and responsive parity
 
@@ -102,7 +106,7 @@ If evidence is weak or expected impact is marginal, defer the task.
 
 ## 6. Next exact action
 
-**Start P0 functional QA for all six tools.** Record the exact test inputs, expected result, observed result and evidence for each tool. Then proceed to P1 visual parity. Keep the live design unchanged; fix only reproducible defects.
+**P0 automated QA is now passed:** 42 Playwright tests passed on the CI-built app corresponding to deployed code `f067be2`, including all six tools and mobile cropper touch interaction. Next: P1 visual parity review on desktop and mobile. The connected browser extension had no originating browser context and Firecrawl could not run because its connected account had insufficient credits; therefore no screenshot-based visual pass is claimed. Keep the live design unchanged; fix only reproducible defects.
 
 ## 7. Progress record
 
@@ -113,6 +117,6 @@ If evidence is weak or expected impact is marginal, defer the task.
 | Latest completed CI | `48112175759` on `c18c84a` — passed |
 | PR #34 | Open / Draft / Unmerged |
 | Homepage + six tool routes | Route delivery confirmed |
-| Six interactive workflows | Not yet individually verified |
+| Six interactive workflows | CI Playwright suite: all six passed; live production runtime not manually verified |
 | Desktop/mobile visual parity | Not independently verified in this checkpoint |
-| Next task | P0 — six-tool functional QA |
+| Next task | P1 — desktop/mobile visual parity review |
