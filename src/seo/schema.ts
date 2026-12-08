@@ -1,6 +1,6 @@
 import { TOOLS } from '../constants';
 import { BLOG_POSTS_META } from '../blogMeta';
-import { TOOL_SEO_META, TOOLS_FAQ } from '../toolContent';
+import { TOOL_SEO_META, TOOLS_FAQ } from '../toolMeta';
 import { PHOTOSIZE_BRAND_PROFILE } from './brandProfile';
 import { createPageRegistry, findPageByRoute, SITE_ORIGIN, slugifyArticleTitle } from './pageRegistry';
 
