@@ -23,7 +23,18 @@ const attr = (tag, name) => {
 let converted = 0;
 for (const file of htmlFiles) {
   let html = fs.readFileSync(file, 'utf8');
-  html = html.replace(/<img\b[^>]*>/gi, (tag) => {
+  let insidePicture = false;
+  html = html.replace(/<\/?picture\b[^>]*>|<img\b[^>]*>/gi, (tag) => {
+    if (/^<picture\b/i.test(tag)) {
+      insidePicture = true;
+      return tag;
+    }
+    if (/^<\/picture/i.test(tag)) {
+      insidePicture = false;
+      return tag;
+    }
+    if (insidePicture) return tag;
+
     const src = attr(tag, 'src');
     if (!src.startsWith('/') || !/\.jpe?g$/i.test(src)) return tag;
     const sourceFile = path.join(dist, src.slice(1));
@@ -37,12 +48,12 @@ for (const file of htmlFiles) {
 
     const srcSet = widths.map((width) => base + '-' + width + '.webp ' + width + 'w').join(', ');
     const isToolIcon = widths.length === 1 && widths[0] === 96;
-    const sizes = isToolIcon ? '48px' :
-      src.includes('/blog-covers/') ? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' : '100vw';
+    const sizes = attr(tag, 'sizes') || (isToolIcon ? '48px' :
+      src.includes('/blog-covers/') ? '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw' : '100vw');
     converted += 1;
-    return '<picture><source type="image/webp" srcset="' + escapeAttr(srcSet) + '" sizes="' + sizes + '" />' + tag + '</picture>';
+    return '<picture><source type="image/webp" srcset="' + escapeAttr(srcSet) + '" sizes="' + escapeAttr(sizes) + '" />' + tag + '</picture>';
   });
   fs.writeFileSync(file, html);
 }
 
-console.log('Added responsive WebP sources to ' + converted + ' prerendered images across ' + htmlFiles.length + ' HTML pages.');
+console.log('Added responsive WebP sources to ' + converted + ' prerendered images across ' + htmlFiles.length + ' HTML pages without nesting existing picture elements.');
