@@ -1,11 +1,14 @@
 # PhotoSize — Next-Phase Execution Roadmap
 
 **Document status:** Active working plan  
-**Last updated:** 2026-12-05
+**Last updated:** 2026-12-08
 **Repository:** `wolsa-2/convertoolspro`  
 **Working branch:** `seo/unified-five-layer-architecture`  
 **Current branch HEAD at latest implementation checkpoint:** `2be4eb746b7639824c8a15146e3912336afb916d` (implementation; roadmap checkpoint commit follows)
 **Production status:** Unchanged; production deployment is NOT approved.
+
+
+> **Owner scope override — 2026-12-08 (authoritative):** PhotoSize work is limited to **SEO and SXO**. GEO, AEO, AIO, AI visibility tracking and dedicated generative-search optimization are out of scope. Do not create tasks, audits, measurements, deliverables or code changes for those topics. Keep useful semantic headings, FAQs and factual content only where they directly support ordinary SEO and user experience. This override supersedes conflicting older sections and historical checkpoints below. Preserve existing site assets and routes unless a verified SEO/SXO defect requires a change.
 
 > Resume rule: Before doing any further PhotoSize work, read this document and `docs/SEO_UNIFIED_ARCHITECTURE.md`. Then inspect the current branch HEAD, changed files, latest CI run and Preview deployment. Do not rely on an old chat summary if repository state has moved.
 
@@ -2938,3 +2941,43 @@ Correction made on the working branch:
 - Updated only the `renderHome` section in `src/App.tsx`: explicit high-contrast white tool titles, navy tool cards, navy Why PhotoSize/FAQ panels, and a navy How PhotoSize Works panel with consistent step cards. Existing content, routes, assets, and interactions retained.
 - Latest scoped homepage correction commit: `3c93e9837af41ccd8eea36a8f0095b0b73b165b0`.
 - QA: CI and a fresh Preview for this exact commit are required. No production deployment performed.
+
+
+---
+
+## 78. Current continuation checkpoint — 2026-12-08
+
+- **Current working branch:** `seo/unified-five-layer-architecture`.
+- **Latest branch HEAD:** `deef30774b6960338fdb4da8a7b693501995c84d`.
+- **Latest commit:** `docs: record screenshot-based homepage visual correction` (documentation-only commit).
+- **Latest CI:** Quality Checks run `47645699779` — completed successfully.
+- **Latest Vercel Preview:** `https://photosize-r46sz40g0-wolsa-2s-projects.vercel.app`, deployment `dpl_cRQHDTs2syK6ThkQ9Uizyqtp7Qh8`, state `READY`.
+- **Production baseline:** branch `photosize/tool-card-grey-shadow-dec-2026`, commit `b08bddd707b1db04940182d1dd84610a16dd20e1`; unchanged by this checkpoint.
+- **Production deployment:** no new production deployment or alias promotion performed.
+
+### SEO audit continuation
+
+The user's latest SEO Site Checkup screenshot is the basis for the next investigation. The seven reported failures must be verified against the exact affected production routes and rendered HTML before code changes. Do not assume an audit warning is a defect without checking its target element and context.
+
+Source inspection on the current working branch found:
+- Homepage title and meta description are present in `index.html`.
+- The homepage has one visible H1 in the React component, and the prerendered homepage H1 uses the same text.
+- Tool-card and related-tool icons intentionally use `alt=""` with `aria-hidden="true"`; these are decorative icons next to visible tool names, so do not add repetitive ALT text blindly.
+- User-selected image previews use filenames as ALT text; blog hero images use article titles.
+- A favicon SVG is referenced by the homepage and a web manifest is present.
+- The Inter font is preloaded in `index.html` and declared with `font-display: swap` in CSS. Inspect actual render-blocking diagnostics before changing font loading.
+- GA4/GTM and consent behavior must be inspected on the exact current production branch before any analytics edits; do not replace or duplicate tracking.
+
+### Next exact actions
+
+1. Fetch the exact seven failed audit details, affected URLs and element-level evidence from the user's report.
+2. Verify each finding against production and the current Preview separately; distinguish false positives, crawler limitations and genuine defects.
+3. Inspect every registered route for unique title, meta description, exactly one appropriate H1, semantic heading order, meaningful image ALT, favicon responses and critical request waterfall.
+4. Compare production baseline and Preview before making changes; retain the approved design and all six working tools.
+5. Implement only verified fixes on this working branch, run CI, and inspect a fresh Preview.
+6. Record evidence and update this roadmap. Production remains unchanged unless the user separately approves a specific release.
+
+**Current phase:** SEO audit remediation / evidence gathering.  
+**Last completed:** branch, production baseline, latest CI and Preview deployment verified; current source metadata, headings, image ALT patterns and favicon references inspected.  
+**Blocked:** direct rendered Preview inspection is unavailable in the current browser context; the Preview URL is READY, but its live DOM and screenshot have not been independently inspected here.  
+**Next action:** obtain element-level audit findings and verify the corresponding live routes before modifying code.
