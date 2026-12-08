@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useLayoutEffect } from 'react';
 import { Search, Menu, X, Heart, Zap, Home, Shield, FileText, ArrowRight, Moon, Sun, Image as ImageIcon, ChevronDown, Code, MousePointerClick, ImagePlus, Download } from 'lucide-react';
 import { TOOLS, CATEGORIES, Category, Tool } from './constants';
-import { TOOL_SEO_META } from './toolContent';
+import { TOOL_SEO_META } from './toolMeta';
 import { BLOG_POSTS_META } from './blogMeta';
 import { createPageRegistry, findPageByRoute } from './seo/pageRegistry';
 import { buildRouteSchema, setManagedRouteSchema } from './seo/schema';
@@ -332,7 +332,6 @@ export default function App() {
             <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
           </div>
         }>
-          <PrerenderHandoff />
           {component}
         </Suspense>
       </ToolLayout>
