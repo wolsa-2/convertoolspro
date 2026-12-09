@@ -131,11 +131,11 @@ test('tool navigation keeps SEO content specific and avoids layout shifts', asyn
   });
 
   const tools = [
-    ['Image Compressor', '/tool/image-compressor'],
-    ['Image Resizer', '/tool/image-resizer'],
-    ['Image Cropper', '/tool/image-cropper'],
-    ['Image Converter', '/tool/image-converter'],
-    ['Bulk Image Resizer', '/tool/bulk-image-resizer'],
+    ['Compress Image', '/tool/image-compressor'],
+    ['Resize Image', '/tool/image-resizer'],
+    ['Crop Image', '/tool/image-cropper'],
+    ['Convert Image', '/tool/image-converter'],
+    ['Bulk Resize Images', '/tool/bulk-image-resizer'],
     ['Image to PDF', '/tool/jpg-to-pdf'],
   ];
   const seoContentByRoute = new Map();
