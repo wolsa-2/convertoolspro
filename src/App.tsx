@@ -189,7 +189,15 @@ export default function App() {
       document.head.appendChild(link);
     }
     link.setAttribute('href', canonical);
-    setManagedRouteSchema(buildRouteSchema(route));
+    let cancelled = false;
+    const updateRouteSchema = async () => {
+      const schema = route.startsWith('/tool/')
+        ? await import('./seo/toolSchema').then(({ buildToolRouteSchema }) => buildToolRouteSchema(route))
+        : buildRouteSchema(route);
+      if (!cancelled) setManagedRouteSchema(schema);
+    };
+    void updateRouteSchema();
+    return () => { cancelled = true; };
   }, [currentPage, activeTool]);
 
   const acceptCookies = () => {
