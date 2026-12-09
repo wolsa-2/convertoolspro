@@ -493,13 +493,11 @@ export default function ImageTools({ toolId }: Props) {
           ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
           : 0;
         const targetNote = requestedBytes > 0
-          ? output.blob.type === 'image/png'
-            ? ' Target size matching is available for JPG and WebP; PNG does not support adjustable quality. Bulk target size is applied per image.'
-            : output.blob.size <= requestedBytes
-              ? ' Target size reached for this image: ' + targetSize + ' ' + targetSizeUnit + ' or smaller.'
-              : ' The smallest result is still larger than your target. Try smaller dimensions or a larger target.'
+          ? output.blob.size <= requestedBytes
+            ? ' Requested maximum: ' + targetSize + ' ' + targetSizeUnit + '; target met.'
+            : ' Requested maximum: ' + targetSize + ' ' + targetSizeUnit + '; this image cannot be reduced below that limit with the current settings.'
           : '';
-        setMessage('Your file is ready: ' + output.name + '. ' + result + targetNote);
+        setMessage('Your file is ready: ' + output.name + '. Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Something went wrong while processing the image.');
