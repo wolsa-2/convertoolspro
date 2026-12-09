@@ -294,7 +294,7 @@ export default function ImageTools({ toolId }: Props) {
     } else {
       setMessage('No images selected. Choose a file to continue.');
     }
-    setCropRect({ x: 10, y: 10, w: 80, h: 80 });
+    setCropRect({ x: 0, y: 0, w: 100, h: 100 });
   };
 
   const clearImages = () => {
@@ -573,7 +573,9 @@ export default function ImageTools({ toolId }: Props) {
                             if (handle.includes('e')) { const change = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0; w = Math.max(2, Math.min(100 - x, w + change)); }
                             if (handle.includes('n')) { const change = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0; y = Math.max(0, Math.min(y + h - 2, y + change)); h = rect.y + rect.h - y; }
                             if (handle.includes('s')) { const change = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0; h = Math.max(2, Math.min(100 - y, h + change)); }
-                            return { x, y, w, h };
+                            const nextRect = { x, y, w, h };
+                            applyCropRect(nextRect);
+                            return nextRect;
                           });
                         }}
                         className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white p-0 shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
