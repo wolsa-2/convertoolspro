@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
-import { getNextDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
+import { getNextDimensions, getNextLargerDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -525,12 +525,18 @@ export default function ImageTools({ toolId }: Props) {
 
         let nextWidth: number, nextHeight: number;
         if (needLarger) {
-          const scale = 1.15;
-          nextWidth = Math.round(currentCanvas.width * scale);
-          nextHeight = Math.round(currentCanvas.height * scale);
-          if (nextWidth > MAX_OUTPUT_DIMENSION || nextHeight > MAX_OUTPUT_DIMENSION ||
-            nextWidth * nextHeight > MAX_OUTPUT_PIXELS ||
-            (nextWidth === currentCanvas.width && nextHeight === currentCanvas.height)) break;
+          const next = largest
+            ? getNextLargerDimensions(
+                { width: currentCanvas.width, height: currentCanvas.height },
+                targetBytes,
+                largest.bytes,
+                MAX_OUTPUT_DIMENSION,
+                MAX_OUTPUT_PIXELS,
+              )
+            : null;
+          if (!next) break;
+          nextWidth = next.width;
+          nextHeight = next.height;
         } else if (needSmaller) {
           const next = getNextDimensions({ width: currentCanvas.width, height: currentCanvas.height });
           if (!next) break;
