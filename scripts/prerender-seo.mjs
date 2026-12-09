@@ -8,6 +8,7 @@ import { TOOLS_SEO_CONTENT } from '../src/toolSeoContent.ts';
 import { STATIC_PAGES_CONTENT } from '../src/content.ts';
 import { PHOTOSIZE_BRAND_PROFILE } from '../src/seo/brandProfile.ts';
 import { buildRouteSchema } from '../src/seo/schema.ts';
+import { buildToolRouteSchema } from '../src/seo/toolSchema.ts';
 import {
   SITE_ORIGIN,
   BLOG_INDEX_META,
@@ -75,7 +76,7 @@ function setCanonical(html, url) {
   return matcher.test(html) ? html.replace(matcher, tag) : html.replace('</head>', '  ' + tag + newline + '</head>');
 }
 function writeRoute(route, meta, body, _legacySchema) {
-  const schema = buildRouteSchema(route);
+  const schema = route.startsWith('/tool/') ? buildToolRouteSchema(route) : buildRouteSchema(route);
   const url = baseUrl + route;
   const image = meta.image || baseUrl + '/og/photosize-home.png';
   const imageAlt = meta.imageAlt || meta.title;
