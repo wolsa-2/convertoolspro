@@ -121,8 +121,7 @@ export default function ImageTools({ toolId }: Props) {
   const [unit, setUnit] = useState<DimensionUnit>('px');
   const [dpi, setDpi] = useState('300');
   const [quality, setQuality] = useState(0.9);
-  const [minimumTargetSize, setMinimumTargetSize] = useState('');
-  const [maximumTargetSize, setMaximumTargetSize] = useState('');
+  const [targetSize, setTargetSize] = useState('');
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [format, setFormat] = useState('image/jpeg');
   const [keepRatio, setKeepRatio] = useState(true);
@@ -433,23 +432,11 @@ export default function ImageTools({ toolId }: Props) {
         );
       });
 
-    const minimumTargetBytes = minimumTargetSize.trim()
-      ? parseTargetBytes(minimumTargetSize, targetSizeUnit)
-      : null;
-    const maximumTargetBytes = maximumTargetSize.trim()
-      ? parseTargetBytes(maximumTargetSize, targetSizeUnit)
-      : null;
-    if (minimumTargetSize.trim() && minimumTargetBytes === null) {
-      throw new Error('Enter a valid minimum target size greater than zero.');
-    }
-    if (maximumTargetSize.trim() && maximumTargetBytes === null) {
-      throw new Error('Enter a valid maximum target size greater than zero.');
-    }
-    if (minimumTargetBytes !== null && maximumTargetBytes !== null && minimumTargetBytes > maximumTargetBytes) {
-      throw new Error('Minimum target size cannot be greater than maximum target size.');
-    }
-
-    if (minimumTargetBytes !== null || maximumTargetBytes !== null) {
+    const targetBytes = targetSize.trim() ? parseTargetBytes(targetSize, targetSizeUnit) : null;
+    if (targetSize.trim() && targetBytes === null) throw new Error('Enter a valid target file size greater than zero.');
+    const minimumTargetBytes = targetBytes;
+    const maximumTargetBytes = targetBytes;
+    if (targetBytes !== null) {
       const lossy = mime === 'image/jpeg' || mime === 'image/webp';
       let currentCanvas = canvas;
       let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
@@ -564,7 +551,7 @@ export default function ImageTools({ toolId }: Props) {
           ? ' Per-image target met for ' + met + ' of ' + targeted.length + ' images. ' +
             targeted.slice(0, 5).map(file =>
               file.name + ': ' + (file.blob.size / 1024).toFixed(1) + ' KB' +
-              (file.targetMet ? ' (range met)' : ' (closest feasible)')
+              (file.targetMet ? ' (target reached)' : ' (closest feasible)')
             ).join('; ') + (targeted.length > 5 ? '; and ' + (targeted.length - 5) + ' more.' : '')
           : '';
         setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).' + targetSummary);
@@ -577,9 +564,8 @@ export default function ImageTools({ toolId }: Props) {
           ? 'File size reduced by ' + (delta / 1024).toFixed(1) + ' KB (' + Math.round((delta / Math.max(1, originalSize)) * 100) + '%).'
           : 'Output is ' + (Math.abs(delta) / 1024).toFixed(1) + ' KB larger than the original.';
         const targetNote = output.minimumTargetBytes !== undefined || output.maximumTargetBytes !== undefined
-          ? ' Requested range: ' + (minimumTargetSize.trim() ? 'min ' + minimumTargetSize + ' ' + targetSizeUnit : 'no minimum') +
-            ' – ' + (maximumTargetSize.trim() ? 'max ' + maximumTargetSize + ' ' + targetSizeUnit : 'no maximum') +
-            (output.targetMet ? '; range met.' : '; closest feasible size returned.')
+          ? ' Requested target: ' + targetSize + ' ' + targetSizeUnit +
+            (output.targetMet ? '; target reached.' : '; closest feasible size returned.')
           : '';
         setMessage('Your file is ready: ' + output.name + '. Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote);
       }
@@ -726,20 +712,12 @@ export default function ImageTools({ toolId }: Props) {
                 <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
               </select>
             </label>
-            <div className="min-w-0 space-y-2 text-sm font-semibold text-slate-700">
-              <span>Target file size range <span className="font-normal text-slate-500">(optional)</span></span>
-              <div className="grid grid-cols-2 gap-2">
-                <label className="min-w-0 space-y-1 text-xs font-medium text-slate-600">Minimum
-                  <input type="number" min="0.001" step="any" value={minimumTargetSize} placeholder="No minimum" disabled={busy || loadingFiles} onChange={e => setMinimumTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-                </label>
-                <label className="min-w-0 space-y-1 text-xs font-medium text-slate-600">Maximum
-                  <input type="number" min="0.001" step="any" value={maximumTargetSize} placeholder="No maximum" disabled={busy || loadingFiles} onChange={e => setMaximumTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-                </label>
-              </div>
-              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 rounded-md border border-slate-200 bg-white px-2 py-2 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
-                <option value="KB">KB</option><option value="MB">MB</option>
-              </select>
-            </div>
+<label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
+            <span className="flex gap-2">
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+            </span>
+          </label>
           </div>
           {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">PNG remains lossless; dimensions may be resized up or down to approach your selected size range.</p>}
 
@@ -766,32 +744,28 @@ export default function ImageTools({ toolId }: Props) {
           </div>
           <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
           
-          <div className="space-y-2 text-sm font-semibold text-slate-700">
-            <span>Target file size range <span className="font-normal text-slate-500">(optional)</span></span>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1 text-xs font-medium text-slate-600">Minimum<input type="number" min="0.001" step="any" value={minimumTargetSize} placeholder="No minimum" disabled={busy || loadingFiles} onChange={e => setMinimumTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal" /></label>
-              <label className="space-y-1 text-xs font-medium text-slate-600">Maximum<input type="number" min="0.001" step="any" value={maximumTargetSize} placeholder="No maximum" disabled={busy || loadingFiles} onChange={e => setMaximumTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal" /></label>
-            </div>
-            <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
-          </div>
+<label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
+            <span className="flex gap-2">
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+            </span>
+          </label>
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
         <div className="photosize-settings-panel grid grid-cols-1 gap-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm sm:grid-cols-2">
           <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
-          <div className="space-y-2 text-sm font-semibold text-slate-700">
-            <span>Target file size range <span className="font-normal text-slate-500">(optional)</span></span>
-            <div className="grid grid-cols-2 gap-2">
-              <label className="space-y-1 text-xs font-medium text-slate-600">Minimum<input type="number" min="0.001" step="any" value={minimumTargetSize} placeholder="No minimum" disabled={busy || loadingFiles} onChange={e => setMinimumTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal" /></label>
-              <label className="space-y-1 text-xs font-medium text-slate-600">Maximum<input type="number" min="0.001" step="any" value={maximumTargetSize} placeholder="No maximum" disabled={busy || loadingFiles} onChange={e => setMaximumTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal" /></label>
-            </div>
-            <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
-          </div>
+<label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
+            <span className="flex gap-2">
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+            </span>
+          </label>
         </div>
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
-      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size range matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
+      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
     </div>
   );
 }
