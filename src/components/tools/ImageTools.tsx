@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
-import { getNextDimensions, getQualityCandidates, getTargetRangeDistance, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
+import { getNextDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -445,27 +445,57 @@ export default function ImageTools({ toolId }: Props) {
     const encode = (sourceCanvas: HTMLCanvasElement, requestedQuality: number) =>
       new Promise<Blob>((resolve, reject) => {
         sourceCanvas.toBlob(
-          blob => blob ? resolve(blob) : reject(new Error('Image export failed.')),
+          blob => {
+            if (!blob || blob.size < 1) {
+              reject(new Error('Image export failed or produced an empty file.'));
+              return;
+            }
+            if (blob.type !== mime) {
+              reject(new Error('This browser cannot export the selected image format. Choose another format and try again.'));
+              return;
+            }
+            resolve(blob);
+          },
           mime,
           requestedQuality,
         );
       });
 
+    const verifyOutput = async (blob: Blob, expectedWidth: number, expectedHeight: number) => {
+      const url = URL.createObjectURL(blob);
+      try {
+        const decoded = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const outputImage = new Image();
+          outputImage.onload = () => resolve(outputImage);
+          outputImage.onerror = () => reject(new Error('The exported image could not be decoded. Please try another format or smaller dimensions.'));
+          outputImage.src = url;
+        });
+        if (decoded.naturalWidth !== expectedWidth || decoded.naturalHeight !== expectedHeight) {
+          throw new Error('The exported image dimensions do not match the requested output. Please try again.');
+        }
+        if (blob.size < 1 || blob.type !== mime) {
+          throw new Error('The exported image failed file validation. Please choose another format and try again.');
+        }
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+
     const targetBytes = targetSize.trim() ? parseTargetBytes(targetSize, targetSizeUnit) : null;
     if (targetSize.trim() && targetBytes === null) throw new Error('Enter a valid target file size greater than zero.');
     // Browser encoders cannot guarantee an exact byte count; use a narrow
     // tolerance around the single requested target size.
-    const targetTolerance = targetBytes === null ? 0 : Math.max(1024, Math.round(targetBytes * 0.01));
+    const targetTolerance = targetBytes === null ? 0 : getTargetToleranceBytes(targetBytes);
     const minimumTargetBytes = targetBytes === null ? null : Math.max(1, targetBytes - targetTolerance);
     const maximumTargetBytes = targetBytes === null ? null : targetBytes + targetTolerance;
     if (targetBytes !== null) {
       const lossy = mime === 'image/jpeg' || mime === 'image/webp';
       let currentCanvas = canvas;
       let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
-      for (let dimensionPass = 0; dimensionPass < 24; dimensionPass++) {
+      for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
         const qualitySamples = getQualityCandidates();
-        const qualities = lossy ? qualitySamples.filter((_, index) => index % 2 === 0 || index === qualitySamples.length - 1) : [quality];
+        const qualities = lossy ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1) : [quality];
         for (const candidateQuality of qualities) {
           const blob = await encode(currentCanvas, candidateQuality);
           candidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
@@ -473,6 +503,7 @@ export default function ImageTools({ toolId }: Props) {
 
         const matching = selectCandidateInRange(candidates, minimumTargetBytes, maximumTargetBytes);
         if (matching) {
+          await verifyOutput(matching.blob, matching.width, matching.height);
           return { blob: matching.blob, width: matching.width, height: matching.height,
             minimumTargetBytes: minimumTargetBytes ?? undefined,
             maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: matching.quality };
@@ -523,6 +554,7 @@ export default function ImageTools({ toolId }: Props) {
       }
 
       if (closest) {
+        await verifyOutput(closest.blob, closest.width, closest.height);
         return { blob: closest.blob, width: closest.width, height: closest.height,
           minimumTargetBytes: minimumTargetBytes ?? undefined,
           maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: false, quality: closest.quality };
@@ -531,6 +563,7 @@ export default function ImageTools({ toolId }: Props) {
     }
 
     const blob = await encode(canvas, quality);
+    await verifyOutput(blob, canvas.width, canvas.height);
     return { blob, width: canvas.width, height: canvas.height };
   };
 
