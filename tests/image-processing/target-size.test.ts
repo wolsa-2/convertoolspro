@@ -4,6 +4,7 @@ import {
   createTargetSizeResult,
   getNextDimensions,
   getTargetRangeDistance,
+  getTargetToleranceBytes,
   isWithinTargetRange,
   selectCandidateInRange,
   selectClosestToRange,
@@ -102,4 +103,14 @@ test('returns the nearest candidate when a requested size range is infeasible', 
   assert.deepEqual(selectClosestToRange(candidates, 1000, 2000), candidates[1]);
   assert.equal(getTargetRangeDistance(950, 1000, 2000), 50);
   assert.equal(getTargetRangeDistance(2100, 1000, 2000), 100);
+});
+
+
+test('keeps target-size tolerance proportional for tiny and large targets', () => {
+  assert.equal(getTargetToleranceBytes(15 * 1024), 153);
+  assert.equal(getTargetToleranceBytes(1024), 10);
+  assert.equal(getTargetToleranceBytes(2 * 1024 * 1024), 20971);
+  assert.equal(getTargetToleranceBytes(1), 1);
+  assert.throws(() => getTargetToleranceBytes(0), RangeError);
+  assert.throws(() => getTargetToleranceBytes(1024, 0.1), RangeError);
 });
