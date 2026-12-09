@@ -6,7 +6,8 @@ import { BLOG_POSTS_META } from './blogMeta';
 import { createPageRegistry, findPageByRoute } from './seo/pageRegistry';
 import { buildRouteSchema, setManagedRouteSchema } from './seo/schema';
 import { cn } from './lib/utils';
-import ToolLayout from './components/ToolLayout';
+const loadToolLayout = () => import('./components/ToolLayout');
+const ToolLayout = React.lazy(loadToolLayout);
 import { AdUnit } from './components/AdUnit';
 
 
@@ -264,6 +265,8 @@ export default function App() {
   };
 
   const navigateToTool = (tool: Tool) => {
+    // Preload the shared tool shell before switching routes, keeping its UI transition responsive.
+    void loadToolLayout().catch(() => undefined);
     const path = `/tool/${encodeURIComponent(tool.id)}`;
     if (window.location.pathname !== path) window.history.pushState({}, '', path);
     setActiveTool(tool);
