@@ -61,14 +61,14 @@ Keep calculation helpers pure and testable. Keep browser APIs behind a small ada
 ### Required behavior
 
 - Define target size in bytes using one documented unit convention (KB = 1024 bytes and MB = 1024 × 1024 bytes unless product-wide copy explicitly chooses decimal units).
-- Treat the target as a **maximum output budget** by default. If the product later adds “closest size” mode, label it separately.
+- Treat the entered value as one **desired output size**, not a maximum-only budget. The UI keeps one Target File Size input with a KB/MB selector; the engine may adjust dimensions up or down to approach that size.
 - Use the same solver for Compressor, Resizer, Cropper, Converter and each Bulk item whenever target size is enabled.
 - Return a structured result: actual bytes, target bytes, target-met boolean, achieved dimensions, chosen quality (for lossy formats), and reason when the target could not be met.
 - Show actual output KB/MB after processing. Do not report “target reached” based only on input values.
 
 ### Format-aware strategy
 
-- **JPEG/WebP and other verified lossy encoders:** search quality candidates, retain the best valid candidate under the budget, then reduce dimensions only when the minimum acceptable quality still exceeds the budget. Verify browser encoder behavior; do not assume encoded size is perfectly monotonic with quality.
+- **JPEG/WebP and other verified lossy encoders:** search quality candidates, then adjust dimensions up or down toward the requested byte size. Verify browser encoder behavior; do not assume encoded size is perfectly monotonic with quality.
 - **PNG/lossless formats:** do not pretend a quality slider changes lossless PNG output. Reduce dimensions progressively only when the user has enabled target-size resizing, and preserve alpha. Consider an optional palette/quantization path only after evaluating quality, accessibility of implementation and licensing.
 - **Unsupported or passthrough formats:** disable target-size controls or explain the actual supported path; never show a control that has no effect.
 - **Tiny targets:** define a minimum useful dimension and return a clear “target infeasible” result rather than degrading to an unusable 1×1 image.
@@ -78,7 +78,7 @@ Keep calculation helpers pure and testable. Keep browser APIs behind a small ada
 ### Acceptance criteria
 
 - Automated tests cover target smaller than minimum possible, exact candidate hit, just-over/just-under boundaries, KB/MB conversion, PNG with alpha, JPEG, WebP where supported, unsupported MIME and multi-file bulk behavior.
-- For feasible targets, output is at or below the configured maximum. For infeasible targets, output is valid and the UI clearly states the target was not met.
+- For feasible targets, output falls within a narrow practical tolerance around the requested size. For infeasible targets, output remains valid and the UI clearly reports the closest feasible result.
 - A regression suite checks actual blob byte count—not only displayed text.
 - Avoid arbitrary fixed claims such as “always exact 100 KB.” Exact byte output is not generally guaranteed by browser encoders.
 
@@ -245,7 +245,7 @@ Implemented in this slice:
 **Next:** verify the latest Preview build executes `test:image-engine`; fix any test/type/build failures; then add crop-geometry unit tests and browser-level blob-size/output-dimension assertions. Manual mobile Preview QA remains required.
 
 
-## Target-size range expansion (implementation in progress)
+## Single target-size matching (implementation in progress)
 
 - Replaced the single maximum-size field with optional user-entered Minimum and Maximum fields across the existing target-size-enabled image workflows.
 - Either bound can be used independently; both can be set together. Minimum greater than Maximum is rejected with a clear validation message.
