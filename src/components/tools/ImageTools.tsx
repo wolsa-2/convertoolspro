@@ -389,39 +389,58 @@ export default function ImageTools({ toolId }: Props) {
       throw new Error('The requested output is too large for safe browser processing. Reduce the dimensions to 40 megapixels or less.');
     }
 
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-    if (!ctx) throw new Error('Canvas is not available in this browser.');
-    if (crop) {
-      const sx = image.naturalWidth * (cropRect.x / 100);
-      const sy = image.naturalHeight * (cropRect.y / 100);
-      const sw = image.naturalWidth * (cropRect.w / 100);
-      const sh = image.naturalHeight * (cropRect.h / 100);
+    const cropSource = crop ? {
+      sx: image.naturalWidth * (cropRect.x / 100),
+      sy: image.naturalHeight * (cropRect.y / 100),
+      sw: image.naturalWidth * (cropRect.w / 100),
+      sh: image.naturalHeight * (cropRect.h / 100),
+    } : null;
+
+    const getInitialDimensions = () => {
       let outW = targetW, outH = targetH;
-      if (keepRatio) {
-        const cropAspect = sw / sh;
-        const scale = Math.min(targetW / sw, targetH / sh);
-        outW = Math.max(1, Math.round(sw * scale));
-        outH = Math.max(1, Math.round(sh * scale));
-        if (outW / outH > cropAspect) outW = Math.max(1, Math.round(outH * cropAspect));
-        else outH = Math.max(1, Math.round(outW / cropAspect));
-      }
-      canvas.width = outW;
-      canvas.height = outH;
-      if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
-      ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
-    } else {
-      let outW = targetW, outH = targetH;
-      if (keepRatio && resize) {
+      if (crop && cropSource) {
+        if (keepRatio) {
+          const cropAspect = cropSource.sw / cropSource.sh;
+          const scale = Math.min(targetW / cropSource.sw, targetH / cropSource.sh);
+          outW = Math.max(1, Math.round(cropSource.sw * scale));
+          outH = Math.max(1, Math.round(cropSource.sh * scale));
+          if (outW / outH > cropAspect) outW = Math.max(1, Math.round(outH * cropAspect));
+          else outH = Math.max(1, Math.round(outW / cropAspect));
+        }
+      } else if (keepRatio && resize) {
         const scale = Math.min(targetW / image.naturalWidth, targetH / image.naturalHeight);
         outW = Math.max(1, Math.round(image.naturalWidth * scale));
         outH = Math.max(1, Math.round(image.naturalHeight * scale));
       }
-      canvas.width = outW;
-      canvas.height = outH;
-      if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
-      ctx.drawImage(image, 0, 0, outW, outH);
-    }
+      return { width: outW, height: outH };
+    };
+
+    // Every search pass is rendered from the decoded source, never from a
+    // previously resized canvas. This avoids cumulative resampling blur.
+    const renderAtDimensions = (outW: number, outH: number) => {
+      if (outW < 1 || outH < 1 || outW > MAX_OUTPUT_DIMENSION || outH > MAX_OUTPUT_DIMENSION ||
+        outW * outH > MAX_OUTPUT_PIXELS) {
+        throw new Error('The requested output is too large for safe browser processing.');
+      }
+      const outputCanvas = document.createElement('canvas');
+      outputCanvas.width = outW;
+      outputCanvas.height = outH;
+      const outputContext = outputCanvas.getContext('2d');
+      if (!outputContext) throw new Error('Canvas is not available in this browser.');
+      if (mime === 'image/jpeg') {
+        outputContext.fillStyle = '#ffffff';
+        outputContext.fillRect(0, 0, outW, outH);
+      }
+      if (cropSource) {
+        outputContext.drawImage(image, cropSource.sx, cropSource.sy, cropSource.sw, cropSource.sh, 0, 0, outW, outH);
+      } else {
+        outputContext.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight, 0, 0, outW, outH);
+      }
+      return outputCanvas;
+    };
+
+    const initialDimensions = getInitialDimensions();
+    const canvas = renderAtDimensions(initialDimensions.width, initialDimensions.height);
 
     const encode = (sourceCanvas: HTMLCanvasElement, requestedQuality: number) =>
       new Promise<Blob>((resolve, reject) => {
@@ -443,9 +462,10 @@ export default function ImageTools({ toolId }: Props) {
       const lossy = mime === 'image/jpeg' || mime === 'image/webp';
       let currentCanvas = canvas;
       let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
-      for (let dimensionPass = 0; dimensionPass < 32; dimensionPass++) {
+      for (let dimensionPass = 0; dimensionPass < 24; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
-        const qualities = lossy ? getQualityCandidates() : [quality];
+        const qualitySamples = getQualityCandidates();
+        const qualities = lossy ? qualitySamples.filter((_, index) => index % 2 === 0 || index === qualitySamples.length - 1) : [quality];
         for (const candidateQuality of qualities) {
           const blob = await encode(currentCanvas, candidateQuality);
           candidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
@@ -498,12 +518,8 @@ export default function ImageTools({ toolId }: Props) {
             (nextWidth === currentCanvas.width && nextHeight === currentCanvas.height)) break;
         }
 
-        const nextCanvas = document.createElement('canvas');
-        nextCanvas.width = nextWidth; nextCanvas.height = nextHeight;
-        const nextContext = nextCanvas.getContext('2d');
-        if (!nextContext) break;
-        nextContext.drawImage(currentCanvas, 0, 0, nextWidth, nextHeight);
-        currentCanvas = nextCanvas;
+        // Re-render from the original decoded image/crop region on every pass.
+        currentCanvas = renderAtDimensions(nextWidth, nextHeight);
       }
 
       if (closest) {
@@ -511,7 +527,7 @@ export default function ImageTools({ toolId }: Props) {
           minimumTargetBytes: minimumTargetBytes ?? undefined,
           maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: false, quality: closest.quality };
       }
-      throw new Error('Could not create a valid image output for the requested size range.');
+      throw new Error('Could not create a valid image output near the requested target size.');
     }
 
     const blob = await encode(canvas, quality);
@@ -732,7 +748,7 @@ export default function ImageTools({ toolId }: Props) {
             </span>
           </label>
           </div>
-          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">PNG remains lossless; dimensions may be resized up or down to approach your selected size range.</p>}
+          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">PNG remains lossless; dimensions may be resized up or down to approach your selected target size.</p>}
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
         </section>
