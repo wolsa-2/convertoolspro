@@ -188,3 +188,11 @@ Use the newest READY Preview for the six-tool functional checklist and responsiv
 ### Next action
 
 Continue with manual functional QA of the six live tools when a browser session can be established. Until then, keep production unchanged and avoid speculative code changes.
+
+
+## 12. Image-processing engine hardening roadmap — 2026-12-09
+
+- Added the dedicated comprehensive engine plan at [`docs/IMAGE_PROCESSING_ENGINE_ROADMAP.md`](./IMAGE_PROCESSING_ENGINE_ROADMAP.md).
+- Covers all six tools, shared target-byte solver, Cropper geometry and Width/Height synchronization, EXIF orientation, transparency, format capability detection, DPI limitations, memory/performance, cancellation, bulk processing, output validation, cross-browser testing and staged release gates.
+- Immediate priorities: Phase 0 audit and reproducible tests, then Phase 1 target-size engine and Phase 2 Cropper geometry. The current fixes on this branch are provisional until verified by automated and manual Preview tests.
+- Production remains unchanged. PR #35 remains draft/unmerged; no merge or production deployment is authorized by this roadmap update.
