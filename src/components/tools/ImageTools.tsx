@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
-import { getNextDimensions, getQualityCandidates, parseTargetBytes, selectBestCandidate, selectSmallestCandidate } from '../../lib/image-processing/target-size';
+import { getNextDimensions, getQualityCandidates, getTargetRangeDistance, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -452,14 +452,7 @@ export default function ImageTools({ toolId }: Props) {
     if (minimumTargetBytes !== null || maximumTargetBytes !== null) {
       const lossy = mime === 'image/jpeg' || mime === 'image/webp';
       let currentCanvas = canvas;
-      let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number; distance: number } | null = null;
-      const withinRange = (bytes: number) =>
-        (minimumTargetBytes === null || bytes >= minimumTargetBytes) &&
-        (maximumTargetBytes === null || bytes <= maximumTargetBytes);
-      const distanceToRange = (bytes: number) =>
-        minimumTargetBytes !== null && bytes < minimumTargetBytes ? minimumTargetBytes - bytes :
-        maximumTargetBytes !== null && bytes > maximumTargetBytes ? bytes - maximumTargetBytes : 0;
-
+      let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
       for (let dimensionPass = 0; dimensionPass < 32; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
         const qualities = lossy ? getQualityCandidates() : [quality];
@@ -468,18 +461,18 @@ export default function ImageTools({ toolId }: Props) {
           candidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
         }
 
-        const matching = candidates.filter(candidate => withinRange(candidate.bytes))
-          .sort((a, b) => b.quality - a.quality || a.bytes - b.bytes)[0];
+        const matching = selectCandidateInRange(candidates, minimumTargetBytes, maximumTargetBytes);
         if (matching) {
           return { blob: matching.blob, width: matching.width, height: matching.height,
             minimumTargetBytes: minimumTargetBytes ?? undefined,
             maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: matching.quality };
         }
 
-        const passClosest = candidates.map(candidate => ({ ...candidate, distance: distanceToRange(candidate.bytes) }))
-          .sort((a, b) => a.distance - b.distance || b.quality - a.quality)[0];
-        if (passClosest && (!closest || passClosest.distance < closest.distance ||
-          (passClosest.distance === closest.distance && passClosest.quality > closest.quality))) closest = passClosest;
+        const passClosest = selectClosestToRange(candidates, minimumTargetBytes, maximumTargetBytes);
+        if (passClosest && (!closest || getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
+          getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
+          (getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
+            getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) && passClosest.quality > closest.quality))) closest = passClosest;
 
         const smallest = selectSmallestCandidate(candidates);
         const largest = candidates.reduce<typeof candidates[number] | null>((best, candidate) =>
