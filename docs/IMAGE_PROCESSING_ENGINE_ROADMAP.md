@@ -184,3 +184,42 @@ Phases 1 and 2 are the immediate priorities because the owner has reported targe
 4. Validate the current crop mapping against CSS rendered bounds and source-image dimensions, including contain/letterbox behavior and pointer capture.
 5. Implement Phases 1 and 2 with measurable tests, then continue the remaining phases in order.
 6. Run CI and deploy a fresh Preview; record manual desktop/mobile tests before asking for merge or production approval.
+
+
+## 12. Phase 0 baseline audit — 2026-12-09
+
+**Audit scope:** the complete current `src/components/tools/ImageTools.tsx` implementation on the working branch, tool-ID routing, target-size UI entry points, processing flow, package scripts and latest CI/Preview status.
+
+### Tool coverage found
+
+| Tool | Target-size UI | Processing path | Audit note |
+|---|---|---|---|
+| Image Compressor | Yes | `processImage` | Uses the component-local encoder loop |
+| Image Resizer | Yes | `processImage` | Target applied after dimension transform |
+| Image Cropper | Yes | `processImage` | Target applied after crop transform |
+| Image Converter | Yes | `processImage` | Target applied after format conversion |
+| Bulk Image Resizer | Yes, per image | `processImage` per file | Solver runs per file, but current result UI reports only ZIP total, not each file's actual size/target status |
+| Image to PDF | No | Separate PDF workflow | No target-size control was found in this image component; PDF compression is outside the current target-size UI scope |
+
+### Confirmed implementation facts
+
+- All five target-size-enabled paths currently converge on one `processImage` function, but the byte-budget algorithm is embedded inside the React component. It is not a separately reusable or independently unit-testable engine module.
+- Target KB/MB conversion is repeated in the encode path and the final status-message path rather than being represented by one typed target-budget/result model.
+- JPEG/WebP currently use a fixed 20-iteration binary quality search, and dimension fallback can run up to 24 passes at 90% dimensions. There is no candidate cache or general non-monotonic candidate evaluation strategy.
+- The current result model is only a Blob. The UI derives target-met status afterward; it does not return a structured result containing actual bytes, target bytes, dimensions, selected quality, and infeasibility reason.
+- Bulk processing applies the target to each image individually, but it does not show per-file actual byte size or per-file target-met status before ZIP packaging.
+- The async `image.onload` callback is declared async. Errors thrown/rejected by awaited encoding work inside that callback are not explicitly caught and forwarded to the outer `processImage` Promise; this can leave the caller without a settled rejection path.
+- Crop coordinates use a percentage rectangle relative to the preview wrapper, and pointer down/move use the wrapper bounds. The preview wrapper uses the source aspect ratio and the image fills it. Pointer capture is requested, but no dedicated automated geometry test currently proves preview-to-source output equivalence.
+- Crop Width/Height and selection are connected through `applyCropRect` and `updateDimension`. This is a useful starting point, but edge cases (bounds, aspect-ratio toggling, unit/DPI changes and export rounding) are not covered by focused tests.
+- The package currently defines TypeScript/lint and SEO validation scripts, but no dedicated unit-test runner or image-engine test script. The CI browser smoke suite passing does not establish byte-budget accuracy or pixel-perfect crop geometry.
+
+### Phase 0 conclusion
+
+Phase 0 audit is complete. The main architectural gap is not that each tool has a separate encoder; it is that one component-local processing function contains an untyped, untested algorithm and does not expose enough per-file diagnostics. The next implementation should extract pure target-budget math and a structured result contract first, then add focused tests before replacing the browser encoder search. Crop geometry tests should be introduced alongside the shared geometry helpers.
+
+### Release state at audit completion
+
+- Latest CI run **#1114** for commit `da9245419083c42bf1c9b8d55454b838ec5d2919`: all steps passed, including TypeScript, production build, browser smoke tests and Lighthouse mobile audit.
+- Latest Preview deployment `dpl_EPoeNAyi5aHW1MFEEVujx8hYV8MD`: **READY**, built from the same commit.
+- Manual mobile/desktop testing of target-size accuracy and crop selection remains outstanding; automated smoke tests do not cover those specific acceptance criteria.
+- PR #35 remains **OPEN, DRAFT, UNMERGED**. Production remains unchanged.
