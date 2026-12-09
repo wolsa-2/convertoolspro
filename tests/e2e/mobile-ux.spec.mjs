@@ -86,3 +86,27 @@ test('mobile cropper supports touch drag and downloads the cropped image', async
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe('mobile-crop-cropped.png');
 });
+
+test('mobile homepage tool cards navigate through the lazy-loaded tool shell', async ({ page }) => {
+  const tools = [
+    ['Image Compressor', '/tool/image-compressor'],
+    ['Image Resizer', '/tool/image-resizer'],
+    ['Image Cropper', '/tool/image-cropper'],
+    ['Image Converter', '/tool/image-converter'],
+    ['Bulk Image Resizer', '/tool/bulk-image-resizer'],
+    ['Image to PDF', '/tool/jpg-to-pdf'],
+  ];
+
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
+
+  for (const [name, route] of tools) {
+    await page.goto('/');
+    await page.getByRole('link', { name: `Open ${name}` }).click();
+    await expect(page).toHaveURL(new RegExp(route.replaceAll('/', '\\/') + '$'));
+    await expect(page.locator('main h1').first()).toBeVisible();
+    await expect(page.locator('main')).not.toContainText('Loading');
+  }
+
+  expect(pageErrors, 'JavaScript errors during client-side tool navigation').toEqual([]);
+});
