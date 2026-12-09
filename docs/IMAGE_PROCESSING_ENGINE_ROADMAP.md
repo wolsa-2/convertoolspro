@@ -171,7 +171,7 @@ Phases 1 and 2 are the immediate priorities because the owner has reported targe
 - The owner reports the previous target-size and cropper issues are still present and asks for deeper engine hardening.
 - Work is isolated to branch `photosize/fix-target-size-crop-dec09`; production remains unchanged.
 - Changes already attempted on this branch include a format-aware target-size search/dimension fallback, crop preview/coordinate changes and bidirectional crop dimension updates. These are **not yet considered verified**.
-- Latest recorded Preview deployment for commit `19ca3cd6136b88b5b9a84722df5639c922be92ae` was still BUILDING at the last status check. Do not mark it READY without rechecking Vercel.
+- The original crop/target-size fix Preview for commit `da9245419083c42bf1c9b8d55454b838ec5d2919` was confirmed READY. New Phase 1 commits are now being built in Preview; check the current deployment card before treating them as verified.
 - Manual browser QA is still outstanding. Previous Browser connection could not access the originating browser context; do not claim the fixes passed manual testing.
 - PR #35 is a draft and remains unmerged. Do not merge or deploy without separate owner approval.
 - Existing production site and approved design must remain untouched.
@@ -223,3 +223,23 @@ Phase 0 audit is complete. The main architectural gap is not that each tool has 
 - Latest Preview deployment `dpl_EPoeNAyi5aHW1MFEEVujx8hYV8MD`: **READY**, built from the same commit.
 - Manual mobile/desktop testing of target-size accuracy and crop selection remains outstanding; automated smoke tests do not cover those specific acceptance criteria.
 - PR #35 remains **OPEN, DRAFT, UNMERGED**. Production remains unchanged.
+
+
+## 13. Phase 1 implementation — first extraction and regression tests
+
+**Commits:** `72efd77`, `446a472`, `cffd671`, `50cb5b6` on `photosize/fix-target-size-crop-dec09`.
+
+Implemented in this slice:
+
+- Added `src/lib/image-processing/target-size.ts` with pure helpers for binary KB/MB conversion, descending lossy-quality samples, best-under-budget candidate selection, smallest-candidate fallback, bounded proportional downsampling and explicit target-result status.
+- Added `tests/image-processing/target-size.test.ts` using Node's built-in test runner; no new package dependency was added.
+- Added `npm run test:image-engine` and included it in the production build gate.
+- Refactored `processImage` to an async/await decode-and-encode flow so asynchronous encoding failures propagate to the caller instead of escaping an async image event callback.
+- Integrated the extracted helpers across all five existing target-size-enabled image workflows. JPEG/WebP candidate sampling no longer assumes encoded byte size is monotonic with quality; PNG retains lossless encoding and only downsamples dimensions.
+- Added a 64 px minimum short-edge boundary for target-size dimension fallback to avoid silently reducing an image to unusable dimensions.
+- Bulk ZIP processing now reports per-image actual size and target-met status for the first five files, plus the count of remaining files.
+- Corrected the initial Cropper selection/Width/Height mismatch: the initial 80% crop selection now initializes dimensions to 80% of the source dimensions. This keeps the preview selection and dimension fields synchronized immediately after loading.
+
+**Not yet verified:** these new tests and the updated engine integration have not yet completed CI/Preview validation. The existing CI #1114 pass applies to the earlier commit `da924541...`, not these Phase 1 changes. Do not treat the new engine as passing until the latest Preview build and CI report success.
+
+**Next:** verify the latest Preview build executes `test:image-engine`; fix any test/type/build failures; then add crop-geometry unit tests and browser-level blob-size/output-dimension assertions. Manual mobile Preview QA remains required.
