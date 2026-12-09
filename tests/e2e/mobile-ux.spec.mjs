@@ -102,7 +102,9 @@ test('mobile homepage tool cards navigate through the lazy-loaded tool shell', a
 
   for (const [name, route] of tools) {
     await page.goto('/');
-    await page.getByRole('link', { name: `Open ${name}` }).click();
+    const toolCard = page.locator(`a[href="${route}"]`).first();
+    await expect(toolCard).toBeVisible();
+    await toolCard.click();
     await expect(page).toHaveURL(new RegExp(route.replaceAll('/', '\\/') + '$'));
     await expect(page.locator('main h1').first()).toBeVisible();
     await expect(page.locator('main')).not.toContainText('Loading');
