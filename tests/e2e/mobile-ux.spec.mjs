@@ -112,3 +112,58 @@ test('mobile homepage tool cards navigate through the lazy-loaded tool shell', a
 
   expect(pageErrors, 'JavaScript errors during client-side tool navigation').toEqual([]);
 });
+
+test('tool navigation keeps SEO content specific and avoids layout shifts', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__photosizeLayoutShifts = [];
+    try {
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          window.__photosizeLayoutShifts.push({
+            value: entry.value,
+            hadRecentInput: entry.hadRecentInput,
+          });
+        }
+      }).observe({ type: 'layout-shift', buffered: true });
+    } catch {
+      // Unsupported browsers simply skip the optional layout-shift diagnostic.
+    }
+  });
+
+  const tools = [
+    ['Image Compressor', '/tool/image-compressor'],
+    ['Image Resizer', '/tool/image-resizer'],
+    ['Image Cropper', '/tool/image-cropper'],
+    ['Image Converter', '/tool/image-converter'],
+    ['Bulk Image Resizer', '/tool/bulk-image-resizer'],
+    ['Image to PDF', '/tool/jpg-to-pdf'],
+  ];
+  const seoContentByRoute = new Map();
+
+  for (const [name, route] of tools) {
+    await page.goto('/');
+    await page.evaluate(() => { window.__photosizeLayoutShifts = []; });
+    await page.locator(`a[href="${route}"]`).first().click();
+    await expect(page.locator('main h1').first()).toHaveText(name);
+
+    const seoContent = page.locator('.seo-content');
+    await expect.poll(() => seoContent.evaluate((element) => element.textContent?.trim().length ?? 0), {
+      message: name + ' SEO article should load for its own route',
+      timeout: 10000,
+    }).toBeGreaterThan(150);
+
+    const articleText = (await seoContent.innerText()).replace(/\\s+/g, ' ').trim();
+    expect(articleText.length, name + ' SEO article should not be empty').toBeGreaterThan(150);
+    seoContentByRoute.set(route, articleText);
+
+    await page.waitForTimeout(700);
+    const layoutShiftScore = await page.evaluate(() =>
+      (window.__photosizeLayoutShifts || [])
+        .filter((entry) => !entry.hadRecentInput)
+        .reduce((total, entry) => total + entry.value, 0)
+    );
+    expect(layoutShiftScore, name + ' post-navigation CLS').toBeLessThan(0.1);
+  }
+
+  expect(new Set(seoContentByRoute.values()).size, 'Each tool must render its own SEO article').toBe(tools.length);
+});
