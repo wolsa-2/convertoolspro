@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useState } from 'react';
-import { TOOLS_FAQ, TOOL_SEO_META } from '../toolMeta';
+import { TOOL_SEO_META } from '../toolMeta';
+import { TOOLS_FAQ } from '../toolFaq';
 import { TOOLS, Tool } from '../constants';
 import { createPageRegistry, findPageByRoute } from '../seo/pageRegistry';
 import { AdUnit } from './AdUnit';
