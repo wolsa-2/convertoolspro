@@ -129,3 +129,16 @@ Only propose a change when there is a specific affected URL/tool, independently 
 ### Updated next action
 
 Keep production unchanged and keep PR #34 open/unmerged. Before considering merge or another production release, obtain a usable browser session and manually compare the Preview against the approved design on desktop/mobile, then exercise all six tools with representative files. Do not spend paid Semrush/Firecrawl credits, and do not infer SEO performance from GSC/Bing snapshots flagged as unreliable by the owner.
+
+## 8. Latest verification — CI #1101 and Preview (2026-12-09)
+
+- GitHub Actions run #1101 (run ID `48284592787`) completed successfully. All steps passed: dependency security audit, TypeScript check, production build, browser smoke-test tooling install, image/PDF/QR smoke tests, and Lighthouse mobile audit.
+- Lighthouse artifact `lighthouse-results` is available (artifact ID `16274441286`, not expired). Its reports are CI-built Preview lab data, not production field metrics.
+- Vercel Preview deployment `dpl_51WcNzouMM1JxuyhUrmuS3LgbhE9` is READY. Source branch: `photosize/lazy-tool-schema-dec09`; source commit: `7fa86f61ac94bf90c0006c4149374769efbb984a` (documentation-only update following code commit `13fa7ce`). Preview URL: https://photosize-qzapwtnxh-wolsa-2s-projects.vercel.app
+- Production remains on `9af764a`; no production deployment or merge was performed.
+- Manual browser interaction QA and desktop/mobile visual comparison remain open. The connected Browser tool currently has no originating browser context, so these checks must not be marked complete.
+- PR #34 remains open/draft/unmerged. Design remains locked.
+
+### Next action
+
+Wait for a usable connected browser session, then perform the six-tool interaction checklist and desktop/mobile visual comparison on Preview. Until then, avoid speculative code changes; keep production unchanged and do not spend paid Semrush/Firecrawl credits.
