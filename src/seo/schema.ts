@@ -1,10 +1,10 @@
 import { TOOLS } from '../constants';
 import { BLOG_POSTS_META } from '../blogMeta';
-import { TOOL_SEO_META, TOOLS_FAQ } from '../toolMeta';
+import { TOOL_SEO_META } from '../toolMeta';
 import { PHOTOSIZE_BRAND_PROFILE } from './brandProfile';
 import { createPageRegistry, findPageByRoute, SITE_ORIGIN, slugifyArticleTitle } from './pageRegistry';
 
-const PAGE_REGISTRY = createPageRegistry({
+export const PAGE_REGISTRY = createPageRegistry({
   tools: TOOLS,
   toolSeoMeta: TOOL_SEO_META,
   blogPosts: BLOG_POSTS_META,
@@ -25,7 +25,7 @@ const HOME_FAQS = [
   },
 ];
 
-function breadcrumbSchema(route: string) {
+export function breadcrumbSchema(route: string) {
   const page = findPageByRoute(PAGE_REGISTRY, route);
   return {
     '@type': 'BreadcrumbList',
@@ -91,43 +91,6 @@ export function buildRouteSchema(route: string, selectedPost?: import('./pageReg
         },
       ],
     };
-  }
-
-  if (route.startsWith('/tool/')) {
-    const tool = TOOLS.find((item) => route === '/tool/' + item.id);
-    if (tool && page) {
-      const faqs = TOOLS_FAQ[tool.id] || [];
-      return {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': page.schemaType || 'WebPage',
-            name: page.title,
-            description: page.description,
-            url,
-            isPartOf: { '@type': 'WebSite', name: PHOTOSIZE_BRAND_PROFILE.name, url: SITE_ORIGIN },
-          },
-          {
-            '@type': 'WebApplication',
-            name: tool.name,
-            description: page.description,
-            url,
-            applicationCategory: 'MultimediaApplication',
-            operatingSystem: 'Any',
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-          },
-          {
-            '@type': 'FAQPage',
-            mainEntity: faqs.map((faq) => ({
-              '@type': 'Question',
-              name: faq.question,
-              acceptedAnswer: { '@type': 'Answer', text: faq.answer },
-            })),
-          },
-          breadcrumbSchema(route),
-        ],
-      };
-    }
   }
 
   if (route === '/blog') {
