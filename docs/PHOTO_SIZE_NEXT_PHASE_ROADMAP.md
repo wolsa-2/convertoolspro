@@ -19,8 +19,8 @@
 
 ## 2. Current production baseline
 
-- Production commit: `9af764a`, branch `photosize/perf-tool-layout-split-dec09`.
-- Vercel deployment: `dpl_DLwETZAvDMgTt8L1S9JNBSfB6Z7a`, state READY, target production, alias `photosize.vercel.app`.
+- Production commit: `8cc1056` (documentation-only; application code commit `13fa7ce`), source branch `photosize/lazy-tool-schema-dec09`.
+- Vercel deployment: `dpl_93zDfzXZ4aYU8wCC5oLTTAqun96G`, state READY, target production, alias `photosize.vercel.app`.
 - Preview was checked before the production release. The owner explicitly approved that release.
 - PR #34 remains unmerged; do not merge it.
 - Latest CI run checked in this workstream: #1087, run ID `48270765572` — passed. TypeScript, production build, dependency security audit, browser smoke tests and 44/44 browser tests passed.
@@ -156,3 +156,22 @@ Wait for a usable connected browser session, then perform the six-tool interacti
 ### Next action
 
 Use the newest READY Preview for the six-tool functional checklist and responsive visual review when a browser context is available. Until then, do not introduce speculative application changes or deploy production.
+
+
+## 10. Production release and CI #1103 — 2026-12-09
+
+- Owner explicitly requested the current work be deployed to the final production website. Vercel production deployment `dpl_93zDfzXZ4aYU8wCC5oLTTAqun96G` completed with state READY and production alias `photosize.vercel.app`.
+- Deployment source commit: `8cc105607d22a9cd7cb43a2e0394a2a9d2d25e2f` (`8cc1056`), a documentation-only commit on the active branch. The application code in that release is from `13fa7ce19d81699bde04d3848f2dd60c82141522` (`13fa7ce`); no additional app/UI/tool code changes were introduced by the deployment commit.
+- Post-deployment Vercel runtime error query for the previous 30 minutes returned no runtime errors. This is a limited log check, not a substitute for functional QA.
+- GitHub Actions CI #1103 (run ID `48287202741`) completed with conclusion `success`. The TypeScript/production-build job passed dependency security audit, type check, production build, image/PDF/QR browser smoke tests and Lighthouse mobile audit.
+- Lighthouse artifact `lighthouse-results` is available (artifact ID `16275497044`). Scores/metrics have not been extracted in this update; do not infer or quote them.
+- PR #34 remains open/draft/unmerged. No PR was merged as part of this deployment.
+- Manual live functional QA and live desktop/mobile visual parity remain open. CI smoke tests and preview Lighthouse do not establish that the six tools were manually tested on production.
+- No production code/design change is currently justified by the evidence. Keep the approved design locked.
+
+### Updated next action
+
+1. Perform manual live functional QA for all six tools using representative valid/invalid files and verify downloads/output integrity.
+2. Perform desktop/mobile visual parity review on the production site (or the approved design reference) when a usable connected browser session is available.
+3. Record exact test inputs, observed outputs and reproducible failures. Fix only demonstrated defects on a Preview branch, run CI and review Preview before requesting production approval.
+4. Keep PR #34 open/unmerged; do not spend paid Semrush/Firecrawl credits; do not deploy production again without separate approval.
