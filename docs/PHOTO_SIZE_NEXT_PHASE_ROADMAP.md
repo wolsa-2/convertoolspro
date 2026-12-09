@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-09  
 **Repository:** `wolsa-2/convertoolspro`  
 **Production:** https://photosize.vercel.app/  
-**Active work branch:** `photosize/lazy-tool-schema-dec09` (`13fa7ce`)  
+**Active work branch:** `photosize/lazy-tool-schema-dec09` (`4405e213` — documentation-only update; latest application code remains `13fa7ce`)  
 **Production commit:** `9af764abebd2e3d4230965685e28e20fdf71cbd5` (`9af764a`)  
 **Production deployment:** `dpl_DLwETZAvDMgTt8L1S9JNBSfB6Z7a` — READY; production alias confirmed.
 
@@ -142,3 +142,17 @@ Keep production unchanged and keep PR #34 open/unmerged. Before considering merg
 ### Next action
 
 Wait for a usable connected browser session, then perform the six-tool interaction checklist and desktop/mobile visual comparison on Preview. Until then, avoid speculative code changes; keep production unchanged and do not spend paid Semrush/Firecrawl credits.
+
+## 9. Follow-up verification — CI #1102 and newest Preview (2026-12-09)
+
+- GitHub Actions run #1102 (run ID `48286190884`) for documentation commit `4405e213970637cf631f549fbdc8dfe172b85b33` completed successfully.
+- The single quality-check job passed all steps: dependency security audit, TypeScript check, production build, browser smoke-test tooling installation, image/PDF/QR browser smoke tests, and Lighthouse mobile audit.
+- Vercel Preview deployment `dpl_2y2tguFoupZKZNkrx3uCnXNCFtrc` is READY, built from branch `photosize/lazy-tool-schema-dec09` at commit `4405e213`. Preview URL: https://photosize-ild8v7o1j-wolsa-2s-projects.vercel.app
+- This commit changes the roadmap document only; application source remains at `13fa7ce`. No design, tool workflow, CSS, or asset change was made.
+- Production remains on `9af764a`; no merge or production deployment was performed.
+- PR #34 remains open/draft/unmerged.
+- Manual interaction QA and desktop/mobile visual parity remain open. Automated CI smoke tests and Lighthouse do not establish full manual QA.
+
+### Next action
+
+Use the newest READY Preview for the six-tool functional checklist and responsive visual review when a browser context is available. Until then, do not introduce speculative application changes or deploy production.
