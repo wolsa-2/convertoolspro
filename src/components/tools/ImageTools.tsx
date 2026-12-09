@@ -492,7 +492,13 @@ export default function ImageTools({ toolId }: Props) {
       for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
         const qualitySamples = getQualityCandidates();
-        const qualities = lossy ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1) : [quality];
+        // Use a broad quality sweep on the first pass, then fewer well-spaced
+        // samples on subsequent dimension passes to reduce expensive encodes.
+        const qualities = lossy
+          ? (dimensionPass === 0
+              ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
+              : qualitySamples.filter((_, index) => index === 0 || index === 6 || index === qualitySamples.length - 1))
+          : [quality];
         for (const candidateQuality of qualities) {
           const blob = await encode(currentCanvas, candidateQuality);
           candidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
@@ -782,7 +788,7 @@ export default function ImageTools({ toolId }: Props) {
 
           <label className="inline-flex w-fit max-w-full flex-col space-y-1.5 text-sm font-semibold text-slate-700">
             Measurement Unit
-            <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
               <option value="px">Pixels (PX)</option>
               <option value="cm">Centimetres (CM)</option>
               <option value="in">Inches (IN)</option>
@@ -791,32 +797,32 @@ export default function ImageTools({ toolId }: Props) {
 
           <div className="grid max-w-sm grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
-            <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
+            <button type="button" disabled={loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
               {keepRatio ? <Lock size={16} /> : <Unlock size={16} />}
             </button>
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Height
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
           </div>
 
           <label className="block max-w-[180px] space-y-1.5 text-sm font-semibold text-slate-700">Resolution
             <span className="relative block">
-              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="1" max="2400" value={dpi} disabled={loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">DPI</span>
             </span>
           </label>
 
           <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
-              <select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
+              <select value={format} disabled={loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
                 <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>              </select>
             </label>
 <label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
             <span className="flex gap-2">
-              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
             </span>
           </label>
           </div>
@@ -829,36 +835,36 @@ export default function ImageTools({ toolId }: Props) {
         <div className="photosize-settings-panel space-y-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm">
           <div className="grid grid-cols-2 gap-3">
             <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
+              <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="max-w-[180px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
-              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />            </label>
+              <input type="number" min="1" max="2400" value={dpi} disabled={loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />            </label>
           </div>
           <div className="grid max-w-sm grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
             </label>
           </div>
-          <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
+          <button type="button" disabled={loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
           
 <label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
             <span className="flex gap-2">
-              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
             </span>
           </label>
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
         <div className="photosize-settings-panel grid grid-cols-1 gap-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm sm:grid-cols-2">
-          <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
+          <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
 <label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
             <span className="flex gap-2">
-              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
             </span>
           </label>
         </div>
