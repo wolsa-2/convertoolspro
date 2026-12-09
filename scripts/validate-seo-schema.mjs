@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { TOOLS } from '../src/constants.ts';
 import { BLOG_POSTS } from '../src/blogData.ts';
 import { buildRouteSchema } from '../src/seo/schema.ts';
+import { buildToolRouteSchema } from '../src/seo/toolSchema.ts';
 
 const types = (schema) => schema['@graph']?.map((node) => node['@type']) || [schema['@type']];
 
@@ -11,7 +12,7 @@ assert.deepEqual(types(home), ['WebSite', 'WebApplication', 'FAQPage', 'Organiza
 
 for (const tool of TOOLS) {
   const route = '/tool/' + tool.id;
-  const schema = buildRouteSchema(route);
+  const schema = buildToolRouteSchema(route);
   assert.equal(schema['@context'], 'https://schema.org');
   assert.ok(types(schema).includes('WebApplication'), route);
   assert.ok(types(schema).includes('FAQPage'), route);
