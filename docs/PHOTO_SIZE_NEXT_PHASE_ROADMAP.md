@@ -3,7 +3,7 @@
 **Last reviewed:** 2026-12-09  
 **Repository:** `wolsa-2/convertoolspro`  
 **Production:** https://photosize.vercel.app/  
-**Active branch:** `photosize/perf-tool-layout-split-dec09`  
+**Active work branch:** `photosize/lazy-tool-schema-dec09` (`13fa7ce`)  
 **Production commit:** `9af764abebd2e3d4230965685e28e20fdf71cbd5` (`9af764a`)  
 **Production deployment:** `dpl_DLwETZAvDMgTt8L1S9JNBSfB6Z7a` — READY; production alias confirmed.
 
@@ -113,3 +113,19 @@ Only propose a change when there is a specific affected URL/tool, independently 
 | Semrush/Firecrawl | No paid credits or subscription authorized |
 | PR #34 | Keep open/draft/unmerged; no merge |
 | Next | Manual live QA + visual comparison when browser access is available |
+
+
+## 7. Latest verification — lazy tool schema branch (2026-12-09)
+
+- Active work branch: `photosize/lazy-tool-schema-dec09`.
+- Latest commit: `13fa7ce19d81699bde04d3848f2dd60c82141522` — fixes FAQ exports after the schema split.
+- Preview deployment: `dpl_Gb4CmkQeuCLEGfBhfo6dUiX2diH2` — READY, target Preview, built from the latest commit. Production remains on `9af764a`; no production deployment or PR merge was performed.
+- GitHub Actions run #1100 (`48283263256`) completed successfully. Type check, production build, dependency security audit, browser smoke tests for image/PDF/QR and Lighthouse mobile audit all passed.
+- Lighthouse artifact `lighthouse-results` contains 17 route reports. Scores: average Performance 98 (range 96–99), Accessibility 100, Best Practices 100 and SEO 100. Average LCP 2.26 s; CLS 0. These are CI-built local-preview lab results, not live-production field metrics.
+- Bundle comparison against the prior Preview commit `1ffec2f`: main entry JS reduced from 238.56 KB to 231.95 KB raw (6.61 KB / 2.77% reduction), and from 72.39 KB to 70.55 KB gzip (1.84 KB / 2.54% reduction). This is a bundle-size improvement, not a measured real-user speed gain.
+- The previous TypeScript import/export failure was corrected in `src/toolContent.ts` and is covered by the successful CI run.
+- Manual interaction QA and visual parity review on the actual Preview remain unverified because a usable connected browser session is unavailable. CI smoke tests do not replace that QA.
+
+### Updated next action
+
+Keep production unchanged and keep PR #34 open/unmerged. Before considering merge or another production release, obtain a usable browser session and manually compare the Preview against the approved design on desktop/mobile, then exercise all six tools with representative files. Do not spend paid Semrush/Firecrawl credits, and do not infer SEO performance from GSC/Bing snapshots flagged as unreliable by the owner.
