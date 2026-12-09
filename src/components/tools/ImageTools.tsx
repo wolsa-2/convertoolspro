@@ -434,8 +434,11 @@ export default function ImageTools({ toolId }: Props) {
 
     const targetBytes = targetSize.trim() ? parseTargetBytes(targetSize, targetSizeUnit) : null;
     if (targetSize.trim() && targetBytes === null) throw new Error('Enter a valid target file size greater than zero.');
-    const minimumTargetBytes = targetBytes;
-    const maximumTargetBytes = targetBytes;
+    // Browser encoders cannot guarantee an exact byte count; use a narrow
+    // tolerance around the single requested target size.
+    const targetTolerance = targetBytes === null ? 0 : Math.max(1024, Math.round(targetBytes * 0.01));
+    const minimumTargetBytes = targetBytes === null ? null : Math.max(1, targetBytes - targetTolerance);
+    const maximumTargetBytes = targetBytes === null ? null : targetBytes + targetTolerance;
     if (targetBytes !== null) {
       const lossy = mime === 'image/jpeg' || mime === 'image/webp';
       let currentCanvas = canvas;
@@ -482,7 +485,17 @@ export default function ImageTools({ toolId }: Props) {
           if (!next) break;
           nextWidth = next.width; nextHeight = next.height;
         } else {
-          break;
+          // Quality samples can straddle the requested size. Keep adjusting
+          // dimensions toward the closest candidate instead of stopping early.
+          if (!passClosest || passClosest.bytes <= 0) break;
+          const ratio = Math.sqrt(targetBytes / passClosest.bytes);
+          if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 0.01) break;
+          const scale = Math.max(0.85, Math.min(1.15, ratio));
+          nextWidth = Math.round(currentCanvas.width * scale);
+          nextHeight = Math.round(currentCanvas.height * scale);
+          if (nextWidth < 1 || nextHeight < 1 || nextWidth > MAX_OUTPUT_DIMENSION ||
+            nextHeight > MAX_OUTPUT_DIMENSION || nextWidth * nextHeight > MAX_OUTPUT_PIXELS ||
+            (nextWidth === currentCanvas.width && nextHeight === currentCanvas.height)) break;
         }
 
         const nextCanvas = document.createElement('canvas');
