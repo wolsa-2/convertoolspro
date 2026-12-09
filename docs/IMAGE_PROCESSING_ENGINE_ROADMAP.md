@@ -243,3 +243,13 @@ Implemented in this slice:
 **Not yet verified:** these new tests and the updated engine integration have not yet completed CI/Preview validation. The existing CI #1114 pass applies to the earlier commit `da924541...`, not these Phase 1 changes. Do not treat the new engine as passing until the latest Preview build and CI report success.
 
 **Next:** verify the latest Preview build executes `test:image-engine`; fix any test/type/build failures; then add crop-geometry unit tests and browser-level blob-size/output-dimension assertions. Manual mobile Preview QA remains required.
+
+
+## Target-size range expansion (implementation in progress)
+
+- Replaced the single maximum-size field with optional user-entered Minimum and Maximum fields across the existing target-size-enabled image workflows.
+- Either bound can be used independently; both can be set together. Minimum greater than Maximum is rejected with a clear validation message.
+- The browser encoder searches quality candidates and scales canvas dimensions up when the minimum cannot be reached, or down when the maximum cannot be met. If no candidate can satisfy the requested range, it returns the closest candidate and reports that the range was not met.
+- Added pure range-selection helpers and unit coverage for minimum-only, maximum-only, inclusive ranges, invalid ranges and nearest feasible fallback.
+- No fixed product preset such as 100 KB or 2 MB is imposed. Actual browser safety ceilings still apply (currently 12,000 px per dimension and 40 megapixels per output); a requested target outside what the browser can produce is reported as infeasible rather than silently promised.
+- Pending: TypeScript/build, unit suite, Preview deployment, and real-image checks including a 15 KB source with a 2 MB minimum request.
