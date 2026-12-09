@@ -397,8 +397,7 @@ export default function ImageTools({ toolId }: Props) {
 
     const getInitialDimensions = () => {
       let outW = targetW, outH = targetH;
-      if (crop && cropSource) {        if (keepRatio) {
-          const cropAspect = cropSource.sw / cropSource.sh;
+      if (crop && cropSource) {        if (keepRatio) {          const cropAspect = cropSource.sw / cropSource.sh;
           const scale = Math.min(targetW / cropSource.sw, targetH / cropSource.sh);
           outW = Math.max(1, Math.round(cropSource.sw * scale));
           outH = Math.max(1, Math.round(cropSource.sh * scale));
@@ -680,9 +679,13 @@ export default function ImageTools({ toolId }: Props) {
                   78% { opacity: .08; transform: translateX(130%); }
                   100% { opacity: 0; transform: translateX(130%); }
                 }
+                @keyframes photosize-inline-crop-ai-glow {
+                  0%, 100% { opacity: .10; background-position: 0% 50%; }
+                  50% { opacity: .22; background-position: 100% 50%; }
+                }
                 @media (prefers-reduced-motion: reduce) {
                   .photosize-inline-crop-image { animation: none !important; filter: none !important; opacity: 1 !important; }
-                  .photosize-inline-crop-glint { display: none !important; }
+                  .photosize-inline-crop-glint, .photosize-inline-crop-ai-glow { display: none !important; }
                 }
               `}</style>
             )}
@@ -702,8 +705,19 @@ export default function ImageTools({ toolId }: Props) {
                     alt={images[0].file.name}
                     draggable={false}
                     className={`pointer-events-none absolute inset-0 block h-full w-full rounded-lg object-fill ${busy ? 'photosize-inline-crop-image' : ''}`}
-                    style={busy ? { animation: 'photosize-inline-crop-reveal 1.25s ease-out infinite alternate' } : undefined}
+                    style={busy ? { animation: 'photosize-inline-crop-reveal 2.4s ease-in-out infinite alternate' } : undefined}
                   />
+                  {busy && (
+                    <span
+                      aria-hidden="true"
+                      className="photosize-inline-crop-ai-glow pointer-events-none absolute inset-0 z-[1] rounded-lg mix-blend-screen"
+                      style={{
+                        backgroundImage: 'radial-gradient(circle at 18% 24%, rgba(56,189,248,.34), transparent 30%), radial-gradient(circle at 82% 68%, rgba(129,140,248,.28), transparent 34%), linear-gradient(115deg, transparent 20%, rgba(103,232,249,.10) 48%, transparent 76%)',
+                        backgroundSize: '160% 160%',
+                        animation: 'photosize-inline-crop-ai-glow 3.8s ease-in-out infinite',
+                      }}
+                    />
+                  )}
                   <div
                     className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.48)]"
                     style={{ left: cropRect.x + '%', top: cropRect.y + '%', width: cropRect.w + '%', height: cropRect.h + '%', cursor: 'move' }}
@@ -797,8 +811,7 @@ export default function ImageTools({ toolId }: Props) {
           <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
               <select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
-                <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
-              </select>
+                <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>              </select>
             </label>
 <label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
             <span className="flex gap-2">
