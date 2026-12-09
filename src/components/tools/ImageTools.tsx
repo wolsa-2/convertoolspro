@@ -397,8 +397,7 @@ export default function ImageTools({ toolId }: Props) {
 
     const getInitialDimensions = () => {
       let outW = targetW, outH = targetH;
-      if (crop && cropSource) {
-        if (keepRatio) {
+      if (crop && cropSource) {        if (keepRatio) {
           const cropAspect = cropSource.sw / cropSource.sh;
           const scale = Math.min(targetW / cropSource.sw, targetH / cropSource.sh);
           outW = Math.max(1, Math.round(cropSource.sw * scale));
@@ -668,6 +667,25 @@ export default function ImageTools({ toolId }: Props) {
             <div className="flex items-center gap-2"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Preview</span><button type="button" onClick={() => removeImage(images[0].url)} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 disabled:opacity-50">Remove selected</button><button type="button" onClick={clearImages} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 disabled:opacity-50">Clear images</button></div>
           </div>
           <div className="flex min-h-[260px] items-center justify-center bg-slate-100 p-4 sm:min-h-[360px] sm:p-6">
+            {crop && busy && (
+              <style>{`
+                @keyframes photosize-inline-crop-reveal {
+                  0% { filter: blur(12px) brightness(.82) saturate(.72); opacity: .72; }
+                  55% { filter: blur(3px) brightness(.96) saturate(.92); opacity: .9; }
+                  100% { filter: blur(0) brightness(1) saturate(1); opacity: 1; }
+                }
+                @keyframes photosize-inline-crop-glint {
+                  0%, 35% { opacity: 0; transform: translateX(-130%); }
+                  55% { opacity: .22; }
+                  78% { opacity: .08; transform: translateX(130%); }
+                  100% { opacity: 0; transform: translateX(130%); }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                  .photosize-inline-crop-image { animation: none !important; filter: none !important; opacity: 1 !important; }
+                  .photosize-inline-crop-glint { display: none !important; }
+                }
+              `}</style>
+            )}
             {crop ? (
               <div className="w-full">
                 <div
@@ -683,7 +701,8 @@ export default function ImageTools({ toolId }: Props) {
                     src={images[0].url}
                     alt={images[0].file.name}
                     draggable={false}
-                    className="pointer-events-none absolute inset-0 block h-full w-full rounded-lg object-fill"
+                    className={`pointer-events-none absolute inset-0 block h-full w-full rounded-lg object-fill ${busy ? 'photosize-inline-crop-image' : ''}`}
+                    style={busy ? { animation: 'photosize-inline-crop-reveal 1.25s ease-out infinite alternate' } : undefined}
                   />
                   <div
                     className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.48)]"
@@ -713,6 +732,9 @@ export default function ImageTools({ toolId }: Props) {
                         style={{ cursor: handle + '-resize' }}
                       ></button>
                     ))}
+                    {busy && (
+                      <span className="photosize-inline-crop-glint pointer-events-none absolute inset-y-0 left-0 z-20 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent" style={{ animation: 'photosize-inline-crop-glint 2.4s ease-in-out infinite' }} />
+                    )}
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
@@ -797,8 +819,7 @@ export default function ImageTools({ toolId }: Props) {
               <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="max-w-[180px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
-              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
-            </label>
+              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />            </label>
           </div>
           <div className="grid max-w-sm grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
@@ -830,85 +851,6 @@ export default function ImageTools({ toolId }: Props) {
         </div>
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
-      {crop && busy && images[0] && (
-        <section className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_36px_rgba(15,23,42,0.10)]" role="status" aria-live="polite" aria-label="Rendering the cropped image">
-          <style>{`
-            @keyframes photosize-image-generation {
-              0%, 8% { opacity: .08; filter: blur(14px) saturate(.65); transform: scale(.985); }
-              24% { opacity: .28; filter: blur(9px) saturate(.78); transform: scale(.99); }
-              48% { opacity: .58; filter: blur(5px) saturate(.9); transform: scale(.995); }
-              72% { opacity: .86; filter: blur(2px) saturate(.98); transform: scale(1); }
-              90%, 100% { opacity: 1; filter: blur(0) saturate(1); transform: scale(1); }
-            }
-            @keyframes photosize-generation-glint {
-              0%, 48% { opacity: 0; transform: translateX(-130%); }
-              62% { opacity: .16; }
-              82% { opacity: .08; transform: translateX(130%); }
-              92%, 100% { opacity: 0; transform: translateX(130%); }
-            }
-            @keyframes photosize-processing-indicator {
-              0% { transform: translateX(-110%); }
-              100% { transform: translateX(320%); }
-            }
-            @media (prefers-reduced-motion: reduce) {
-              .photosize-generation-image { animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-              .photosize-generation-glint, .photosize-processing-indicator { display: none !important; }
-            }
-          `}</style>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
-            <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
-                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-                  <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
-                  <path d="M8 8h8v8H8z" stroke="currentColor" strokeWidth="1.8"/>
-                </svg>
-              </span>
-              <div className="text-left">
-                <p className="text-sm font-semibold text-slate-900">Preparing your crop</p>
-                <p className="text-xs text-slate-500">Rendering the selected image area</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" />
-              Processing
-            </span>
-          </div>
-          <div className="grid items-center gap-4 p-4 sm:grid-cols-[minmax(0,1.15fr)_minmax(180px,.85fr)] sm:gap-6 sm:p-5">
-            <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl border border-slate-700/70 bg-[radial-gradient(ellipse_at_center,_#26364f_0%,_#111c2f_68%,_#0b1220_100%)] px-3 py-4 sm:min-h-[280px]" aria-hidden="true">
-              <div
-                className="relative max-h-[280px] max-w-full overflow-hidden rounded-lg border border-white/15 bg-slate-800 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
-                style={{
-                  width: `min(100%, ${Math.min(420, 280 * Math.max(0.1, images[0].width * cropRect.w / (images[0].height * cropRect.h)))}px)`,
-                  aspectRatio: `${Math.max(0.1, images[0].width * cropRect.w / (images[0].height * cropRect.h))}`,
-                }}
-              >
-                <img
-                  src={images[0].url}
-                  alt=""
-                  draggable={false}
-                  className="photosize-generation-image absolute max-w-none select-none"
-                  style={{
-                    width: `${10000 / cropRect.w}%`,
-                    height: `${10000 / cropRect.h}%`,
-                    left: `${-cropRect.x / cropRect.w * 100}%`,
-                    top: `${-cropRect.y / cropRect.h * 100}%`,
-                    animation: 'photosize-image-generation 3.4s cubic-bezier(.2,.65,.25,1) infinite',
-                  }}
-                />
-                <span className="photosize-generation-glint pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'photosize-generation-glint 3.4s ease-in-out infinite' }} />
-              </div>
-            </div>
-            <div className="min-w-0 text-center sm:text-left">
-              <p className="text-base font-semibold tracking-tight text-slate-900">Bringing your image into focus</p>
-              <p className="mt-2 text-sm leading-6 text-slate-600">Your selected area is being rendered with the dimensions and file-size settings you chose.</p>
-              <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-slate-100">
-                <span className="photosize-processing-indicator block h-full w-1/3 rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-blue-500" style={{ animation: 'photosize-processing-indicator 1.8s ease-in-out infinite' }} />
-              </div>
-              <p className="mt-2 text-xs text-slate-500">Processed locally on your device · No upload required</p>
-            </div>
-          </div>
-        </section>
-      )}
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
       <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
     </div>
