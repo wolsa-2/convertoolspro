@@ -280,7 +280,8 @@ export default function ImageTools({ toolId }: Props) {
 
   const cropPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!images[0] || busy || loadingFiles) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
+    const imageElement = event.currentTarget.querySelector('img');
+    const bounds = imageElement?.getBoundingClientRect() || event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
     const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
     const handle = (event.target as HTMLElement).closest<HTMLElement>('[data-crop-handle]')?.dataset.cropHandle;
@@ -369,28 +370,44 @@ export default function ImageTools({ toolId }: Props) {
         if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
         ctx.drawImage(image, 0, 0, outW, outH);
       }
+      let outputCanvas = canvas;
       const encode = (q: number) => new Promise<Blob>((resolveBlob, rejectBlob) => {
-        canvas.toBlob(blob => blob ? resolveBlob(blob) : rejectBlob(new Error('Image export failed.')), mime, q);
+        outputCanvas.toBlob(blob => blob ? resolveBlob(blob) : rejectBlob(new Error('Image export failed.')), mime, q);
       });
       const requestedBytes = Number(targetSize) > 0
         ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
         : 0;
       if (requestedBytes > 0 && (mime === 'image/jpeg' || mime === 'image/webp')) {
-        let low = 0.05;
-        let high = 0.95;
         let bestUnderTarget: Blob | null = null;
         let smallest: Blob | null = null;
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const candidate = await encode((low + high) / 2);
-          if (!smallest || candidate.size < smallest.size) smallest = candidate;
-          if (candidate.size <= requestedBytes) {
-            bestUnderTarget = candidate;
-            low = (low + high) / 2;
-          } else {
-            high = (low + high) / 2;
+        // Search quality first. If even minimum quality is too large, progressively
+        // downsample the rendered image until the requested byte budget is feasible.
+        for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
+          let low = 0.03;
+          let high = 0.98;
+          let passSmallest: Blob | null = null;
+          for (let attempt = 0; attempt < 16; attempt++) {
+            const qualityValue = (low + high) / 2;
+            const candidate = await encode(qualityValue);
+            if (!smallest || candidate.size < smallest.size) smallest = candidate;
+            if (!passSmallest || candidate.size < passSmallest.size) passSmallest = candidate;
+            if (candidate.size <= requestedBytes) {
+              if (!bestUnderTarget || candidate.size > bestUnderTarget.size) bestUnderTarget = candidate;
+              low = qualityValue;
+            } else {
+              high = qualityValue;
+            }
           }
+          if (bestUnderTarget || !passSmallest || (outputCanvas.width <= 64 && outputCanvas.height <= 64)) break;
+          const nextCanvas = document.createElement('canvas');
+          nextCanvas.width = Math.max(1, Math.round(outputCanvas.width * 0.82));
+          nextCanvas.height = Math.max(1, Math.round(outputCanvas.height * 0.82));
+          const nextContext = nextCanvas.getContext('2d');
+          if (!nextContext) break;
+          nextContext.drawImage(outputCanvas, 0, 0, nextCanvas.width, nextCanvas.height);
+          outputCanvas = nextCanvas;
         }
-        resolve(bestUnderTarget || smallest || await encode(0.05));
+        resolve(bestUnderTarget || smallest || await encode(0.03));
         return;
       }
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
