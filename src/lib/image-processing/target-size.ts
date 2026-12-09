@@ -18,6 +18,16 @@ export type TargetSizeResult<T extends EncodedCandidate> = {
   reason?: 'target-infeasible';
 };
 
+
+/** Keeps the acceptance window proportional even for very small targets. */
+export function getTargetToleranceBytes(targetBytes: number, relativeTolerance = 0.01): number {
+  if (!Number.isSafeInteger(targetBytes) || targetBytes <= 0 ||
+    !Number.isFinite(relativeTolerance) || relativeTolerance < 0 || relativeTolerance > 0.05) {
+    throw new RangeError('Target bytes must be positive and tolerance must be between 0 and 5%.');
+  }
+  return Math.max(1, Math.floor(targetBytes * relativeTolerance));
+}
+
 const UNIT_BYTES: Record<TargetSizeUnit, number> = {
   KB: 1024,
   MB: 1024 * 1024,
