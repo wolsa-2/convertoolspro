@@ -133,6 +133,17 @@ export default function ImageTools({ toolId }: Props) {
   const [cropRect, setCropRect] = useState<CropRect>({ x: 10, y: 10, w: 80, h: 80 });
   const cropDrag = useRef<CropDrag | null>(null);
 
+  const applyCropRect = (nextRect: CropRect) => {
+    const x = Math.max(0, Math.min(100, nextRect.x));
+    const y = Math.max(0, Math.min(100, nextRect.y));
+    const bounded = { x, y, w: Math.max(0.1, Math.min(100 - x, nextRect.w)), h: Math.max(0.1, Math.min(100 - y, nextRect.h)) };
+    setCropRect(bounded);
+    if (images[0]) {
+      setWidth(displayDimension(Math.max(1, images[0].width * bounded.w / 100), unit, safeDpi));
+      setHeight(displayDimension(Math.max(1, images[0].height * bounded.h / 100), unit, safeDpi));
+    }
+  };
+
   const accept = useMemo(() => 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp', []);
   const safeDpi = Math.max(1, Math.min(2400, Number(dpi) || 300));
 
@@ -164,6 +175,24 @@ export default function ImageTools({ toolId }: Props) {
   };
 
   const updateDimension = (dimension: 'width' | 'height', value: string) => {
+    if (crop && images[0] && Number(value) > 0) {
+      const source = images[0];
+      const currentW = Math.max(1, source.width * cropRect.w / 100);
+      const currentH = Math.max(1, source.height * cropRect.h / 100);
+      const aspect = currentW / currentH;
+      if (dimension === 'width') {
+        const nextW = Math.min(source.width, Math.max(1, toPixels(Number(value), unit, safeDpi)));
+        const nextH = Math.min(source.height, Math.max(1, keepRatio ? nextW / aspect : currentH));
+        const w = nextW / source.width * 100, h = nextH / source.height * 100;
+        applyCropRect({ x: Math.min(cropRect.x, 100 - w), y: Math.min(cropRect.y, 100 - h), w, h });
+      } else {
+        const nextH = Math.min(source.height, Math.max(1, toPixels(Number(value), unit, safeDpi)));
+        const nextW = Math.min(source.width, Math.max(1, keepRatio ? nextH * aspect : currentW));
+        const w = nextW / source.width * 100, h = nextH / source.height * 100;
+        applyCropRect({ x: Math.min(cropRect.x, 100 - w), y: Math.min(cropRect.y, 100 - h), w, h });
+      }
+      return;
+    }
     if (dimension === 'width') {
       setWidth(value);
       if (keepRatio && images[0] && Number(value) > 0) {
@@ -237,7 +266,7 @@ export default function ImageTools({ toolId }: Props) {
       }
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
-      setCropRect({ x: 10, y: 10, w: 80, h: 80 });
+      setCropRect({ x: 0, y: 0, w: 100, h: 100 });
       if (next[0]) {
         setWidth(displayDimension(next[0].width, unit, safeDpi));
         setHeight(displayDimension(next[0].height, unit, safeDpi));
@@ -280,8 +309,7 @@ export default function ImageTools({ toolId }: Props) {
 
   const cropPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (!images[0] || busy || loadingFiles) return;
-    const imageElement = event.currentTarget.querySelector('img');
-    const bounds = imageElement?.getBoundingClientRect() || event.currentTarget.getBoundingClientRect();
+    const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
     const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
     const handle = (event.target as HTMLElement).closest<HTMLElement>('[data-crop-handle]')?.dataset.cropHandle;
@@ -294,7 +322,7 @@ export default function ImageTools({ toolId }: Props) {
       startRect: cropRect,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (!handle && !inside) setCropRect({ x, y, w: 0.1, h: 0.1 });
+    if (!handle && !inside) applyCropRect({ x, y, w: 0.1, h: 0.1 });
     event.preventDefault();
   };
 
@@ -309,12 +337,12 @@ export default function ImageTools({ toolId }: Props) {
     const dy = y - drag.startY;
     const r = drag.startRect;
     if (drag.mode === 'move') {
-      setCropRect({ ...r, x: Math.max(0, Math.min(100 - r.w, r.x + dx)), y: Math.max(0, Math.min(100 - r.h, r.y + dy)) });
+      applyCropRect({ ...r, x: Math.max(0, Math.min(100 - r.w, r.x + dx)), y: Math.max(0, Math.min(100 - r.h, r.y + dy)) });
       return;
     }
     if (drag.mode === 'draw') {
       const left = Math.min(drag.startX, x), top = Math.min(drag.startY, y);
-      setCropRect({ x: left, y: top, w: Math.max(0.1, Math.abs(dx)), h: Math.max(0.1, Math.abs(dy)) });
+      applyCropRect({ x: left, y: top, w: Math.max(0.1, Math.abs(dx)), h: Math.max(0.1, Math.abs(dy)) });
       return;
     }
     let left = r.x, top = r.y, right = r.x + r.w, bottom = r.y + r.h;
@@ -322,7 +350,7 @@ export default function ImageTools({ toolId }: Props) {
     if (drag.handle?.includes('e')) right = Math.min(100, Math.max(left + 2, r.x + r.w + dx));
     if (drag.handle?.includes('n')) top = Math.max(0, Math.min(bottom - 2, r.y + dy));
     if (drag.handle?.includes('s')) bottom = Math.min(100, Math.max(top + 2, r.y + r.h + dy));
-    setCropRect({ x: left, y: top, w: right - left, h: bottom - top });
+    applyCropRect({ x: left, y: top, w: right - left, h: bottom - top });
   };
 
   const cropPointerUp = () => { cropDrag.current = null; };
@@ -377,37 +405,43 @@ export default function ImageTools({ toolId }: Props) {
       const requestedBytes = Number(targetSize) > 0
         ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
         : 0;
-      if (requestedBytes > 0 && (mime === 'image/jpeg' || mime === 'image/webp')) {
+      if (requestedBytes > 0) {
+        const lossy = mime === 'image/jpeg' || mime === 'image/webp';
         let bestUnderTarget: Blob | null = null;
         let smallest: Blob | null = null;
-        // Search quality first. If even minimum quality is too large, progressively
-        // downsample the rendered image until the requested byte budget is feasible.
-        for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
-          let low = 0.03;
-          let high = 0.98;
+        // Tune quality for lossy formats; for PNG, reduce pixel dimensions while
+        // preserving lossless encoding. Every supported tool uses this path.
+        for (let dimensionPass = 0; dimensionPass < 24; dimensionPass++) {
           let passSmallest: Blob | null = null;
-          for (let attempt = 0; attempt < 16; attempt++) {
-            const qualityValue = (low + high) / 2;
-            const candidate = await encode(qualityValue);
-            if (!smallest || candidate.size < smallest.size) smallest = candidate;
-            if (!passSmallest || candidate.size < passSmallest.size) passSmallest = candidate;
-            if (candidate.size <= requestedBytes) {
-              if (!bestUnderTarget || candidate.size > bestUnderTarget.size) bestUnderTarget = candidate;
-              low = qualityValue;
-            } else {
-              high = qualityValue;
+          if (lossy) {
+            let low = 0.03, high = 0.98;
+            for (let attempt = 0; attempt < 20; attempt++) {
+              const candidate = await encode((low + high) / 2);
+              if (!smallest || candidate.size < smallest.size) smallest = candidate;
+              if (!passSmallest || candidate.size < passSmallest.size) passSmallest = candidate;
+              if (candidate.size <= requestedBytes) {
+                if (!bestUnderTarget || candidate.size > bestUnderTarget.size) bestUnderTarget = candidate;
+                low = (low + high) / 2;
+              } else {
+                high = (low + high) / 2;
+              }
             }
+          } else {
+            const candidate = await encode(quality);
+            passSmallest = candidate;
+            if (!smallest || candidate.size < smallest.size) smallest = candidate;
+            if (candidate.size <= requestedBytes) bestUnderTarget = candidate;
           }
-          if (bestUnderTarget || !passSmallest || (outputCanvas.width <= 64 && outputCanvas.height <= 64)) break;
+          if (bestUnderTarget || !passSmallest || (outputCanvas.width <= 32 && outputCanvas.height <= 32)) break;
           const nextCanvas = document.createElement('canvas');
-          nextCanvas.width = Math.max(1, Math.round(outputCanvas.width * 0.82));
-          nextCanvas.height = Math.max(1, Math.round(outputCanvas.height * 0.82));
+          nextCanvas.width = Math.max(1, Math.round(outputCanvas.width * 0.9));
+          nextCanvas.height = Math.max(1, Math.round(outputCanvas.height * 0.9));
           const nextContext = nextCanvas.getContext('2d');
           if (!nextContext) break;
           nextContext.drawImage(outputCanvas, 0, 0, nextCanvas.width, nextCanvas.height);
           outputCanvas = nextCanvas;
         }
-        resolve(bestUnderTarget || smallest || await encode(0.03));
+        resolve(bestUnderTarget || smallest || await encode(lossy ? 0.03 : quality));
         return;
       }
       canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
@@ -503,8 +537,8 @@ export default function ImageTools({ toolId }: Props) {
             {crop ? (
               <div className="w-full">
                 <div
-                  className="relative mx-auto w-fit max-w-full select-none overflow-visible touch-none"
-                  style={{ maxHeight: 420 }}
+                  className="relative mx-auto max-w-full select-none overflow-visible touch-none"
+                  style={{ width: `min(100%, ${Math.max(1, images[0].width / images[0].height * 500)}px)`, aspectRatio: `${images[0].width} / ${images[0].height}`, maxHeight: 500 }}
                   onPointerDown={cropPointerDown}
                   onPointerMove={cropPointerMove}
                   onPointerUp={cropPointerUp}
@@ -515,7 +549,7 @@ export default function ImageTools({ toolId }: Props) {
                     src={images[0].url}
                     alt={images[0].file.name}
                     draggable={false}
-                    className="pointer-events-none block max-h-[500px] max-w-full rounded-lg object-contain"
+                    className="pointer-events-none absolute inset-0 block h-full w-full rounded-lg object-fill"
                   />
                   <div
                     className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.48)]"
@@ -550,7 +584,7 @@ export default function ImageTools({ toolId }: Props) {
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>Drag inside to move · Drag handles to resize · Touch supported</span>
-                  <button type="button" disabled={busy || loadingFiles} onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="photosize-select-image-control rounded-lg border px-3 py-1.5 font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">Reset crop</button>
+                  <button type="button" disabled={busy || loadingFiles} onClick={() => applyCropRect({ x: 0, y: 0, w: 100, h: 100 })} className="photosize-select-image-control rounded-lg border px-3 py-1.5 font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">Reset crop</button>
                 </div>
               </div>
             ) : (
@@ -613,14 +647,14 @@ export default function ImageTools({ toolId }: Props) {
             </label>
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Target File Size
               <span className="flex min-w-0 gap-2">
-                <input type="number" min="1" step="any" value={targetSize} placeholder={bulk ? "Per image" : "e.g. 100"} disabled={busy || loadingFiles || format === 'image/png'} aria-describedby={format === 'image/png' ? 'photosize-png-target-size-note' : undefined} onChange={e => setTargetSize(e.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500" />
-                <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles || format === 'image/png'} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
+                <input type="number" min="1" step="any" value={targetSize} placeholder={bulk ? "Per image" : "e.g. 100"} disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500" />
+                <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
                   <option value="KB">KB</option><option value="MB">MB</option>
                 </select>
               </span>
             </label>
           </div>
-          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">Target file size is available for JPG and WebP only. PNG uses lossless encoding, so its output size cannot be tuned to a target.</p>}
+          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">PNG is lossless; when a target is set, image dimensions are reduced to get as close as possible to the requested size.</p>}
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
         </section>
@@ -666,7 +700,7 @@ export default function ImageTools({ toolId }: Props) {
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
-      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG and WebP; PNG does not support it. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
+      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; PNG keeps lossless encoding and may reduce dimensions to meet the byte budget. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
     </div>
   );
 }
