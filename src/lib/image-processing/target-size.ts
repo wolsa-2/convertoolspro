@@ -97,3 +97,49 @@ export function createTargetSizeResult<T extends EncodedCandidate>(
     ...(targetMet ? {} : { reason: 'target-infeasible' as const }),
   };
 }
+
+/** True when an encoded candidate satisfies every configured size bound. */
+export function isWithinTargetRange(bytes: number, minimumBytes: number | null, maximumBytes: number | null): boolean {
+  if (!Number.isFinite(bytes) || bytes < 0) return false;
+  if (minimumBytes !== null && (!Number.isSafeInteger(minimumBytes) || minimumBytes <= 0)) return false;
+  if (maximumBytes !== null && (!Number.isSafeInteger(maximumBytes) || maximumBytes <= 0)) return false;
+  if (minimumBytes !== null && maximumBytes !== null && minimumBytes > maximumBytes) return false;
+  return (minimumBytes === null || bytes >= minimumBytes) &&
+    (maximumBytes === null || bytes <= maximumBytes);
+}
+
+/** Distance in bytes from a candidate to the nearest allowed edge (zero means in range). */
+export function getTargetRangeDistance(bytes: number, minimumBytes: number | null, maximumBytes: number | null): number {
+  if (!Number.isFinite(bytes) || bytes < 0) return Number.POSITIVE_INFINITY;
+  if (minimumBytes !== null && bytes < minimumBytes) return minimumBytes - bytes;
+  if (maximumBytes !== null && bytes > maximumBytes) return bytes - maximumBytes;
+  return 0;
+}
+
+/** Selects the highest-quality candidate inside the requested inclusive range. */
+export function selectCandidateInRange<T extends EncodedCandidate>(
+  candidates: readonly T[],
+  minimumBytes: number | null,
+  maximumBytes: number | null,
+): T | null {
+  if (minimumBytes === null && maximumBytes === null) return null;
+  return candidates
+    .filter(candidate => isWithinTargetRange(candidate.bytes, minimumBytes, maximumBytes))
+    .sort((a, b) => b.quality - a.quality || a.bytes - b.bytes)[0] ?? null;
+}
+
+/** Selects the closest feasible candidate when no candidate satisfies the range. */
+export function selectClosestToRange<T extends EncodedCandidate>(
+  candidates: readonly T[],
+  minimumBytes: number | null,
+  maximumBytes: number | null,
+): T | null {
+  if (minimumBytes === null && maximumBytes === null) return null;
+  return candidates
+    .filter(candidate => Number.isFinite(candidate.bytes) && candidate.bytes >= 0)
+    .sort((a, b) =>
+      getTargetRangeDistance(a.bytes, minimumBytes, maximumBytes) -
+      getTargetRangeDistance(b.bytes, minimumBytes, maximumBytes) ||
+      b.quality - a.quality
+    )[0] ?? null;
+}
