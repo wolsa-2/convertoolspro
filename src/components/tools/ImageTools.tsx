@@ -833,45 +833,79 @@ export default function ImageTools({ toolId }: Props) {
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {crop && busy && images[0] && (
-        <section className="mx-auto w-full max-w-sm rounded-2xl border border-blue-400/30 bg-[#0F172A] p-4 text-center shadow-[0_12px_40px_rgba(37,99,235,0.16)]" role="status" aria-live="polite" aria-label="Rebuilding cropped image from pixels">
+        <section className="mx-auto w-full max-w-sm rounded-2xl border border-slate-700/80 bg-[#0F172A] p-4 text-center shadow-[0_12px_36px_rgba(15,23,42,0.22)]" role="status" aria-live="polite" aria-label="Dissolving the original image and rebuilding the crop">
           <style>{`
-            @keyframes photosize-pixel-assemble {
-              0%, 8% { opacity: 0; transform: translate3d(var(--pixel-x), var(--pixel-y), 0) rotate(var(--pixel-rotate)) scale(.35); filter: brightness(1.8); }
-              38%, 82% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); filter: brightness(1); }
-              100% { opacity: .18; transform: translate3d(calc(var(--pixel-x) * -.35), calc(var(--pixel-y) * -.35), 0) rotate(calc(var(--pixel-rotate) * -.25)) scale(.82); filter: brightness(1.5); }
+            @keyframes photosize-pixel-dissolve {
+              0%, 10% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+              43%, 88% { opacity: 0; transform: translate3d(var(--pixel-x), var(--pixel-y), 0) scale(.72); filter: blur(1px); }
+              100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); filter: blur(0); }
+            }
+            @keyframes photosize-crop-materialize {
+              0%, 42% { opacity: 0; transform: scale(.975); filter: blur(5px); }
+              58% { opacity: .22; transform: scale(.99); filter: blur(2px); }
+              78%, 88% { opacity: 1; transform: scale(1); filter: blur(0); }
+              100% { opacity: 0; transform: scale(1.01); filter: blur(1px); }
+            }
+            @keyframes photosize-frame-sweep {
+              0%, 48% { transform: translateX(-110%); opacity: 0; }
+              58% { opacity: .35; }
+              82% { transform: translateX(110%); opacity: .18; }
+              100% { transform: translateX(110%); opacity: 0; }
             }
             @media (prefers-reduced-motion: reduce) {
-              .photosize-pixel-tile { animation: none !important; opacity: 1 !important; transform: none !important; }
+              .photosize-dissolve-tile, .photosize-crop-result, .photosize-frame-sweep {
+                animation: none !important;
+              }
+              .photosize-dissolve-tile { opacity: 0 !important; }
+              .photosize-crop-result { opacity: 1 !important; transform: none !important; filter: none !important; }
             }
           `}</style>
-          <div className="mx-auto grid aspect-[4/3] w-full max-w-[260px] grid-cols-8 gap-[2px] overflow-hidden rounded-xl bg-blue-950/70 p-1.5" aria-hidden="true">
+          <div className="relative mx-auto grid aspect-[4/3] w-full max-w-[260px] grid-cols-8 gap-[2px] overflow-hidden rounded-xl border border-slate-600/70 bg-slate-900 p-1.5" aria-hidden="true">
             {Array.from({ length: 64 }, (_, index) => {
               const column = index % 8;
               const row = Math.floor(index / 8);
-              const dx = ((column % 2 === 0 ? -1 : 1) * (18 + ((index * 13) % 42)));
-              const dy = ((row % 2 === 0 ? 1 : -1) * (16 + ((index * 17) % 38)));
-              const rotate = ((index % 2 === 0 ? 1 : -1) * (18 + (index % 5) * 9));
+              const dx = ((column % 2 === 0 ? -1 : 1) * (12 + ((index * 11) % 28)));
+              const dy = ((row % 2 === 0 ? 1 : -1) * (10 + ((index * 13) % 24)));
               return (
                 <span
                   key={index}
-                  className="photosize-pixel-tile block aspect-square rounded-[2px] bg-cover"
+                  className="photosize-dissolve-tile block aspect-square rounded-[1px] bg-cover"
                   style={{
                     backgroundImage: `url("${images[0].url}")`,
                     backgroundSize: '800% 800%',
                     backgroundPosition: `${(column / 7) * 100}% ${(row / 7) * 100}%`,
-                    animation: 'photosize-pixel-assemble 2.4s cubic-bezier(.2,.75,.25,1) infinite',
-                    animationDelay: `${((index * 7) % 23) * 22}ms`,
-                    opacity: 0,
+                    animation: 'photosize-pixel-dissolve 3.6s ease-in-out infinite',
+                    animationDelay: `${((index * 5) % 19) * 18}ms`,
                     ['--pixel-x' as string]: `${dx}px`,
                     ['--pixel-y' as string]: `${dy}px`,
-                    ['--pixel-rotate' as string]: `${rotate}deg`,
                   } as React.CSSProperties}
                 />
               );
             })}
+            <div
+              className="photosize-crop-result absolute inset-1.5 overflow-hidden rounded-lg border border-cyan-200/70 bg-slate-800 shadow-[0_0_0_1px_rgba(148,163,184,0.14)]"
+              style={{
+                aspectRatio: `${Math.max(0.1, images[0].width * cropRect.w / (images[0].height * cropRect.h))}`,
+                animation: 'photosize-crop-materialize 3.6s ease-in-out infinite',
+              }}
+            >
+              <img
+                src={images[0].url}
+                alt=""
+                draggable={false}
+                className="absolute max-w-none select-none"
+                style={{
+                  width: `${10000 / cropRect.w}%`,
+                  height: `${10000 / cropRect.h}%`,
+                  left: `${-cropRect.x / cropRect.w * 100}%`,
+                  top: `${-cropRect.y / cropRect.h * 100}%`,
+                }}
+              />
+              <span className="photosize-frame-sweep pointer-events-none absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-cyan-100/20 to-transparent" />
+            </div>
           </div>
-          <p className="mt-3 text-sm font-semibold text-blue-100">Rebuilding your crop</p>
-          <p className="mt-1 text-xs text-blue-200/70">Assembling image pixels…</p>
+          <p className="mt-3 text-sm font-semibold text-slate-100">Rebuilding your crop</p>
+          <p className="mt-1 text-xs text-slate-400">Original pixels dissolve · Your crop takes shape</p>
         </section>
       )}
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
