@@ -832,6 +832,48 @@ export default function ImageTools({ toolId }: Props) {
         </div>
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
+      {crop && busy && images[0] && (
+        <section className="mx-auto w-full max-w-sm rounded-2xl border border-blue-400/30 bg-[#0F172A] p-4 text-center shadow-[0_12px_40px_rgba(37,99,235,0.16)]" role="status" aria-live="polite" aria-label="Rebuilding cropped image from pixels">
+          <style>{`
+            @keyframes photosize-pixel-assemble {
+              0%, 8% { opacity: 0; transform: translate3d(var(--pixel-x), var(--pixel-y), 0) rotate(var(--pixel-rotate)) scale(.35); filter: brightness(1.8); }
+              38%, 82% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(1); filter: brightness(1); }
+              100% { opacity: .18; transform: translate3d(calc(var(--pixel-x) * -.35), calc(var(--pixel-y) * -.35), 0) rotate(calc(var(--pixel-rotate) * -.25)) scale(.82); filter: brightness(1.5); }
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .photosize-pixel-tile { animation: none !important; opacity: 1 !important; transform: none !important; }
+            }
+          `}</style>
+          <div className="mx-auto grid aspect-[4/3] w-full max-w-[260px] grid-cols-8 gap-[2px] overflow-hidden rounded-xl bg-blue-950/70 p-1.5" aria-hidden="true">
+            {Array.from({ length: 64 }, (_, index) => {
+              const column = index % 8;
+              const row = Math.floor(index / 8);
+              const dx = ((column % 2 === 0 ? -1 : 1) * (18 + ((index * 13) % 42)));
+              const dy = ((row % 2 === 0 ? 1 : -1) * (16 + ((index * 17) % 38)));
+              const rotate = ((index % 2 === 0 ? 1 : -1) * (18 + (index % 5) * 9));
+              return (
+                <span
+                  key={index}
+                  className="photosize-pixel-tile block aspect-square rounded-[2px] bg-cover"
+                  style={{
+                    backgroundImage: `url("${images[0].url}")`,
+                    backgroundSize: '800% 800%',
+                    backgroundPosition: `${(column / 7) * 100}% ${(row / 7) * 100}%`,
+                    animation: 'photosize-pixel-assemble 2.4s cubic-bezier(.2,.75,.25,1) infinite',
+                    animationDelay: `${((index * 7) % 23) * 22}ms`,
+                    opacity: 0,
+                    ['--pixel-x' as string]: `${dx}px`,
+                    ['--pixel-y' as string]: `${dy}px`,
+                    ['--pixel-rotate' as string]: `${rotate}deg`,
+                  } as React.CSSProperties}
+                />
+              );
+            })}
+          </div>
+          <p className="mt-3 text-sm font-semibold text-blue-100">Rebuilding your crop</p>
+          <p className="mt-1 text-xs text-blue-200/70">Assembling image pixels…</p>
+        </section>
+      )}
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
       <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
     </div>
