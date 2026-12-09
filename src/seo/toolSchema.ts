@@ -1,5 +1,5 @@
 import { TOOLS } from '../constants';
-import { TOOLS_FAQ } from '../toolMeta';
+import { TOOLS_FAQ } from '../toolFaq';
 import { PHOTOSIZE_BRAND_PROFILE } from './brandProfile';
 import { breadcrumbSchema, PAGE_REGISTRY } from './schema';
 import { findPageByRoute, SITE_ORIGIN } from './pageRegistry';
