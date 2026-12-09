@@ -175,3 +175,16 @@ Use the newest READY Preview for the six-tool functional checklist and responsiv
 2. Perform desktop/mobile visual parity review on the production site (or the approved design reference) when a usable connected browser session is available.
 3. Record exact test inputs, observed outputs and reproducible failures. Fix only demonstrated defects on a Preview branch, run CI and review Preview before requesting production approval.
 4. Keep PR #34 open/unmerged; do not spend paid Semrush/Firecrawl credits; do not deploy production again without separate approval.
+
+
+## 11. Roadmap documentation CI #1104 — 2026-12-09
+
+- Roadmap documentation commit `508c3062a6c088eecf76473026172f36695a036b` triggered GitHub Actions CI #1104 (run ID `48291023204`).
+- The workflow completed successfully. Dependency security audit, TypeScript check, production build, browser smoke-test tooling installation, image/PDF/QR smoke tests and Lighthouse mobile audit all passed.
+- Lighthouse artifact `lighthouse-results` is available (artifact ID `16279805456`, not expired). Its report metrics have not been extracted here; do not infer scores or field performance.
+- This is a documentation-only commit; no application source, UI, styling, image-processing logic or production deployment was changed.
+- Manual live production testing and visual parity review remain open because a usable connected browser session is not available.
+
+### Next action
+
+Continue with manual functional QA of the six live tools when a browser session can be established. Until then, keep production unchanged and avoid speculative code changes.
