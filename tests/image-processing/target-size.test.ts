@@ -3,6 +3,10 @@ import assert from 'node:assert/strict';
 import {
   createTargetSizeResult,
   getNextDimensions,
+  getTargetRangeDistance,
+  isWithinTargetRange,
+  selectCandidateInRange,
+  selectClosestToRange,
   getQualityCandidates,
   parseTargetBytes,
   selectBestCandidate,
@@ -63,4 +67,39 @@ test('downsamples proportionally while preserving the minimum short edge', () =>
   assert.deepEqual(getNextDimensions({ width: 4000, height: 3000 }), { width: 3600, height: 2700 });
   assert.equal(getNextDimensions({ width: 200, height: 64 }), null);
   assert.equal(getNextDimensions({ width: 100, height: 100 }, 1), null);
+});
+
+test('supports minimum-only, maximum-only and inclusive min/max ranges', () => {
+  assert.equal(isWithinTargetRange(2048, 2048, null), true);
+  assert.equal(isWithinTargetRange(2047, 2048, null), false);
+  assert.equal(isWithinTargetRange(2048, null, 2048), true);
+  assert.equal(isWithinTargetRange(2049, null, 2048), false);
+  assert.equal(isWithinTargetRange(1500, 1000, 2000), true);
+  assert.equal(isWithinTargetRange(999, 1000, 2000), false);
+  assert.equal(isWithinTargetRange(2001, 1000, 2000), false);
+  assert.equal(isWithinTargetRange(1500, 2000, 1000), false);
+});
+
+test('selects highest-quality candidate inside a user-defined range', () => {
+  const candidates = [
+    { bytes: 900, quality: 0.98 },
+    { bytes: 1200, quality: 0.82 },
+    { bytes: 1500, quality: 0.90 },
+    { bytes: 2200, quality: 0.99 },
+  ];
+  assert.deepEqual(selectCandidateInRange(candidates, 1000, 2000), candidates[2]);
+  assert.deepEqual(selectCandidateInRange(candidates, 1000, null), candidates[3]);
+  assert.deepEqual(selectCandidateInRange(candidates, null, 1000), candidates[0]);
+  assert.equal(selectCandidateInRange(candidates, null, null), null);
+});
+
+test('returns the nearest candidate when a requested size range is infeasible', () => {
+  const candidates = [
+    { bytes: 700, quality: 0.98 },
+    { bytes: 950, quality: 0.80 },
+    { bytes: 2100, quality: 0.90 },
+  ];
+  assert.deepEqual(selectClosestToRange(candidates, 1000, 2000), candidates[1]);
+  assert.equal(getTargetRangeDistance(950, 1000, 2000), 50);
+  assert.equal(getTargetRangeDistance(2100, 1000, 2000), 100);
 });
