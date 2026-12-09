@@ -266,7 +266,8 @@ export default function ImageTools({ toolId }: Props) {
       }
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
-      setCropRect({ x: 0, y: 0, w: 100, h: 100 });
+      // Start with a movable selection; Reset crop still selects the full image.
+      setCropRect({ x: 10, y: 10, w: 80, h: 80 });
       if (next[0]) {
         setWidth(displayDimension(next[0].width, unit, safeDpi));
         setHeight(displayDimension(next[0].height, unit, safeDpi));
