@@ -297,8 +297,7 @@ export default function ImageTools({ toolId }: Props) {
     setImages(remaining);
     imagesRef.current = remaining;
     if (remaining[0]) {
-      setWidth(displayDimension(remaining[0].width, unit, safeDpi));
-      setHeight(displayDimension(remaining[0].height, unit, safeDpi));
+      setWidth(displayDimension(remaining[0].width, unit, safeDpi));      setHeight(displayDimension(remaining[0].height, unit, safeDpi));
     } else {
       setMessage('No images selected. Choose a file to continue.');
     }
@@ -597,8 +596,7 @@ export default function ImageTools({ toolId }: Props) {
         const baseName = original + suffix;
         const duplicateCount = usedNames.get(baseName.toLowerCase()) || 0;
         usedNames.set(baseName.toLowerCase(), duplicateCount + 1);
-        outputFiles.push({
-          name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext,
+        outputFiles.push({          name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext,
           blob,
           width: processed.width,
           height: processed.height,
@@ -833,7 +831,7 @@ export default function ImageTools({ toolId }: Props) {
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {crop && busy && images[0] && (
-        <section className="mx-auto w-full max-w-sm rounded-2xl border border-slate-700/80 bg-[#0F172A] p-4 text-center shadow-[0_12px_36px_rgba(15,23,42,0.22)]" role="status" aria-live="polite" aria-label="Gradually rendering the cropped image">
+        <section className="mx-auto w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_12px_36px_rgba(15,23,42,0.10)]" role="status" aria-live="polite" aria-label="Rendering the cropped image">
           <style>{`
             @keyframes photosize-image-generation {
               0%, 8% { opacity: .08; filter: blur(14px) saturate(.65); transform: scale(.985); }
@@ -848,34 +846,67 @@ export default function ImageTools({ toolId }: Props) {
               82% { opacity: .08; transform: translateX(130%); }
               92%, 100% { opacity: 0; transform: translateX(130%); }
             }
+            @keyframes photosize-processing-indicator {
+              0% { transform: translateX(-110%); }
+              100% { transform: translateX(320%); }
+            }
             @media (prefers-reduced-motion: reduce) {
               .photosize-generation-image { animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; }
-              .photosize-generation-glint { display: none !important; }
+              .photosize-generation-glint, .photosize-processing-indicator { display: none !important; }
             }
           `}</style>
-          <div className="relative mx-auto flex aspect-[4/3] w-full max-w-[260px] items-center justify-center overflow-hidden rounded-xl border border-slate-600/70 bg-slate-900 p-3" aria-hidden="true">
-            <div
-              className="relative w-full overflow-hidden rounded-lg border border-slate-500/70 bg-slate-800 shadow-[0_8px_24px_rgba(0,0,0,0.22)]"
-              style={{ aspectRatio: `${Math.max(0.1, images[0].width * cropRect.w / (images[0].height * cropRect.h))}` }}
-            >
-              <img
-                src={images[0].url}
-                alt=""
-                draggable={false}
-                className="photosize-generation-image absolute max-w-none select-none"
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
+                  <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                  <path d="M8 8h8v8H8z" stroke="currentColor" strokeWidth="1.8"/>
+                </svg>
+              </span>
+              <div className="text-left">
+                <p className="text-sm font-semibold text-slate-900">Preparing your crop</p>
+                <p className="text-xs text-slate-500">Rendering the selected image area</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-2 rounded-full bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-blue-600" />
+              Processing
+            </span>
+          </div>
+          <div className="grid items-center gap-4 p-4 sm:grid-cols-[minmax(0,1.15fr)_minmax(180px,.85fr)] sm:gap-6 sm:p-5">
+            <div className="flex min-h-[220px] items-center justify-center overflow-hidden rounded-xl border border-slate-700/70 bg-[radial-gradient(ellipse_at_center,_#26364f_0%,_#111c2f_68%,_#0b1220_100%)] px-3 py-4 sm:min-h-[280px]" aria-hidden="true">
+              <div
+                className="relative max-h-[280px] max-w-full overflow-hidden rounded-lg border border-white/15 bg-slate-800 shadow-[0_10px_30px_rgba(0,0,0,0.35)]"
                 style={{
-                  width: `${10000 / cropRect.w}%`,
-                  height: `${10000 / cropRect.h}%`,
-                  left: `${-cropRect.x / cropRect.w * 100}%`,
-                  top: `${-cropRect.y / cropRect.h * 100}%`,
-                  animation: 'photosize-image-generation 3.4s cubic-bezier(.2,.65,.25,1) infinite',
+                  width: `min(100%, ${Math.min(420, 280 * Math.max(0.1, images[0].width * cropRect.w / (images[0].height * cropRect.h)))}px)`,
+                  aspectRatio: `${Math.max(0.1, images[0].width * cropRect.w / (images[0].height * cropRect.h))}`,
                 }}
-              />
-              <span className="photosize-generation-glint pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'photosize-generation-glint 3.4s ease-in-out infinite' }} />
+              >
+                <img
+                  src={images[0].url}
+                  alt=""
+                  draggable={false}
+                  className="photosize-generation-image absolute max-w-none select-none"
+                  style={{
+                    width: `${10000 / cropRect.w}%`,
+                    height: `${10000 / cropRect.h}%`,
+                    left: `${-cropRect.x / cropRect.w * 100}%`,
+                    top: `${-cropRect.y / cropRect.h * 100}%`,
+                    animation: 'photosize-image-generation 3.4s cubic-bezier(.2,.65,.25,1) infinite',
+                  }}
+                />
+                <span className="photosize-generation-glint pointer-events-none absolute inset-y-0 left-0 z-10 w-1/3 bg-gradient-to-r from-transparent via-white/20 to-transparent" style={{ animation: 'photosize-generation-glint 3.4s ease-in-out infinite' }} />
+              </div>
+            </div>
+            <div className="min-w-0 text-center sm:text-left">
+              <p className="text-base font-semibold tracking-tight text-slate-900">Bringing your image into focus</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">Your selected area is being rendered with the dimensions and file-size settings you chose.</p>
+              <div className="mt-5 h-1.5 overflow-hidden rounded-full bg-slate-100">
+                <span className="photosize-processing-indicator block h-full w-1/3 rounded-full bg-gradient-to-r from-blue-500 via-cyan-400 to-blue-500" style={{ animation: 'photosize-processing-indicator 1.8s ease-in-out infinite' }} />
+              </div>
+              <p className="mt-2 text-xs text-slate-500">Processed locally on your device · No upload required</p>
             </div>
           </div>
-          <p className="mt-3 text-sm font-semibold text-slate-100">Bringing your image into focus</p>
-          <p className="mt-1 text-xs text-slate-400">Details gradually come into view</p>
         </section>
       )}
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
