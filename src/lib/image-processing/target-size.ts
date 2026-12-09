@@ -129,8 +129,8 @@ export function getNextLargerDimensions(
   if (!Number.isFinite(safeScale) || safeScale <= 1.005) return null;
 
   const next = {
-    width: Math.max(current.width + 1, Math.round(current.width * safeScale)),
-    height: Math.max(current.height + 1, Math.round(current.height * safeScale)),
+    width: Math.max(current.width + 1, Math.floor(current.width * safeScale)),
+    height: Math.max(current.height + 1, Math.floor(current.height * safeScale)),
   };
   if (next.width > maxDimension || next.height > maxDimension || next.width * next.height > maxPixels) return null;
   return next;
