@@ -94,6 +94,48 @@ export function getNextDimensions(
   return next;
 }
 
+
+/**
+ * Estimates an efficient upscaling step from the remaining byte gap.
+ * Growth is capped per pass and always respects browser output limits.
+ */
+export function getNextLargerDimensions(
+  current: PixelDimensions,
+  targetBytes: number,
+  largestCandidateBytes: number,
+  maxDimension = 12000,
+  maxPixels = 40_000_000,
+  maxScale = 1.8,
+): PixelDimensions | null {
+  if (!Number.isInteger(current.width) || !Number.isInteger(current.height) ||
+    current.width < 1 || current.height < 1 ||
+    !Number.isSafeInteger(targetBytes) || targetBytes <= 0 ||
+    !Number.isFinite(largestCandidateBytes) || largestCandidateBytes <= 0 ||
+    !Number.isInteger(maxDimension) || maxDimension < 1 ||
+    !Number.isSafeInteger(maxPixels) || maxPixels < 1 ||
+    !Number.isFinite(maxScale) || maxScale <= 1) return null;
+
+  const currentPixels = current.width * current.height;
+  if (current.width > maxDimension || current.height > maxDimension || currentPixels > maxPixels) return null;
+
+  const estimatedScale = Math.sqrt(targetBytes / largestCandidateBytes);
+  const desiredScale = Math.max(1.1, Math.min(maxScale, estimatedScale));
+  const safeScale = Math.min(
+    desiredScale,
+    maxDimension / current.width,
+    maxDimension / current.height,
+    Math.sqrt(maxPixels / currentPixels),
+  );
+  if (!Number.isFinite(safeScale) || safeScale <= 1.005) return null;
+
+  const next = {
+    width: Math.max(current.width + 1, Math.round(current.width * safeScale)),
+    height: Math.max(current.height + 1, Math.round(current.height * safeScale)),
+  };
+  if (next.width > maxDimension || next.height > maxDimension || next.width * next.height > maxPixels) return null;
+  return next;
+}
+
 export function createTargetSizeResult<T extends EncodedCandidate>(
   candidate: T,
   targetBytes: number,
