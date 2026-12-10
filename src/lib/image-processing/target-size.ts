@@ -136,6 +136,41 @@ export function getNextLargerDimensions(
   return next;
 }
 
+/**
+ * Estimates a larger downsampling step from the current byte overshoot.
+ * The scale is bounded to avoid destroying detail in one pass while still
+ * avoiding many slow fixed 10% resize passes on large images.
+ */
+export function getNextSmallerDimensions(
+  current: PixelDimensions,
+  targetBytes: number,
+  smallestCandidateBytes: number,
+  minimumShortEdge = 64,
+  minScale = 0.45,
+  maxScale = 0.9,
+): PixelDimensions | null {
+  if (!Number.isInteger(current.width) || !Number.isInteger(current.height) ||
+    current.width < 1 || current.height < 1 ||
+    !Number.isSafeInteger(targetBytes) || targetBytes <= 0 ||
+    !Number.isFinite(smallestCandidateBytes) || smallestCandidateBytes <= 0 ||
+    !Number.isInteger(minimumShortEdge) || minimumShortEdge < 1 ||
+    !Number.isFinite(minScale) || minScale <= 0 || minScale >= 1 ||
+    !Number.isFinite(maxScale) || maxScale <= 0 || maxScale >= 1 ||
+    minScale > maxScale || Math.min(current.width, current.height) <= minimumShortEdge) {
+    return null;
+  }
+
+  const estimatedScale = Math.sqrt(targetBytes / smallestCandidateBytes);
+  const scale = Math.max(minScale, Math.min(maxScale, estimatedScale));
+  const next = {
+    width: Math.max(1, Math.round(current.width * scale)),
+    height: Math.max(1, Math.round(current.height * scale)),
+  };
+  if (next.width >= current.width && next.height >= current.height) return null;
+  if (Math.min(next.width, next.height) < minimumShortEdge) return null;
+  return next;
+}
+
 export function createTargetSizeResult<T extends EncodedCandidate>(
   candidate: T,
   targetBytes: number,
