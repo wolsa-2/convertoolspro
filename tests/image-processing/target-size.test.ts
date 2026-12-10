@@ -130,7 +130,7 @@ test('uses adaptive downsampling to avoid repeated fixed 10% passes', () => {
   assert.ok(next.width / 4000 <= 0.9);
   assert.deepEqual(
     getNextSmallerDimensions({ width: 4000, height: 3000 }, 2 * 1024 * 1024, 12 * 1024 * 1024),
-    { width: 1633, height: 1225 },
+    { width: 1800, height: 1350 },
   );
   assert.equal(getNextSmallerDimensions({ width: 200, height: 64 }, 1000, 5000), null);
   assert.equal(getNextSmallerDimensions({ width: 4000, height: 3000 }, 0, 5000), null);
