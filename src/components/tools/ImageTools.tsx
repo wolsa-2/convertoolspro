@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
-import { getNextDimensions, getNextLargerDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
+import { getNextDimensions, getNextLargerDimensions, getNextSmallerDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
@@ -414,12 +414,14 @@ export default function ImageTools({ toolId }: Props) {
 
     // Every search pass is rendered from the decoded source, never from a
     // previously resized canvas. This avoids cumulative resampling blur.
-    const renderAtDimensions = (outW: number, outH: number) => {
+    const renderAtDimensions = (outW: number, outH: number, reusableCanvas?: HTMLCanvasElement) => {
       if (outW < 1 || outH < 1 || outW > MAX_OUTPUT_DIMENSION || outH > MAX_OUTPUT_DIMENSION ||
         outW * outH > MAX_OUTPUT_PIXELS) {
         throw new Error('The requested output is too large for safe browser processing.');
       }
-      const outputCanvas = document.createElement('canvas');
+      // Reuse one working canvas across search passes to avoid repeated large
+      // canvas allocations. Changing dimensions clears its previous pixels.
+      const outputCanvas = reusableCanvas ?? document.createElement('canvas');
       outputCanvas.width = outW;
       outputCanvas.height = outH;
       const outputContext = outputCanvas.getContext('2d');
@@ -541,7 +543,13 @@ export default function ImageTools({ toolId }: Props) {
           nextWidth = next.width;
           nextHeight = next.height;
         } else if (needSmaller) {
-          const next = getNextDimensions({ width: currentCanvas.width, height: currentCanvas.height });
+          const next = smallest
+            ? getNextSmallerDimensions(
+                { width: currentCanvas.width, height: currentCanvas.height },
+                targetBytes,
+                smallest.bytes,
+              )
+            : null;
           if (!next) break;
           nextWidth = next.width; nextHeight = next.height;
         } else {
@@ -559,7 +567,7 @@ export default function ImageTools({ toolId }: Props) {
         }
 
         // Re-render from the original decoded image/crop region on every pass.
-        currentCanvas = renderAtDimensions(nextWidth, nextHeight);
+        currentCanvas = renderAtDimensions(nextWidth, nextHeight, currentCanvas);
       }
 
       if (closest) {
