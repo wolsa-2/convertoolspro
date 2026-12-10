@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   createTargetSizeResult,
   getNextDimensions,
+  getNextSmallerDimensions,
   getNextLargerDimensions,
   getTargetRangeDistance,
   getTargetToleranceBytes,
@@ -116,6 +117,25 @@ test('keeps target-size tolerance proportional for tiny and large targets', () =
   assert.throws(() => getTargetToleranceBytes(1024, 0.1), RangeError);
 });
 
+
+test('uses adaptive downsampling to avoid repeated fixed 10% passes', () => {
+  const next = getNextSmallerDimensions(
+    { width: 4000, height: 3000 },
+    2 * 1024 * 1024,
+    12 * 1024 * 1024,
+  );
+  assert.ok(next);
+  assert.ok(next.width < 4000 && next.height < 3000);
+  assert.ok(next.width / 4000 >= 0.45);
+  assert.ok(next.width / 4000 <= 0.9);
+  assert.deepEqual(
+    getNextSmallerDimensions({ width: 4000, height: 3000 }, 2 * 1024 * 1024, 12 * 1024 * 1024),
+    { width: 1633, height: 1225 },
+  );
+  assert.equal(getNextSmallerDimensions({ width: 200, height: 64 }, 1000, 5000), null);
+  assert.equal(getNextSmallerDimensions({ width: 4000, height: 3000 }, 0, 5000), null);
+  assert.equal(getNextSmallerDimensions({ width: 4000, height: 3000 }, 1000, 0), null);
+});
 
 test('estimates larger dimensions from the target gap within browser limits', () => {
   const next = getNextLargerDimensions({ width: 400, height: 300 }, 2 * 1024 * 1024, 77 * 1024);
