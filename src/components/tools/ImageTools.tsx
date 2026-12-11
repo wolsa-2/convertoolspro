@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
+import { getNextLargerDimensions, getNextSmallerDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
 type DimensionUnit = 'px' | 'cm' | 'in';
 type CropRect = { x: number; y: number; w: number; h: number };
 type CropDrag = { mode: 'move' | 'draw' | 'resize'; handle?: string; startX: number; startY: number; startRect: CropRect };
-type OutputFile = { name: string; blob: Blob };
+type OutputFile = { name: string; blob: Blob; width: number; height: number; minimumTargetBytes?: number; maximumTargetBytes?: number; targetMet?: boolean; quality?: number };
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
 const MAX_IMAGE_PIXELS = 40_000_000;
@@ -133,6 +134,21 @@ export default function ImageTools({ toolId }: Props) {
   const [cropRect, setCropRect] = useState<CropRect>({ x: 10, y: 10, w: 80, h: 80 });
   const cropDrag = useRef<CropDrag | null>(null);
 
+  const applyCropRect = (nextRect: CropRect) => {
+    const x = Math.max(0, Math.min(99.9, nextRect.x));
+    const y = Math.max(0, Math.min(99.9, nextRect.y));
+    const bounded = {
+      x, y,
+      w: Math.max(0.1, Math.min(100 - x, nextRect.w)),
+      h: Math.max(0.1, Math.min(100 - y, nextRect.h)),
+    };
+    setCropRect(bounded);
+    if (images[0]) {
+      setWidth(displayDimension(Math.max(1, images[0].width * bounded.w / 100), unit, safeDpi));
+      setHeight(displayDimension(Math.max(1, images[0].height * bounded.h / 100), unit, safeDpi));
+    }
+  };
+
   const accept = useMemo(() => 'image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp', []);
   const safeDpi = Math.max(1, Math.min(2400, Number(dpi) || 300));
 
@@ -164,6 +180,24 @@ export default function ImageTools({ toolId }: Props) {
   };
 
   const updateDimension = (dimension: 'width' | 'height', value: string) => {
+    if (crop && images[0] && Number(value) > 0) {
+      const source = images[0];
+      const currentW = Math.max(1, source.width * cropRect.w / 100);
+      const currentH = Math.max(1, source.height * cropRect.h / 100);
+      const aspect = currentW / currentH;
+      if (dimension === 'width') {
+        const nextW = Math.min(source.width, Math.max(1, toPixels(Number(value), unit, safeDpi)));
+        const nextH = Math.min(source.height, Math.max(1, keepRatio ? nextW / aspect : currentH));
+        const w = nextW / source.width * 100, h = nextH / source.height * 100;
+        applyCropRect({ x: Math.min(cropRect.x, 100 - w), y: Math.min(cropRect.y, 100 - h), w, h });
+      } else {
+        const nextH = Math.min(source.height, Math.max(1, toPixels(Number(value), unit, safeDpi)));
+        const nextW = Math.min(source.width, Math.max(1, keepRatio ? nextH * aspect : currentW));
+        const w = nextW / source.width * 100, h = nextH / source.height * 100;
+        applyCropRect({ x: Math.min(cropRect.x, 100 - w), y: Math.min(cropRect.y, 100 - h), w, h });
+      }
+      return;
+    }
     if (dimension === 'width') {
       setWidth(value);
       if (keepRatio && images[0] && Number(value) > 0) {
@@ -237,10 +271,13 @@ export default function ImageTools({ toolId }: Props) {
       }
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
+      // Start with a movable selection; Reset crop still selects the full image.
       setCropRect({ x: 10, y: 10, w: 80, h: 80 });
       if (next[0]) {
-        setWidth(displayDimension(next[0].width, unit, safeDpi));
-        setHeight(displayDimension(next[0].height, unit, safeDpi));
+        const initialWidth = crop ? next[0].width * 0.8 : next[0].width;
+        const initialHeight = crop ? next[0].height * 0.8 : next[0].height;
+        setWidth(displayDimension(initialWidth, unit, safeDpi));
+        setHeight(displayDimension(initialHeight, unit, safeDpi));
       }
       setMessage(next.length + ' image(s) ready. Maximum 25 MB per file and 100 MB per batch.');
     } catch (error) {
@@ -260,12 +297,11 @@ export default function ImageTools({ toolId }: Props) {
     setImages(remaining);
     imagesRef.current = remaining;
     if (remaining[0]) {
-      setWidth(displayDimension(remaining[0].width, unit, safeDpi));
-      setHeight(displayDimension(remaining[0].height, unit, safeDpi));
+      setWidth(displayDimension(remaining[0].width, unit, safeDpi));      setHeight(displayDimension(remaining[0].height, unit, safeDpi));
     } else {
       setMessage('No images selected. Choose a file to continue.');
     }
-    setCropRect({ x: 10, y: 10, w: 80, h: 80 });
+    setCropRect({ x: 0, y: 0, w: 100, h: 100 });
   };
 
   const clearImages = () => {
@@ -293,7 +329,7 @@ export default function ImageTools({ toolId }: Props) {
       startRect: cropRect,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (!handle && !inside) setCropRect({ x, y, w: 0.1, h: 0.1 });
+    if (!handle && !inside) applyCropRect({ x, y, w: 0.1, h: 0.1 });
     event.preventDefault();
   };
 
@@ -308,12 +344,12 @@ export default function ImageTools({ toolId }: Props) {
     const dy = y - drag.startY;
     const r = drag.startRect;
     if (drag.mode === 'move') {
-      setCropRect({ ...r, x: Math.max(0, Math.min(100 - r.w, r.x + dx)), y: Math.max(0, Math.min(100 - r.h, r.y + dy)) });
+      applyCropRect({ ...r, x: Math.max(0, Math.min(100 - r.w, r.x + dx)), y: Math.max(0, Math.min(100 - r.h, r.y + dy)) });
       return;
     }
     if (drag.mode === 'draw') {
       const left = Math.min(drag.startX, x), top = Math.min(drag.startY, y);
-      setCropRect({ x: left, y: top, w: Math.max(0.1, Math.abs(dx)), h: Math.max(0.1, Math.abs(dy)) });
+      applyCropRect({ x: left, y: top, w: Math.max(0.1, Math.abs(dx)), h: Math.max(0.1, Math.abs(dy)) });
       return;
     }
     let left = r.x, top = r.y, right = r.x + r.w, bottom = r.y + r.h;
@@ -321,83 +357,232 @@ export default function ImageTools({ toolId }: Props) {
     if (drag.handle?.includes('e')) right = Math.min(100, Math.max(left + 2, r.x + r.w + dx));
     if (drag.handle?.includes('n')) top = Math.max(0, Math.min(bottom - 2, r.y + dy));
     if (drag.handle?.includes('s')) bottom = Math.min(100, Math.max(top + 2, r.y + r.h + dy));
-    setCropRect({ x: left, y: top, w: right - left, h: bottom - top });
+    applyCropRect({ x: left, y: top, w: right - left, h: bottom - top });
   };
 
   const cropPointerUp = () => { cropDrag.current = null; };
 
-  const processImage = (item: LoadedImage): Promise<Blob> => new Promise((resolve, reject) => {
-    const image = new Image();
-    image.onload = async () => {
-      const mime = (convert || toolId === 'image-compressor' || resize) ? format : item.file.type;
-      const targetW = resize || crop ? Math.round(toPixels(Number(width), unit, safeDpi)) : image.naturalWidth;
-      const targetH = resize || crop ? Math.round(toPixels(Number(height), unit, safeDpi)) : image.naturalHeight;
-      if (!Number.isFinite(targetW) || !Number.isFinite(targetH) || targetW < 1 || targetH < 1 || targetW > MAX_OUTPUT_DIMENSION || targetH > MAX_OUTPUT_DIMENSION) {
-        return reject(new Error('Enter a valid width and height between 1 and 12,000 pixels.'));
-      }
-      if (targetW * targetH > MAX_OUTPUT_PIXELS) {
-        return reject(new Error('The requested output is too large for safe browser processing. Reduce the dimensions to 40 megapixels or less.'));
-      }
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return reject(new Error('Canvas is not available in this browser.'));
-      if (crop) {
-        const sx = image.naturalWidth * (cropRect.x / 100);
-        const sy = image.naturalHeight * (cropRect.y / 100);
-        const sw = image.naturalWidth * (cropRect.w / 100);
-        const sh = image.naturalHeight * (cropRect.h / 100);
-        let outW = targetW, outH = targetH;
-        if (keepRatio) {
-          const cropAspect = sw / sh;
-          const scale = Math.min(targetW / sw, targetH / sh);
-          outW = Math.max(1, Math.round(sw * scale));
-          outH = Math.max(1, Math.round(sh * scale));
+  const processImage = async (item: LoadedImage): Promise<{
+    blob: Blob;
+    width: number;
+    height: number;
+    minimumTargetBytes?: number;
+    maximumTargetBytes?: number;
+    targetMet?: boolean;
+    quality?: number;
+  }> => {
+    const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const decoded = new Image();
+      decoded.onload = () => resolve(decoded);
+      decoded.onerror = () => reject(new Error('Could not process image.'));
+      decoded.src = item.url;
+    });
+
+    const mime = (convert || toolId === 'image-compressor' || resize) ? format : (item.file.type || 'image/png');
+    const targetW = resize || crop ? Math.round(toPixels(Number(width), unit, safeDpi)) : image.naturalWidth;
+    const targetH = resize || crop ? Math.round(toPixels(Number(height), unit, safeDpi)) : image.naturalHeight;
+    if (!Number.isFinite(targetW) || !Number.isFinite(targetH) || targetW < 1 || targetH < 1 || targetW > MAX_OUTPUT_DIMENSION || targetH > MAX_OUTPUT_DIMENSION) {
+      throw new Error('Enter a valid width and height between 1 and 12,000 pixels.');
+    }
+    if (targetW * targetH > MAX_OUTPUT_PIXELS) {
+      throw new Error('The requested output is too large for safe browser processing. Reduce the dimensions to 40 megapixels or less.');
+    }
+
+    const cropSource = crop ? {
+      sx: image.naturalWidth * (cropRect.x / 100),
+      sy: image.naturalHeight * (cropRect.y / 100),
+      sw: image.naturalWidth * (cropRect.w / 100),
+      sh: image.naturalHeight * (cropRect.h / 100),
+    } : null;
+
+    const getInitialDimensions = () => {
+      let outW = targetW, outH = targetH;
+      if (crop && cropSource) {        if (keepRatio) {          const cropAspect = cropSource.sw / cropSource.sh;
+          const scale = Math.min(targetW / cropSource.sw, targetH / cropSource.sh);
+          outW = Math.max(1, Math.round(cropSource.sw * scale));
+          outH = Math.max(1, Math.round(cropSource.sh * scale));
           if (outW / outH > cropAspect) outW = Math.max(1, Math.round(outH * cropAspect));
           else outH = Math.max(1, Math.round(outW / cropAspect));
         }
-        canvas.width = outW; canvas.height = outH;
-        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
-        ctx.drawImage(image, sx, sy, sw, sh, 0, 0, outW, outH);
-      } else {
-        let outW = targetW, outH = targetH;
-        if (keepRatio && resize) {
-          const scale = Math.min(targetW / image.naturalWidth, targetH / image.naturalHeight);
-          outW = Math.max(1, Math.round(image.naturalWidth * scale));
-          outH = Math.max(1, Math.round(image.naturalHeight * scale));
-        }
-        canvas.width = outW; canvas.height = outH;
-        if (mime === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, outW, outH); }
-        ctx.drawImage(image, 0, 0, outW, outH);
+      } else if (keepRatio && resize) {
+        const scale = Math.min(targetW / image.naturalWidth, targetH / image.naturalHeight);
+        outW = Math.max(1, Math.round(image.naturalWidth * scale));
+        outH = Math.max(1, Math.round(image.naturalHeight * scale));
       }
-      const encode = (q: number) => new Promise<Blob>((resolveBlob, rejectBlob) => {
-        canvas.toBlob(blob => blob ? resolveBlob(blob) : rejectBlob(new Error('Image export failed.')), mime, q);
-      });
-      const requestedBytes = Number(targetSize) > 0
-        ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
-        : 0;
-      if (requestedBytes > 0 && (mime === 'image/jpeg' || mime === 'image/webp')) {
-        let low = 0.05;
-        let high = 0.95;
-        let bestUnderTarget: Blob | null = null;
-        let smallest: Blob | null = null;
-        for (let attempt = 0; attempt < 10; attempt++) {
-          const candidate = await encode((low + high) / 2);
-          if (!smallest || candidate.size < smallest.size) smallest = candidate;
-          if (candidate.size <= requestedBytes) {
-            bestUnderTarget = candidate;
-            low = (low + high) / 2;
-          } else {
-            high = (low + high) / 2;
-          }
-        }
-        resolve(bestUnderTarget || smallest || await encode(0.05));
-        return;
-      }
-      canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('Image export failed.')), mime, quality);
+      return { width: outW, height: outH };
     };
-    image.onerror = () => reject(new Error('Could not process image.'));
-    image.src = item.url;
-  });
+
+    // Every search pass is rendered from the decoded source, never from a
+    // previously resized canvas. This avoids cumulative resampling blur.
+    const renderAtDimensions = (outW: number, outH: number, reusableCanvas?: HTMLCanvasElement) => {
+      if (outW < 1 || outH < 1 || outW > MAX_OUTPUT_DIMENSION || outH > MAX_OUTPUT_DIMENSION ||
+        outW * outH > MAX_OUTPUT_PIXELS) {
+        throw new Error('The requested output is too large for safe browser processing.');
+      }
+      // Reuse one working canvas across search passes to avoid repeated large
+      // canvas allocations. Changing dimensions clears its previous pixels.
+      const outputCanvas = reusableCanvas ?? document.createElement('canvas');
+      outputCanvas.width = outW;
+      outputCanvas.height = outH;
+      const outputContext = outputCanvas.getContext('2d');
+      if (!outputContext) throw new Error('Canvas is not available in this browser.');
+      if (mime === 'image/jpeg') {
+        outputContext.fillStyle = '#ffffff';
+        outputContext.fillRect(0, 0, outW, outH);
+      }
+      if (cropSource) {
+        outputContext.drawImage(image, cropSource.sx, cropSource.sy, cropSource.sw, cropSource.sh, 0, 0, outW, outH);
+      } else {
+        outputContext.drawImage(image, 0, 0, image.naturalWidth, image.naturalHeight, 0, 0, outW, outH);
+      }
+      return outputCanvas;
+    };
+
+    const initialDimensions = getInitialDimensions();
+    const canvas = renderAtDimensions(initialDimensions.width, initialDimensions.height);
+
+    const encode = (sourceCanvas: HTMLCanvasElement, requestedQuality: number) =>
+      new Promise<Blob>((resolve, reject) => {
+        sourceCanvas.toBlob(
+          blob => {
+            if (!blob || blob.size < 1) {
+              reject(new Error('Image export failed or produced an empty file.'));
+              return;
+            }
+            if (blob.type !== mime) {
+              reject(new Error('This browser cannot export the selected image format. Choose another format and try again.'));
+              return;
+            }
+            resolve(blob);
+          },
+          mime,
+          requestedQuality,
+        );
+      });
+
+    const verifyOutput = async (blob: Blob, expectedWidth: number, expectedHeight: number) => {
+      const url = URL.createObjectURL(blob);
+      try {
+        const decoded = await new Promise<HTMLImageElement>((resolve, reject) => {
+          const outputImage = new Image();
+          outputImage.onload = () => resolve(outputImage);
+          outputImage.onerror = () => reject(new Error('The exported image could not be decoded. Please try another format or smaller dimensions.'));
+          outputImage.src = url;
+        });
+        if (decoded.naturalWidth !== expectedWidth || decoded.naturalHeight !== expectedHeight) {
+          throw new Error('The exported image dimensions do not match the requested output. Please try again.');
+        }
+        if (blob.size < 1 || blob.type !== mime) {
+          throw new Error('The exported image failed file validation. Please choose another format and try again.');
+        }
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    };
+
+    const targetBytes = targetSize.trim() ? parseTargetBytes(targetSize, targetSizeUnit) : null;
+    if (targetSize.trim() && targetBytes === null) throw new Error('Enter a valid target file size greater than zero.');
+    // Browser encoders cannot guarantee an exact byte count; use a narrow
+    // tolerance around the single requested target size.
+    const targetTolerance = targetBytes === null ? 0 : getTargetToleranceBytes(targetBytes);
+    const minimumTargetBytes = targetBytes === null ? null : Math.max(1, targetBytes - targetTolerance);
+    const maximumTargetBytes = targetBytes === null ? null : targetBytes + targetTolerance;
+    if (targetBytes !== null) {
+      const lossy = mime === 'image/jpeg' || mime === 'image/webp';
+      let currentCanvas = canvas;
+      let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
+      for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
+        const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
+        const qualitySamples = getQualityCandidates();
+        // Use a broad quality sweep on the first pass, then fewer well-spaced
+        // samples on subsequent dimension passes to reduce expensive encodes.
+        const qualities = lossy
+          ? (dimensionPass === 0
+              ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
+              : qualitySamples.filter((_, index) => index === 0 || index === 6 || index === qualitySamples.length - 1))
+          : [quality];
+        for (const candidateQuality of qualities) {
+          const blob = await encode(currentCanvas, candidateQuality);
+          candidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
+        }
+
+        const matching = selectCandidateInRange(candidates, minimumTargetBytes, maximumTargetBytes);
+        if (matching) {
+          await verifyOutput(matching.blob, matching.width, matching.height);
+          return { blob: matching.blob, width: matching.width, height: matching.height,
+            minimumTargetBytes: minimumTargetBytes ?? undefined,
+            maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: matching.quality };
+        }
+
+        const passClosest = selectClosestToRange(candidates, minimumTargetBytes, maximumTargetBytes);
+        if (passClosest && (!closest || getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
+          getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
+          (getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
+            getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) && passClosest.quality > closest.quality))) closest = passClosest;
+
+        const smallest = selectSmallestCandidate(candidates);
+        const largest = candidates.reduce<typeof candidates[number] | null>((best, candidate) =>
+          !best || candidate.bytes > best.bytes ? candidate : best, null);
+        const needLarger = minimumTargetBytes !== null && smallest !== null && smallest.bytes < minimumTargetBytes &&
+          (maximumTargetBytes === null || largest === null || largest.bytes < minimumTargetBytes);
+        const needSmaller = maximumTargetBytes !== null && largest !== null && largest.bytes > maximumTargetBytes &&
+          (minimumTargetBytes === null || smallest === null || smallest.bytes > maximumTargetBytes);
+
+        let nextWidth: number, nextHeight: number;
+        if (needLarger) {
+          const next = largest
+            ? getNextLargerDimensions(
+                { width: currentCanvas.width, height: currentCanvas.height },
+                targetBytes,
+                largest.bytes,
+                MAX_OUTPUT_DIMENSION,
+                MAX_OUTPUT_PIXELS,
+              )
+            : null;
+          if (!next) break;
+          nextWidth = next.width;
+          nextHeight = next.height;
+        } else if (needSmaller) {
+          const next = smallest
+            ? getNextSmallerDimensions(
+                { width: currentCanvas.width, height: currentCanvas.height },
+                targetBytes,
+                smallest.bytes,
+              )
+            : null;
+          if (!next) break;
+          nextWidth = next.width; nextHeight = next.height;
+        } else {
+          // Quality samples can straddle the requested size. Keep adjusting
+          // dimensions toward the closest candidate instead of stopping early.
+          if (!passClosest || passClosest.bytes <= 0) break;
+          const ratio = Math.sqrt(targetBytes / passClosest.bytes);
+          if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 0.01) break;
+          const scale = Math.max(0.85, Math.min(1.15, ratio));
+          nextWidth = Math.round(currentCanvas.width * scale);
+          nextHeight = Math.round(currentCanvas.height * scale);
+          if (nextWidth < 1 || nextHeight < 1 || nextWidth > MAX_OUTPUT_DIMENSION ||
+            nextHeight > MAX_OUTPUT_DIMENSION || nextWidth * nextHeight > MAX_OUTPUT_PIXELS ||
+            (nextWidth === currentCanvas.width && nextHeight === currentCanvas.height)) break;
+        }
+
+        // Re-render from the original decoded image/crop region on every pass.
+        currentCanvas = renderAtDimensions(nextWidth, nextHeight, currentCanvas);
+      }
+
+      if (closest) {
+        await verifyOutput(closest.blob, closest.width, closest.height);
+        return { blob: closest.blob, width: closest.width, height: closest.height,
+          minimumTargetBytes: minimumTargetBytes ?? undefined,
+          maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: false, quality: closest.quality };
+      }
+      throw new Error('Could not create a valid image output near the requested target size.');
+    }
+
+    const blob = await encode(canvas, quality);
+    await verifyOutput(blob, canvas.width, canvas.height);
+    return { blob, width: canvas.width, height: canvas.height };
+  };
 
   const run = async () => {
     if (!images.length || busy || loadingFiles) {
@@ -415,21 +600,39 @@ export default function ImageTools({ toolId }: Props) {
       const usedNames = new Map<string, number>();
       for (let i = 0; i < images.length; i++) {
         setProgress('Processing image ' + (i + 1) + ' of ' + images.length + '…');
-        const blob = await processImage(images[i]);
+        const processed = await processImage(images[i]);
+        const blob = processed.blob;
         const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
         const original = images[i].file.name.replace(/\.[^.]+$/, '');
         const suffix = bulk || resize ? '-resized' : crop ? '-cropped' : convert ? '-converted' : '-compressed';
         const baseName = original + suffix;
         const duplicateCount = usedNames.get(baseName.toLowerCase()) || 0;
         usedNames.set(baseName.toLowerCase(), duplicateCount + 1);
-        outputFiles.push({ name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext, blob });
+        outputFiles.push({          name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext,
+          blob,
+          width: processed.width,
+          height: processed.height,
+          minimumTargetBytes: processed.minimumTargetBytes,
+          maximumTargetBytes: processed.maximumTargetBytes,
+          targetMet: processed.targetMet,
+          quality: processed.quality,
+        });
       }
 
       if (bulk) {
         setProgress('Preparing ZIP download…');
         const zip = await createZipBlob(outputFiles);
         downloadBlob(zip, 'photosize-resized-images.zip');
-        setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).');
+        const targeted = outputFiles.filter(file => typeof file.minimumTargetBytes === 'number' || typeof file.maximumTargetBytes === 'number');
+        const met = targeted.filter(file => file.targetMet).length;
+        const targetSummary = targeted.length
+          ? ' Per-image target met for ' + met + ' of ' + targeted.length + ' images. ' +
+            targeted.slice(0, 5).map(file =>
+              file.name + ': ' + (file.blob.size / 1024).toFixed(1) + ' KB' +
+              (file.targetMet ? ' (target reached)' : ' (closest feasible)')
+            ).join('; ') + (targeted.length > 5 ? '; and ' + (targeted.length - 5) + ' more.' : '')
+          : '';
+        setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).' + targetSummary);
       } else {
         const output = outputFiles[0];
         downloadBlob(output.blob, output.name);
@@ -438,17 +641,11 @@ export default function ImageTools({ toolId }: Props) {
         const result = delta >= 0
           ? 'File size reduced by ' + (delta / 1024).toFixed(1) + ' KB (' + Math.round((delta / Math.max(1, originalSize)) * 100) + '%).'
           : 'Output is ' + (Math.abs(delta) / 1024).toFixed(1) + ' KB larger than the original.';
-        const requestedBytes = Number(targetSize) > 0
-          ? Number(targetSize) * (targetSizeUnit === 'MB' ? 1024 * 1024 : 1024)
-          : 0;
-        const targetNote = requestedBytes > 0
-          ? output.blob.type === 'image/png'
-            ? ' Target size matching is available for JPG and WebP; PNG does not support adjustable quality. Bulk target size is applied per image.'
-            : output.blob.size <= requestedBytes
-              ? ' Target size reached for this image: ' + targetSize + ' ' + targetSizeUnit + ' or smaller.'
-              : ' The smallest result is still larger than your target. Try smaller dimensions or a larger target.'
+        const targetNote = output.minimumTargetBytes !== undefined || output.maximumTargetBytes !== undefined
+          ? ' Requested target: ' + targetSize + ' ' + targetSizeUnit +
+            (output.targetMet ? '; target reached.' : '; closest feasible size returned.')
           : '';
-        setMessage('Your file is ready: ' + output.name + '. ' + result + targetNote);
+        setMessage('Your file is ready: ' + output.name + '. Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote);
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Something went wrong while processing the image.');
@@ -483,11 +680,34 @@ export default function ImageTools({ toolId }: Props) {
             <div className="flex items-center gap-2"><span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">Preview</span><button type="button" onClick={() => removeImage(images[0].url)} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-rose-300 hover:text-rose-600 disabled:opacity-50">Remove selected</button><button type="button" onClick={clearImages} disabled={busy || loadingFiles} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:border-blue-300 hover:text-blue-700 disabled:opacity-50">Clear images</button></div>
           </div>
           <div className="flex min-h-[260px] items-center justify-center bg-slate-100 p-4 sm:min-h-[360px] sm:p-6">
+            {crop && busy && (
+              <style>{`
+                @keyframes photosize-inline-crop-reveal {
+                  0% { filter: blur(12px) brightness(.82) saturate(.72); opacity: .72; }
+                  55% { filter: blur(3px) brightness(.96) saturate(.92); opacity: .9; }
+                  100% { filter: blur(0) brightness(1) saturate(1); opacity: 1; }
+                }
+                @keyframes photosize-inline-crop-glint {
+                  0%, 35% { opacity: 0; transform: translateX(-130%); }
+                  55% { opacity: .22; }
+                  78% { opacity: .08; transform: translateX(130%); }
+                  100% { opacity: 0; transform: translateX(130%); }
+                }
+                @keyframes photosize-inline-crop-ai-glow {
+                  0%, 100% { opacity: .10; background-position: 0% 50%; }
+                  50% { opacity: .22; background-position: 100% 50%; }
+                }
+                @media (prefers-reduced-motion: reduce) {
+                  .photosize-inline-crop-image { animation: none !important; filter: none !important; opacity: 1 !important; }
+                  .photosize-inline-crop-glint, .photosize-inline-crop-ai-glow { display: none !important; }
+                }
+              `}</style>
+            )}
             {crop ? (
               <div className="w-full">
                 <div
-                  className="relative mx-auto w-fit max-w-full select-none overflow-visible touch-none"
-                  style={{ maxHeight: 420 }}
+                  className="relative mx-auto max-w-full select-none overflow-visible touch-none"
+                  style={{ width: `min(100%, ${Math.max(1, images[0].width / images[0].height * 500)}px)`, aspectRatio: `${images[0].width} / ${images[0].height}`, maxHeight: 500 }}
                   onPointerDown={cropPointerDown}
                   onPointerMove={cropPointerMove}
                   onPointerUp={cropPointerUp}
@@ -498,8 +718,20 @@ export default function ImageTools({ toolId }: Props) {
                     src={images[0].url}
                     alt={images[0].file.name}
                     draggable={false}
-                    className="pointer-events-none block max-h-[500px] max-w-full rounded-lg object-contain"
+                    className={`pointer-events-none absolute inset-0 block h-full w-full rounded-lg object-fill ${busy ? 'photosize-inline-crop-image' : ''}`}
+                    style={busy ? { animation: 'photosize-inline-crop-reveal 2.4s ease-in-out infinite alternate' } : undefined}
                   />
+                  {busy && (
+                    <span
+                      aria-hidden="true"
+                      className="photosize-inline-crop-ai-glow pointer-events-none absolute inset-0 z-[1] rounded-lg mix-blend-screen"
+                      style={{
+                        backgroundImage: 'radial-gradient(circle at 18% 24%, rgba(56,189,248,.34), transparent 30%), radial-gradient(circle at 82% 68%, rgba(129,140,248,.28), transparent 34%), linear-gradient(115deg, transparent 20%, rgba(103,232,249,.10) 48%, transparent 76%)',
+                        backgroundSize: '160% 160%',
+                        animation: 'photosize-inline-crop-ai-glow 3.8s ease-in-out infinite',
+                      }}
+                    />
+                  )}
                   <div
                     className="absolute border-2 border-white shadow-[0_0_0_9999px_rgba(15,23,42,0.48)]"
                     style={{ left: cropRect.x + '%', top: cropRect.y + '%', width: cropRect.w + '%', height: cropRect.h + '%', cursor: 'move' }}
@@ -516,24 +748,26 @@ export default function ImageTools({ toolId }: Props) {
                           if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
                           event.preventDefault();
                           const step = event.shiftKey ? 5 : 1;
-                          setCropRect(rect => {
-                            let { x, y, w, h } = rect;
-                            if (handle.includes('w')) { const change = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0; x = Math.max(0, Math.min(x + w - 2, x + change)); w = rect.x + rect.w - x; }
-                            if (handle.includes('e')) { const change = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0; w = Math.max(2, Math.min(100 - x, w + change)); }
-                            if (handle.includes('n')) { const change = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0; y = Math.max(0, Math.min(y + h - 2, y + change)); h = rect.y + rect.h - y; }
-                            if (handle.includes('s')) { const change = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0; h = Math.max(2, Math.min(100 - y, h + change)); }
-                            return { x, y, w, h };
-                          });
+                          const rect = cropRect;
+                          let { x, y, w, h } = rect;
+                          if (handle.includes('w')) { const change = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0; x = Math.max(0, Math.min(x + w - 2, x + change)); w = rect.x + rect.w - x; }
+                          if (handle.includes('e')) { const change = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0; w = Math.max(2, Math.min(100 - x, w + change)); }
+                          if (handle.includes('n')) { const change = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0; y = Math.max(0, Math.min(y + h - 2, y + change)); h = rect.y + rect.h - y; }
+                          if (handle.includes('s')) { const change = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0; h = Math.max(2, Math.min(100 - y, h + change)); }
+                          applyCropRect({ x, y, w, h });
                         }}
                         className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white p-0 shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
                         style={{ cursor: handle + '-resize' }}
                       ></button>
                     ))}
+                    {busy && (
+                      <span className="photosize-inline-crop-glint pointer-events-none absolute inset-y-0 left-0 z-20 w-1/3 bg-gradient-to-r from-transparent via-white/30 to-transparent" style={{ animation: 'photosize-inline-crop-glint 2.4s ease-in-out infinite' }} />
+                    )}
                   </div>
                 </div>
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
                   <span>Drag inside to move · Drag handles to resize · Touch supported</span>
-                  <button type="button" disabled={busy || loadingFiles} onClick={() => setCropRect({ x: 10, y: 10, w: 80, h: 80 })} className="photosize-select-image-control rounded-lg border px-3 py-1.5 font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">Reset crop</button>
+                  <button type="button" disabled={busy || loadingFiles} onClick={() => applyCropRect({ x: 0, y: 0, w: 100, h: 100 })} className="photosize-select-image-control rounded-lg border px-3 py-1.5 font-semibold shadow-sm transition hover:brightness-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200">Reset crop</button>
                 </div>
               </div>
             ) : (
@@ -562,7 +796,7 @@ export default function ImageTools({ toolId }: Props) {
 
           <label className="inline-flex w-fit max-w-full flex-col space-y-1.5 text-sm font-semibold text-slate-700">
             Measurement Unit
-            <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
               <option value="px">Pixels (PX)</option>
               <option value="cm">Centimetres (CM)</option>
               <option value="in">Inches (IN)</option>
@@ -571,39 +805,36 @@ export default function ImageTools({ toolId }: Props) {
 
           <div className="grid max-w-sm grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
-            <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
+            <button type="button" disabled={loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
               {keepRatio ? <Lock size={16} /> : <Unlock size={16} />}
             </button>
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Height
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
           </div>
 
           <label className="block max-w-[180px] space-y-1.5 text-sm font-semibold text-slate-700">Resolution
             <span className="relative block">
-              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
+              <input type="number" min="1" max="2400" value={dpi} disabled={loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-md border border-slate-200 bg-white px-3 py-2 pr-14 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
               <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-500">DPI</span>
             </span>
           </label>
 
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3 border-t border-slate-100 pt-4">
+          <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
-              <select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
-                <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>
-              </select>
+              <select value={format} disabled={loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
+                <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>              </select>
             </label>
-            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Target File Size
-              <span className="flex min-w-0 gap-2">
-                <input type="number" min="1" step="any" value={targetSize} placeholder={bulk ? "Per image" : "e.g. 100"} disabled={busy || loadingFiles || format === 'image/png'} aria-describedby={format === 'image/png' ? 'photosize-png-target-size-note' : undefined} onChange={e => setTargetSize(e.target.value)} className="min-w-0 flex-1 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500" />
-                <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles || format === 'image/png'} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500">
-                  <option value="KB">KB</option><option value="MB">MB</option>
-                </select>
-              </span>
-            </label>
+<label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
+            <span className="flex gap-2">
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+            </span>
+          </label>
           </div>
-          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">Target file size is available for JPG and WebP only. PNG uses lossless encoding, so its output size cannot be tuned to a target.</p>}
+          {format === 'image/png' && <p id="photosize-png-target-size-note" className="text-xs leading-5 text-slate-600">PNG remains lossless; dimensions may be resized up or down to approach your selected target size.</p>}
 
           {unit !== 'px' && <p className="text-xs leading-5 text-slate-500">CM and inch values are converted to pixels using the selected DPI. Example: 1 inch = {safeDpi} pixels at {safeDpi} DPI. Maximum output dimension: 12,000 px and maximum output area: 40 megapixels. Bulk batches are limited to 50 megapixels total. DPI metadata is not embedded in exported files.</p>}
         </section>
@@ -612,44 +843,43 @@ export default function ImageTools({ toolId }: Props) {
         <div className="photosize-settings-panel space-y-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm">
           <div className="grid grid-cols-2 gap-3">
             <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} disabled={busy || loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
+              <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="max-w-[180px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
-              <input type="number" min="1" max="2400" value={dpi} disabled={busy || loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
-            </label>
+              <input type="number" min="1" max="2400" value={dpi} disabled={loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />            </label>
           </div>
           <div className="grid max-w-sm grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={busy || loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={busy || loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
             </label>
           </div>
-          <button type="button" disabled={busy || loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
+          <button type="button" disabled={loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
           
-          <label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
+<label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
             <span className="flex gap-2">
-              <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
-              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
             </span>
           </label>
         </div>
       )}
       {(toolId === 'image-compressor' || convert) && (
         <div className="photosize-settings-panel grid grid-cols-1 gap-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm sm:grid-cols-2">
-          <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={busy || loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
-          <label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
+          <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
+<label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
             <span className="flex gap-2">
-              <input type="number" min="1" step="any" value={targetSize} placeholder="e.g. 100" disabled={busy || loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-lg border border-slate-300 bg-white p-3 font-normal" />
-              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={busy || loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-lg border border-slate-300 bg-white px-2.5 py-2.5 font-normal"><option value="KB">KB</option><option value="MB">MB</option></select>
+              <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
+              <select aria-label="Target file size unit" value={targetSizeUnit} disabled={loadingFiles} onChange={e => setTargetSizeUnit(e.target.value as 'KB' | 'MB')} className="w-20 shrink-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500"><option value="KB">KB</option><option value="MB">MB</option></select>
             </span>
           </label>
         </div>
       )}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
-      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG and WebP; PNG does not support it. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
+      <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
     </div>
   );
 }
