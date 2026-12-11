@@ -253,3 +253,20 @@ Implemented in this slice:
 - Added pure range-selection helpers and unit coverage for minimum-only, maximum-only, inclusive ranges, invalid ranges and nearest feasible fallback.
 - No fixed product preset such as 100 KB or 2 MB is imposed. Actual browser safety ceilings still apply (currently 12,000 px per dimension and 40 megapixels per output); a requested target outside what the browser can produce is reported as infeasible rather than silently promised.
 - Pending: TypeScript/build, unit suite, Preview deployment, and real-image checks including a 15 KB source with a 2 MB minimum request.
+
+
+## 14. Verification checkpoint — 2026-12-11
+
+- The target-size engine and its Node test suite are included in the production build command. CI run #1153 (`48742637333`) passed the TypeScript check, production build (which runs `test:image-engine`), image/PDF/QR browser smoke tests and mobile Lighthouse job for commit `5f6519f29dafa9dfc8c42c383b3de3bd9ad6b41a`.
+- The latest target-size implementation uses one requested target with a ±1% acceptance window, quality candidate sampling, dimension adjustment and a closest-feasible fallback. Browser encoders do not guarantee exact bytes.
+- The adaptive dimension helpers and canvas reuse are present in the current branch. CI success confirms build/test execution, not the user's reported real-device timings (100 KB: 8 seconds; 1 MB: 1.5 minutes; 2 MB: 2.5 minutes).
+- Crop selection is represented as percentages of the source image; pointer coordinates are normalized against the crop preview wrapper, and output crop coordinates are mapped to source pixels. The preview wrapper declares the source aspect ratio. This is a source review, not an end-to-end pointer/touch verification.
+- Manual real-image benchmarks on Android/mobile and manual crop gesture/output-pixel comparisons remain open because a connected browser session is unavailable.
+- No production change to the processing engine was made in this checkpoint.
+
+### Next exact actions
+
+1. Run real-image benchmarks on a representative Android device for 100 KB, 1 MB and 2 MB targets; record input bytes/dimensions, output bytes/dimensions and elapsed time.
+2. Test JPEG, WebP and transparent PNG separately; verify target-met/closest-feasible messaging against actual Blob sizes.
+3. Exercise Cropper draw, move, all eight handles, keyboard arrows, reset, unit/DPI changes and manual width/height edits; compare exported pixels to the selected source rectangle.
+4. Only then change algorithms; run CI and Preview regression, preserving the approved UI. No production deployment without separate explicit approval.
