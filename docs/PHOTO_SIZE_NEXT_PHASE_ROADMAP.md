@@ -196,3 +196,28 @@ Continue with manual functional QA of the six live tools when a browser session 
 - Covers all six tools, shared target-byte solver, Cropper geometry and Width/Height synchronization, EXIF orientation, transparency, format capability detection, DPI limitations, memory/performance, cancellation, bulk processing, output validation, cross-browser testing and staged release gates.
 - Immediate priorities: Phase 0 audit and reproducible tests, then Phase 1 target-size engine and Phase 2 Cropper geometry. The current fixes on this branch are provisional until verified by automated and manual Preview tests.
 - Production remains unchanged. PR #35 remains draft/unmerged; no merge or production deployment is authorized by this roadmap update.
+
+
+## 12. Continuation checkpoint — 2026-12-11
+
+**Branch:** `photosize/fix-target-size-crop-dec09`  
+**Application commit under verification:** `5f6519f29dafa9dfc8c42c383b3de3bd9ad6b41a` (removes the unwanted mitgo verification tag; no application UI redesign).  
+**CI:** GitHub Actions run #1153 (`48742637333`) — completed successfully. Dependency audit, TypeScript, production build (including image-engine, SEO registry and schema tests), image/PDF/QR browser smoke tests and mobile Lighthouse job all passed.  
+**Production deployment:** `dpl_J1Kf1At7zRKARZFMbUDZMhc4FN5V` — READY, target production; `photosize.vercel.app` alias confirmed.
+
+### Direct production checks performed
+
+- Homepage returns HTTP 200; the `mitgo-verification` tag is absent from the returned HTML.
+- `/robots.txt` and `/sitemap.xml` return HTTP 200.
+- All six tool routes return HTTP 200, each with a route-specific title, canonical URL, prerendered content and exactly one H1 in the returned HTML.
+- No `mitgo-verification` tag was found on the six tool routes.
+- These checks establish route delivery and static SEO output only; they do not prove upload, processing, crop gestures or downloads work in a real browser.
+
+### Phase 4 status
+
+- Automated CI smoke tests and the mobile Lighthouse workflow passed on the application commit above.
+- Manual live functional QA and visual desktop/mobile parity remain **open**. The connected Browser session could not be accessed because no originating browser context was available.
+- No UI, styling or asset changes were made during this checkpoint. Do not infer that a visual mismatch is confirmed from HTML inspection alone.
+- Next: establish a connected browser session, then test all six tools with representative valid/invalid files and compare mobile/desktop layouts before proposing any UI fix.
+
+**Production remains on the explicitly approved release. No additional production deployment is authorized by this documentation checkpoint.**
