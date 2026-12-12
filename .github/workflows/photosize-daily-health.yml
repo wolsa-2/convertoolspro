@@ -1,0 +1,73 @@
+name: PhotoSize Daily Production Health
+
+on:
+  schedule:
+    # 09:00 Asia/Kolkata (03:30 UTC)
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: photosize-production-health
+  cancel-in-progress: false
+
+jobs:
+  health-check:
+    name: Check production routes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check PhotoSize production endpoints
+        shell: bash
+        run: |
+          set -u
+
+          base="https://photosize.vercel.app"
+          routes=(
+            "/"
+            "/robots.txt"
+            "/sitemap.xml"
+            "/tool/image-compressor"
+            "/tool/image-resizer"
+            "/tool/image-cropper"
+            "/tool/image-converter"
+            "/tool/bulk-image-resizer"
+            "/tool/jpg-to-pdf"
+          )
+
+          failed=0
+          {
+            echo "## PhotoSize production health check"
+            echo ""
+            echo "- Checked at: $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+            echo "- Site: $base"
+            echo ""
+            echo "| Endpoint | HTTP | Result |"
+            echo "|---|---:|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          for route in "${routes[@]}"; do
+            body_file="$(mktemp)"
+            status="$(curl --location --silent --show-error --max-time 30 \
+              --output "$body_file" --write-out '%{http_code}' "$base$route" 2>/dev/null || true)"
+
+            if [[ "$status" =~ ^2[0-9][0-9]$ ]] && [[ -s "$body_file" ]]; then
+              result="PASS"
+            else
+              result="FAIL"
+              failed=1
+            fi
+
+            echo "| `$route` | ${status:-000} | $result |" >> "$GITHUB_STEP_SUMMARY"
+            rm -f "$body_file"
+          done
+
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$failed" -ne 0 ]]; then
+            echo "One or more production endpoints failed. Review the table above." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+          echo "All checked endpoints returned a non-empty HTTP 2xx response." >> "$GITHUB_STEP_SUMMARY"
