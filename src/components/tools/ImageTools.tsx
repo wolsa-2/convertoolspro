@@ -810,13 +810,13 @@ export default function ImageTools({ toolId }: Props) {
           </label>
 
           <div className="grid max-w-sm grid-cols-[minmax(0,1fr)_36px_minmax(0,1fr)] items-end gap-2 sm:gap-3">
-            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Width ({unit.toUpperCase()})
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
             <button type="button" disabled={loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-label={keepRatio ? 'Unlock aspect ratio' : 'Lock aspect ratio'} aria-pressed={keepRatio} title={keepRatio ? 'Aspect ratio locked' : 'Aspect ratio unlocked'} className={`mb-0.5 flex h-9 w-9 items-center justify-center rounded-full border transition ${keepRatio ? 'border-blue-500 bg-blue-50 text-blue-600' : 'border-slate-300 bg-white text-slate-500 hover:border-blue-400'}`}>
               {keepRatio ? <Lock size={16} /> : <Unlock size={16} />}
             </button>
-            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Height
+            <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Height ({unit.toUpperCase()})
               <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2 font-normal text-slate-900 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" />
             </label>
           </div>
@@ -883,7 +883,7 @@ export default function ImageTools({ toolId }: Props) {
           </label>
         </div>
       )}
-          {format === 'image/png' && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
+          {format === 'image/png' && (toolId === 'image-compressor' || convert || crop) && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
       <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
