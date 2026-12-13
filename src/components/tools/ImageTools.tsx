@@ -129,6 +129,7 @@ export default function ImageTools({ toolId }: Props) {
   const [loadingFiles, setLoadingFiles] = useState(false);
   const [progress, setProgress] = useState('');
   const [message, setMessage] = useState('');
+  const [selectionWarning, setSelectionWarning] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imagesRef = useRef<LoadedImage[]>([]);
   const [cropRect, setCropRect] = useState<CropRect>({ x: 10, y: 10, w: 80, h: 80 });
@@ -218,16 +219,18 @@ export default function ImageTools({ toolId }: Props) {
   const loadFiles = async (files: FileList | null) => {
     if (!files || busy || loadingFiles) return;
     const selected = Array.from(files).slice(0, bulk ? MAX_BATCH_FILES : 1);
-    if (files.length > (bulk ? MAX_BATCH_FILES : 1)) setMessage('A maximum of ' + (bulk ? MAX_BATCH_FILES : 1) + ' file(s) can be processed at once. Extra files were skipped.');
+    const selectionWarnings: string[] = [];
+    setSelectionWarning('');
+    if (files.length > (bulk ? MAX_BATCH_FILES : 1)) selectionWarnings.push('A maximum of ' + (bulk ? MAX_BATCH_FILES : 1) + ' file(s) can be processed at once; extra files were skipped.');
     const supported = selected.filter(file => {
       const validMime = ['image/jpeg', 'image/png', 'image/webp'].includes(file.type);
       const validExtension = /\.(jpe?g|png|webp)$/i.test(file.name);
       return validMime || (!file.type && validExtension);
     });
-    if (supported.length !== selected.length) setMessage('Some files were skipped. Choose JPG, PNG or WebP images only.');
+    if (supported.length !== selected.length) selectionWarnings.push('Some files were skipped. Choose JPG, PNG or WebP images only.');
     const limited = bulk ? supported : supported.slice(0, 1);
     const sizeValid = limited.filter(file => file.size > 0 && file.size <= MAX_FILE_BYTES);
-    if (sizeValid.length !== limited.length) setMessage('Files over 25 MB or empty files were skipped.');
+    if (sizeValid.length !== limited.length) selectionWarnings.push('Files over 25 MB or empty files were skipped.');
     let totalBytes = 0;
     const accepted: File[] = [];
     for (const file of sizeValid) {
@@ -235,7 +238,8 @@ export default function ImageTools({ toolId }: Props) {
       totalBytes += file.size;
       accepted.push(file);
     }
-    if (accepted.length !== sizeValid.length) setMessage('The selected batch exceeds the 100 MB total limit. Some files were skipped.');
+    if (accepted.length !== sizeValid.length) selectionWarnings.push('The selected batch exceeds the 100 MB total limit; some files were skipped.');
+    setSelectionWarning(selectionWarnings.join(' '));
     if (!accepted.length) {
       if (!selected.length) setMessage('Choose an image to get started.');
       else if (!supported.length) setMessage('Unsupported file. Please choose a JPG, PNG or WebP image.');
@@ -491,7 +495,8 @@ export default function ImageTools({ toolId }: Props) {
       const lossy = mime === 'image/jpeg' || mime === 'image/webp';
       let currentCanvas = canvas;
       let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
-      for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
+      // Bound expensive canvas encodes on mid-range mobile devices.
+      for (let dimensionPass = 0; dimensionPass < 5; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
         const qualitySamples = getQualityCandidates();
         // Use a broad quality sweep on the first pass, then fewer well-spaced
@@ -537,6 +542,7 @@ export default function ImageTools({ toolId }: Props) {
                 largest.bytes,
                 MAX_OUTPUT_DIMENSION,
                 MAX_OUTPUT_PIXELS,
+                1.25,
               )
             : null;
           if (!next) break;
@@ -632,7 +638,7 @@ export default function ImageTools({ toolId }: Props) {
               (file.targetMet ? ' (target reached)' : ' (closest feasible)')
             ).join('; ') + (targeted.length > 5 ? '; and ' + (targeted.length - 5) + ' more.' : '')
           : '';
-        setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).' + targetSummary);
+        setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).' + targetSummary + (selectionWarning ? ' ' + selectionWarning : ''));
       } else {
         const output = outputFiles[0];
         downloadBlob(output.blob, output.name);
@@ -645,7 +651,7 @@ export default function ImageTools({ toolId }: Props) {
           ? ' Requested target: ' + targetSize + ' ' + targetSizeUnit +
             (output.targetMet ? '; target reached.' : '; closest feasible size returned.')
           : '';
-        setMessage('Your file is ready: ' + output.name + '. Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote);
+        setMessage('Your file is ready: ' + output.name + '. Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote + (selectionWarning ? ' ' + selectionWarning : ''));
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Something went wrong while processing the image.');
@@ -796,7 +802,7 @@ export default function ImageTools({ toolId }: Props) {
 
           <label className="inline-flex w-fit max-w-full flex-col space-y-1.5 text-sm font-semibold text-slate-700">
             Measurement Unit
-            <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
+            <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-36 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 font-normal text-slate-800 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100">
               <option value="px">Pixels (PX)</option>
               <option value="cm">Centimetres (CM)</option>
               <option value="in">Inches (IN)</option>
@@ -842,8 +848,8 @@ export default function ImageTools({ toolId }: Props) {
       {crop && (
         <div className="photosize-settings-panel space-y-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm">
           <div className="grid grid-cols-2 gap-3">
-            <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement unit
-              <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-32 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
+            <label className="inline-flex w-fit max-w-full flex-col space-y-1 text-sm font-medium text-slate-700">Measurement Unit
+              <select value={unit} disabled={loadingFiles} onChange={e => changeUnit(e.target.value as DimensionUnit)} className="w-36 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="px">Pixels (PX)</option><option value="cm">Centimetres (CM)</option><option value="in">Inches (IN)</option></select>
             </label>
             <label className="max-w-[180px] space-y-1 text-sm font-medium text-slate-700">Resolution (DPI)
               <input type="number" min="1" max="2400" value={dpi} disabled={loadingFiles} onChange={e => changeDpi(e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />            </label>
@@ -877,6 +883,7 @@ export default function ImageTools({ toolId }: Props) {
           </label>
         </div>
       )}
+          {format === 'image/png' && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
       <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
       <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
