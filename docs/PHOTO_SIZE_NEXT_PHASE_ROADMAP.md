@@ -221,3 +221,74 @@ Continue with manual functional QA of the six live tools when a browser session 
 - Next: establish a connected browser session, then test all six tools with representative valid/invalid files and compare mobile/desktop layouts before proposing any UI fix.
 
 **Production remains on the explicitly approved release. No additional production deployment is authorized by this documentation checkpoint.**
+
+
+## 13. Current release and Gemini audit reconciliation — 2026-12-15
+
+**Canonical production URL:** https://photosize.vercel.app/  
+**Production branch:** `photosize/fix-target-size-crop-dec09`  
+**Production merge commit:** `59f0ce2b4582528801999a64d5ff0ba919fdfc34`  
+**Vercel production deployment:** `dpl_8pYg9sztHciSpGp4MLoxVyCAaP9c` — READY; `photosize.vercel.app` alias confirmed.  
+**Merged PR:** #37 — https://github.com/wolsa-2/convertoolspro/pull/37  
+**CI:** GitHub Actions run #1164 — reported successful; all 10 checks passed.
+
+This release supersedes the December 9/11 production baseline above. Earlier checkpoints remain historical records, not the current deployment state.
+
+### Changes included in the December 15 release
+
+- Target-size solver dimension passes reduced to five; per-pass dimension growth capped at 1.25×. Existing ±1% target tolerance retained.
+- Bulk upload validation warnings added for unsupported, empty/oversized files, batches above 100 MB and file-count limits.
+- Width/Height labels show the selected unit; measurement dropdown width adjusted.
+- PNG lossless guidance added: quality settings do not reduce PNG bytes; dimensions may change when approaching a target.
+- Prerender handoff on tool routes and mobile cookie-panel scroll-space handling adjusted; homepage tool icons load eagerly.
+- No intentional redesign, palette, layout structure, navigation, logo or asset changes.
+
+CI success and a READY deployment do **not** establish manual browser QA or real-device target-size accuracy. Direct public-site browser verification has not been completed in this checkpoint; a tool-side fetch limitation prevented a reliable end-to-end page session.
+
+### Gemini audit evidence register
+
+The owner previously supplied Gemini audit material, including two functional QA PDFs named `Continue.pdf` and `Allow.pdf`, plus a 31-page SEO audit report (reported date: 2026-12-10). The exact source PDFs were not available for a fresh page-by-page re-read during this documentation update. Therefore the findings below are recorded as prior audit-reported evidence, not independently revalidated current-production failures.
+
+**Functional QA report — `Continue.pdf` (reported 2026-12-13):**
+- 67 tests reported: 50 PASS, 17 FAIL, 0 BLOCKED.
+- Reported problem areas include target-size accuracy and processing time for JPEG/WebP, Bulk Resize output-dimension anomalies (600 px request reportedly yielding dimensions 7–9× larger), and Cropper / tool interaction checks.
+- Treat each original FAIL as a regression-test candidate. Do not carry its FAIL status forward as a confirmed current-production defect without rerunning it on the current production release.
+
+**UI/cookie report — `Allow.pdf` (reported 2026-12-13):**
+- Cookie Policy / consent panel reportedly obstructed the mobile Select Image control and caused layout shift/FOUC symptoms.
+- Related checks include cookie-panel scroll/reachability and visual stability on mobile.
+- December 15 release includes a mobile cookie-panel scroll-space adjustment. This is implemented, awaiting the same viewport/browser reproduction test; do not mark the Gemini finding PASS yet.
+
+**SEO audit — 31-page report (reported 2026-12-10):**
+- Keep the report as a separate SEO evidence source. Its individual issue list, URLs, severity and recommendations must be transcribed from the original PDF before any SEO action is selected.
+- Do not infer or fabricate its findings from older Semrush/GSC/Bing snapshots. Owner has stated GSC and Bing provider data can be unreliable; independently verify every proposed issue against live pages, source, or a reproducible test.
+
+### Reconciled priority order
+
+1. **P0 — Re-run Gemini functional FAIL cases on current production.** Capture exact file, source dimensions/bytes, settings, output dimensions/bytes, duration, browser/device and screenshot/video evidence. Status starts as NOT RETESTED.
+2. **P0 — Re-run mobile cookie/Select Image reproduction** after consent panel open/closed, including scroll reachability and CLS/FOUC observation. Status starts as NOT RETESTED.
+3. **P0 — Complete all-six-tool production smoke test:** Compressor, Resizer, Cropper, Converter, Bulk Image Resizer and Image to PDF; verify actual downloads and output integrity.
+4. **P1 — Desktop/mobile visual parity** against the approved design. Design remains locked; fix only demonstrated regressions.
+5. **P2 — Transcribe and evidence-check the 31-page SEO audit** before choosing SEO work. No broad SEO edits or paid credits.
+6. **P3 — Search/index monitoring** after provider recrawl; treat GSC/Bing as diagnostic only.
+7. **P4 — AdSense readiness** remains later, not a current implementation task.
+
+### Current status snapshot — 2026-12-15
+
+| Area | Status |
+|---|---|
+| Production deployment | READY — `59f0ce2`, alias `photosize.vercel.app` |
+| CI #1164 | Passed — 10 checks reported |
+| December 15 target-size solver changes | Deployed; real-device accuracy/time NOT RETESTED |
+| Bulk warnings / units / PNG guidance | Deployed; manual behavior NOT RETESTED |
+| Cookie panel mobile adjustment | Deployed; Gemini reproduction NOT RETESTED |
+| Gemini functional audit | 50/67 historical PASS; 17 historical FAIL; current release NOT RETESTED |
+| Gemini SEO audit | 31-page source report; detailed issue transcription pending |
+| Six-tool manual production QA | OPEN |
+| Desktop/mobile visual parity | OPEN |
+| GSC/Bing recrawl | Pending; provider data diagnostic only |
+| Design / production code | Locked; no further change authorized by this documentation update |
+
+### Next exact action
+
+Use Gemini's connected browser session to rerun the 17 historical FAIL cases and cookie-panel reproduction on `https://photosize.vercel.app`. Do not modify application code, merge, or deploy as part of this audit pass. Log each result as PASS, FAIL, BLOCKED or NOT TESTED with evidence; only confirmed current-release failures become engineering tasks.
