@@ -73,11 +73,13 @@ async function runTargetSizeCase(page, { format, target, unit, filename }) {
   expect(download.suggestedFilename()).toBe(filename);
 
   const result = await inspectDownloadedImage(page, download);
+  const status = await page.getByRole('status').innerText().catch(() => 'status not found');
   const targetBytes = target * (unit === 'MB' ? 1024 * 1024 : 1024);
   const tolerance = Math.max(1, Math.floor(targetBytes * 0.01));
+  const diagnostic = `actual=${result.bytes}B; dimensions=${result.dimensions.width}x${result.dimensions.height}; UI status="${status}"`;
 
-  expect(result.bytes, 'actual output bytes should be within ±1% of target').toBeGreaterThanOrEqual(targetBytes - tolerance);
-  expect(result.bytes, 'actual output bytes should be within ±1% of target').toBeLessThanOrEqual(targetBytes + tolerance);
+  expect(result.bytes, `actual output bytes should be within ±1% of target; ${diagnostic}`).toBeGreaterThanOrEqual(targetBytes - tolerance);
+  expect(result.bytes, `actual output bytes should be within ±1% of target; ${diagnostic}`).toBeLessThanOrEqual(targetBytes + tolerance);
   expect(result.dimensions.width).toBeGreaterThan(0);
   expect(result.dimensions.height).toBeGreaterThan(0);
 }
