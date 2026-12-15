@@ -119,7 +119,7 @@ export function getNextLargerDimensions(
   if (current.width > maxDimension || current.height > maxDimension || currentPixels > maxPixels) return null;
 
   const estimatedScale = Math.sqrt(targetBytes / largestCandidateBytes);
-  const desiredScale = Math.max(1.1, Math.min(maxScale, estimatedScale));
+  const desiredScale = Math.min(maxScale, estimatedScale);
   const safeScale = Math.min(
     desiredScale,
     maxDimension / current.width,
@@ -137,9 +137,9 @@ export function getNextLargerDimensions(
 }
 
 /**
- * Estimates a larger downsampling step from the current byte overshoot.
- * The scale is bounded to avoid destroying detail in one pass while still
- * avoiding many slow fixed 10% resize passes on large images.
+ * Estimates a proportional downsampling step from the current byte overshoot.
+ * The upper bound stays close to 1 so small overshoots can converge without
+ * forcing a fixed 10% reduction.
  */
 export function getNextSmallerDimensions(
   current: PixelDimensions,
@@ -147,7 +147,7 @@ export function getNextSmallerDimensions(
   smallestCandidateBytes: number,
   minimumShortEdge = 64,
   minScale = 0.45,
-  maxScale = 0.9,
+  maxScale = 0.995,
 ): PixelDimensions | null {
   if (!Number.isInteger(current.width) || !Number.isInteger(current.height) ||
     current.width < 1 || current.height < 1 ||
