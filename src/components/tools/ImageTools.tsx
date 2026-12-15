@@ -575,6 +575,28 @@ export default function ImageTools({ toolId }: Props) {
         currentCanvas = renderAtDimensions(nextWidth, nextHeight, currentCanvas);
       }
 
+      // The final loop iteration may resize currentCanvas after its last encode.
+      // Evaluate that final canvas before returning an older, less accurate candidate.
+      if (lossy) {
+        const finalCandidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
+        for (const candidateQuality of qualitySamples) {
+          const blob = await encode(currentCanvas, candidateQuality);
+          finalCandidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
+        }
+        const finalMatch = selectCandidateInRange(finalCandidates, minimumTargetBytes, maximumTargetBytes);
+        if (finalMatch) {
+          await verifyOutput(finalMatch.blob, finalMatch.width, finalMatch.height);
+          return { blob: finalMatch.blob, width: finalMatch.width, height: finalMatch.height,
+            minimumTargetBytes: minimumTargetBytes ?? undefined,
+            maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: finalMatch.quality };
+        }
+        const finalClosest = selectClosestToRange(finalCandidates, minimumTargetBytes, maximumTargetBytes);
+        if (finalClosest && (!closest || getTargetRangeDistance(finalClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
+          getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
+          (getTargetRangeDistance(finalClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
+            getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) && finalClosest.quality > closest.quality))) closest = finalClosest;
+      }
+
       if (closest) {
         await verifyOutput(closest.blob, closest.width, closest.height);
         return { blob: closest.blob, width: closest.width, height: closest.height,
