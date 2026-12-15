@@ -270,3 +270,59 @@ Implemented in this slice:
 2. Test JPEG, WebP and transparent PNG separately; verify target-met/closest-feasible messaging against actual Blob sizes.
 3. Exercise Cropper draw, move, all eight handles, keyboard arrows, reset, unit/DPI changes and manual width/height edits; compare exported pixels to the selected source rectangle.
 4. Only then change algorithms; run CI and Preview regression, preserving the approved UI. No production deployment without separate explicit approval.
+
+
+## 15. December 15 production release and Gemini QA reconciliation
+
+**Production baseline:** `https://photosize.vercel.app/`  
+**Production merge commit:** `59f0ce2b4582528801999a64d5ff0ba919fdfc34`  
+**Vercel deployment:** `dpl_8pYg9sztHciSpGp4MLoxVyCAaP9c` — READY  
+**Merged PR:** #37  
+**CI:** run #1164 — reported successful, all 10 checks passed.
+
+### Implemented in this release (not equivalent to manual verification)
+
+- Target-size solver now uses at most five dimension passes and caps dimension growth at 1.25× per pass; ±1% target tolerance remains.
+- Bulk upload warnings cover unsupported, empty/oversized files, batch size above 100 MB and file-count limits.
+- Measurement dropdown width and Width/Height unit labels adjusted.
+- PNG guidance clarifies that quality does not reduce lossless PNG bytes; dimensions may change to approach the target.
+- Tool-route prerender handoff, mobile cookie-panel scroll-space behavior and eager homepage tool icons updated.
+- Approved design intentionally preserved.
+
+### Gemini functional audit — regression baseline
+
+The previously supplied `Continue.pdf` audit was reported as 67 tests: 50 PASS, 17 FAIL, 0 BLOCKED. Reported failure areas include:
+- JPEG/WebP target-size accuracy and processing time.
+- Bulk Resize 600 px output reportedly expanding to 7–9× the requested dimensions.
+- Cropper and other interaction/output checks.
+
+The separately supplied `Allow.pdf` was reported to flag mobile cookie-panel obstruction of the Select Image control and layout-shift/FOUC behavior.
+
+The original PDFs were not available for fresh page-by-page inspection during this update. These are therefore **historical Gemini-reported findings**. Their test IDs, exact inputs and screenshots must be copied from the source reports when available. Do not assume the December 15 changes resolved them.
+
+### Current verification state
+
+| Requirement | Status |
+|---|---|
+| Shared target-size helper and Node tests in CI | CI/build passed; this does not prove actual output accuracy |
+| Five-pass / 1.25× solver adjustment | Deployed; Android real-image benchmark pending |
+| JPEG/WebP 100 KB, 1 MB, 2 MB targets | NOT RETESTED on current production |
+| PNG transparency and target behavior | NOT RETESTED on current production |
+| 15 KB input requesting 2 MB output | NOT RETESTED; retain as a high-priority edge case |
+| Bulk 600 px output dimensions | NOT RETESTED; reproduce with exact source fixture |
+| Bulk warnings and ZIP integrity | NOT RETESTED manually |
+| Cropper touch/mouse mapping and exported pixels | NOT RETESTED manually |
+| Cookie panel / Select Image reachability / CLS | Fix deployed; original reproduction NOT RETESTED |
+| All six tools end-to-end | OPEN |
+
+### Next test sequence
+
+1. Re-run the exact 17 Gemini FAIL cases on current production. For each case record input bytes/dimensions, format, settings, output bytes/dimensions, elapsed time, browser/device and evidence.
+2. Benchmark 100 KB, 1 MB and 2 MB targets on a representative Android device for JPEG, WebP and transparent PNG. Compare actual Blob bytes with the ±1% target window; record closest-feasible outcomes honestly.
+3. Reproduce the 15 KB source → 2 MB target case.
+4. Reproduce Bulk Resize 600 px dimension behavior and verify ZIP file dimensions and integrity.
+5. Test Cropper touch draw/move/resize, Width/Height synchronization, aspect ratio and exported pixel rectangle.
+6. Re-test cookie consent open/closed at mobile viewport; verify Select Image remains reachable and measure CLS/FOUC.
+7. Only confirmed failures become isolated engineering tasks. Preserve the approved UI; run CI and Preview QA before asking for approval to merge/deploy.
+
+**No claim of completion is permitted from CI alone.** The December 15 release is the new baseline; Gemini's older FAIL results remain NOT RETESTED until reproduced against it.
