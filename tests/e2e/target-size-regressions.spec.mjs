@@ -36,12 +36,19 @@ async function inspectDownloadedImage(page, download) {
   expect(filePath, 'download should be available for byte-level inspection').not.toBeNull();
   const bytes = await readFile(filePath);
   const base64 = bytes.toString('base64');
-  const dimensions = await page.evaluate(async (encoded) => {
+  const mime = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff
+    ? 'image/jpeg'
+    : bytes.subarray(0, 4).toString() === 'RIFF'
+      ? 'image/webp'
+      : bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+        ? 'image/png'
+        : 'application/octet-stream';
+  const dimensions = await page.evaluate(async ({ encoded, mimeType }) => {
     const image = new Image();
-    image.src = 'data:application/octet-stream;base64,' + encoded;
+    image.src = 'data:' + mimeType + ';base64,' + encoded;
     await image.decode();
     return { width: image.naturalWidth, height: image.naturalHeight };
-  }, base64);
+  }, { encoded: base64, mimeType: mime });
 
   return { bytes: bytes.length, dimensions, header: [...bytes.subarray(0, 12)] };
 }
