@@ -499,12 +499,11 @@ export default function ImageTools({ toolId }: Props) {
       for (let dimensionPass = 0; dimensionPass < 5; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
         const qualitySamples = getQualityCandidates();
-        // Use a broad quality sweep on the first pass, then fewer well-spaced
-        // samples on subsequent dimension passes to reduce expensive encodes.
+        // Keep five evenly spaced quality samples on every pass. The previous
+        // three-sample follow-up sweep could miss useful encoder quality levels
+        // after dimensions changed, leaving avoidable target-size misses.
         const qualities = lossy
-          ? (dimensionPass === 0
-              ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
-              : qualitySamples.filter((_, index) => index === 0 || index === 6 || index === qualitySamples.length - 1))
+          ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
           : [quality];
         for (const candidateQuality of qualities) {
           const blob = await encode(currentCanvas, candidateQuality);
@@ -563,7 +562,7 @@ export default function ImageTools({ toolId }: Props) {
           // dimensions toward the closest candidate instead of stopping early.
           if (!passClosest || passClosest.bytes <= 0) break;
           const ratio = Math.sqrt(targetBytes / passClosest.bytes);
-          if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 0.01) break;
+          if (!Number.isFinite(ratio) || ratio <= 0) break;
           const scale = Math.max(0.85, Math.min(1.15, ratio));
           nextWidth = Math.round(currentCanvas.width * scale);
           nextHeight = Math.round(currentCanvas.height * scale);
