@@ -143,6 +143,9 @@ test('estimates larger dimensions from the target gap within browser limits', ()
   assert.ok(next.width > 400 && next.height > 300);
   assert.ok(next.width / 400 <= 1.8);
   assert.ok(next.width * next.height <= 40_000_000);
+  const bounded = getNextLargerDimensions({ width: 400, height: 300 }, 2 * 1024 * 1024, 77 * 1024, 12000, 40_000_000, 1.25);
+  assert.ok(bounded);
+  assert.ok(bounded.width / 400 <= 1.25 && bounded.height / 300 <= 1.25);
   assert.deepEqual(getNextLargerDimensions({ width: 6000, height: 4000 }, 2_000_000, 100_000), { width: 7745, height: 5163 });
   assert.equal(getNextLargerDimensions({ width: 12000, height: 12000 }, 2_000_000, 100_000), null);
   assert.equal(getNextLargerDimensions({ width: 400, height: 300 }, 2_000_000, 0), null);

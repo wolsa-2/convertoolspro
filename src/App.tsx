@@ -80,6 +80,8 @@ const getRouteFromLocation = (): { page: Page; tool: Tool | null } => {
 
 const PrerenderHandoff = () => {
   useLayoutEffect(() => {
+    // Keep tool-page prerender visible until ToolLayout has loaded its SEO content.
+    if (getRouteFromLocation().tool) return;
     const appRoot = document.getElementById('app-root');
     const prerender = document.querySelector('[data-seo-prerender="true"]');
     if (appRoot) appRoot.hidden = false;
@@ -436,7 +438,7 @@ export default function App() {
                   className="group flex items-center gap-4 rounded-2xl border-2 border-[#4B5563] bg-[#F3F4F6] p-4 text-left no-underline shadow-[0_4px_10px_rgba(0,0,0,0.22),0_0_0_1px_rgba(0,0,0,0.12)] transition-all duration-200 hover:border-[#1F2937] hover:bg-[#ECEFF3] hover:shadow-[0_9px_22px_rgba(0,0,0,0.28),0_0_0_1px_rgba(0,0,0,0.16)] focus:outline-none focus:ring-4 focus:ring-blue-200 active:scale-[0.99] sm:p-5"
                 >
                   <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm transition-transform group-hover:scale-110">
-                    <picture className="block h-full w-full"><source type="image/webp" srcSet={tool.image.replace(/\.jpg$/i, '-96.webp')} /><img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="lazy" decoding="async" className="h-full w-full object-contain" /></picture>
+                    <picture className="block h-full w-full"><source type="image/webp" srcSet={tool.image.replace(/\.jpg$/i, '-96.webp')} /><img src={tool.image} alt="" aria-hidden="true" width="48" height="48" loading="eager" decoding="async" className="h-full w-full object-contain" /></picture>
                   </span>
                   <h3 className="min-w-0 text-lg font-extrabold leading-6 tracking-tight text-[#1A1A3A] sm:text-xl">{tool.name}</h3>
                 </a>
@@ -539,7 +541,7 @@ export default function App() {
           </div>
         )}
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <main className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 ${showCookieConsent ? 'ps-cookie-consent-open' : ''}`}>
         {renderPage()}
       </main>
 

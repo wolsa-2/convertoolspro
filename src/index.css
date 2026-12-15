@@ -1377,3 +1377,11 @@ html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-con
 html.dark #app-root > .min-h-screen > main .photosize-contact-cta .photosize-contact-copy {
   color: #E2E8F0 !important;
 }
+
+
+/* Keep the mobile tool CTA reachable above the fixed consent panel. */
+@media (max-width: 767px) {
+  #app-root > .min-h-screen > main.ps-cookie-consent-open {
+    padding-bottom: max(16rem, 30dvh) !important;
+  }
+}
