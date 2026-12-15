@@ -496,15 +496,15 @@ export default function ImageTools({ toolId }: Props) {
       let currentCanvas = canvas;
       let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
       // Bound expensive canvas encodes on mid-range mobile devices.
-      for (let dimensionPass = 0; dimensionPass < 5; dimensionPass++) {
+      // Keep samples in this scope so the final canvas can be evaluated after the loop.
+      const qualitySamples = getQualityCandidates();
+      for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
-        const qualitySamples = getQualityCandidates();
-        // Use a broad quality sweep on the first pass, then fewer well-spaced
-        // samples on subsequent dimension passes to reduce expensive encodes.
+        // Keep five evenly spaced quality samples on every pass. The previous
+        // three-sample follow-up sweep could miss useful encoder quality levels
+        // after dimensions changed, leaving avoidable target-size misses.
         const qualities = lossy
-          ? (dimensionPass === 0
-              ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
-              : qualitySamples.filter((_, index) => index === 0 || index === 6 || index === qualitySamples.length - 1))
+          ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
           : [quality];
         for (const candidateQuality of qualities) {
           const blob = await encode(currentCanvas, candidateQuality);
@@ -563,7 +563,7 @@ export default function ImageTools({ toolId }: Props) {
           // dimensions toward the closest candidate instead of stopping early.
           if (!passClosest || passClosest.bytes <= 0) break;
           const ratio = Math.sqrt(targetBytes / passClosest.bytes);
-          if (!Number.isFinite(ratio) || Math.abs(ratio - 1) < 0.01) break;
+          if (!Number.isFinite(ratio) || ratio <= 0) break;
           const scale = Math.max(0.85, Math.min(1.15, ratio));
           nextWidth = Math.round(currentCanvas.width * scale);
           nextHeight = Math.round(currentCanvas.height * scale);
@@ -574,6 +574,28 @@ export default function ImageTools({ toolId }: Props) {
 
         // Re-render from the original decoded image/crop region on every pass.
         currentCanvas = renderAtDimensions(nextWidth, nextHeight, currentCanvas);
+      }
+
+      // The final loop iteration may resize currentCanvas after its last encode.
+      // Evaluate that final canvas before returning an older, less accurate candidate.
+      if (lossy) {
+        const finalCandidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
+        for (const candidateQuality of qualitySamples) {
+          const blob = await encode(currentCanvas, candidateQuality);
+          finalCandidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
+        }
+        const finalMatch = selectCandidateInRange(finalCandidates, minimumTargetBytes, maximumTargetBytes);
+        if (finalMatch) {
+          await verifyOutput(finalMatch.blob, finalMatch.width, finalMatch.height);
+          return { blob: finalMatch.blob, width: finalMatch.width, height: finalMatch.height,
+            minimumTargetBytes: minimumTargetBytes ?? undefined,
+            maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: finalMatch.quality };
+        }
+        const finalClosest = selectClosestToRange(finalCandidates, minimumTargetBytes, maximumTargetBytes);
+        if (finalClosest && (!closest || getTargetRangeDistance(finalClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
+          getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
+          (getTargetRangeDistance(finalClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
+            getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) && finalClosest.quality > closest.quality))) closest = finalClosest;
       }
 
       if (closest) {

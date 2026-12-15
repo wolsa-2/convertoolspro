@@ -1,6 +1,7 @@
 name: Quality Checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -9,6 +10,7 @@ on:
       - redesign/**
       - performance/**
       - photosize/**
+      - qa/**
       - seo/**
       - seo-phase-1-2-live-production-baseline
   pull_request:
