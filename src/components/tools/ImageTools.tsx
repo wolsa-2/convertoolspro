@@ -498,7 +498,7 @@ export default function ImageTools({ toolId }: Props) {
       // Bound expensive canvas encodes on mid-range mobile devices.
       // Keep samples in this scope so the final canvas can be evaluated after the loop.
       const qualitySamples = getQualityCandidates();
-      for (let dimensionPass = 0; dimensionPass < 7; dimensionPass++) {
+      for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
         // Keep five evenly spaced quality samples on every pass. The previous
         // three-sample follow-up sweep could miss useful encoder quality levels
