@@ -127,7 +127,7 @@ test('uses adaptive downsampling to avoid repeated fixed 10% passes', () => {
   assert.ok(next);
   assert.ok(next.width < 4000 && next.height < 3000);
   assert.ok(next.width / 4000 >= 0.45);
-  assert.ok(next.width / 4000 <= 0.9);
+  assert.ok(next.width / 4000 <= 0.995);
   assert.deepEqual(
     getNextSmallerDimensions({ width: 4000, height: 3000 }, 2 * 1024 * 1024, 12 * 1024 * 1024),
     { width: 1800, height: 1350 },
@@ -149,4 +149,21 @@ test('estimates larger dimensions from the target gap within browser limits', ()
   assert.deepEqual(getNextLargerDimensions({ width: 6000, height: 4000 }, 2_000_000, 100_000), { width: 7745, height: 5163 });
   assert.equal(getNextLargerDimensions({ width: 12000, height: 12000 }, 2_000_000, 100_000), null);
   assert.equal(getNextLargerDimensions({ width: 400, height: 300 }, 2_000_000, 0), null);
+});
+
+
+test('uses a small adaptive downscale for a small target-size overshoot', () => {
+  const next = getNextSmallerDimensions({ width: 4000, height: 3000 }, 102400, 112640);
+  assert.ok(next);
+  assert.ok(next.width < 4000 && next.height < 3000);
+  assert.ok(next.width / 4000 > 0.9);
+  assert.ok(next.width / 4000 < 1);
+});
+
+test('uses a small adaptive upscale for a small target-size undershoot', () => {
+  const next = getNextLargerDimensions({ width: 4000, height: 3000 }, 112640, 102400);
+  assert.ok(next);
+  assert.ok(next.width > 4000 && next.height > 3000);
+  assert.ok(next.width / 4000 > 1);
+  assert.ok(next.width / 4000 < 1.1);
 });
