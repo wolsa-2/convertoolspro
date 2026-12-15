@@ -496,9 +496,10 @@ export default function ImageTools({ toolId }: Props) {
       let currentCanvas = canvas;
       let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
       // Bound expensive canvas encodes on mid-range mobile devices.
+      // Keep samples in this scope so the final canvas can be evaluated after the loop.
+      const qualitySamples = getQualityCandidates();
       for (let dimensionPass = 0; dimensionPass < 7; dimensionPass++) {
         const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
-        const qualitySamples = getQualityCandidates();
         // Keep five evenly spaced quality samples on every pass. The previous
         // three-sample follow-up sweep could miss useful encoder quality levels
         // after dimensions changed, leaving avoidable target-size misses.
