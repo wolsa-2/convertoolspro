@@ -18,3 +18,14 @@ Only edit a task you own. Keep completed tasks as history; do not delete them.
 - P1: core correctness or project-state verification.
 - P2: performance/usability after correctness.
 - P3: polish and lower-impact improvements.
+
+| PS-GEM-001 | P1 | Map the current application architecture and identify the real entry points for each image tool | Gemini | READY | Pending | Produce a file-path map with evidence; do not edit files | None |
+| PS-GEM-002 | P1 | Inventory every tool and document its current input/output formats and supported options | Gemini | READY | Pending | Inspect source and report a concise tool capability matrix | None |
+| PS-GEM-003 | P1 | Audit Target File Size implementation statically and trace the full processing pipeline | Gemini | READY | Pending | Identify algorithm, format-specific limits, fallback paths and likely failure points; no code changes | Browser reproduction remains separately tracked in PS-CC-003 |
+| PS-GEM-004 | P1 | Build a reproducible Target File Size edge-case test matrix | Gemini | READY | Pending | Include tiny source to larger target, very small targets, transparency, JPEG/PNG/WebP and unsupported formats; specify expected outcomes | Do not claim tests passed without running them |
+| PS-GEM-005 | P1 | Review crop tool geometry, manual selection and dimension synchronization implementation | Gemini | READY | Pending | Trace crop state and coordinate conversions; list suspected defects with file/line evidence | Interactive verification remains separately tracked in PS-CC-004 |
+| PS-GEM-006 | P2 | Audit image validation and error handling across all tools | Gemini | READY | Pending | Check corrupt files, oversized inputs, unsupported MIME types, empty selection and cancellation; report user-visible failure paths | No design changes |
+| PS-GEM-007 | P2 | Identify performance bottlenecks in image processing | Gemini | READY | Pending | Trace memory use, canvas/blob operations, repeated encoding and main-thread work; rank findings by evidence and impact | Do not invent benchmark numbers |
+| PS-GEM-008 | P2 | Audit mobile usability on narrow Android viewport | Gemini | READY | Pending | Check upload, controls, progress state, result download and overflow; attach screenshots or exact viewport/evidence if browser access works | Preserve current approved design |
+| PS-GEM-009 | P2 | Audit accessibility of image-tool controls and status feedback | Gemini | READY | Pending | Check labels, keyboard focus, contrast, disabled states and screen-reader status announcements; report concrete locations | Do not redesign |
+| PS-GEM-010 | P1 | Produce a consolidated findings report and propose the smallest safe fix sequence | Gemini | READY | Pending | Deduplicate findings from PS-GEM-001–009; classify confirmed vs suspected; recommend isolated fixes and required regression tests | Do not implement, merge, or deploy without separate approval |
