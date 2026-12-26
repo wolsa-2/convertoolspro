@@ -1,12 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Upload, ImagePlus, Lock, Unlock, Trash2 } from 'lucide-react';
 import { getNextLargerDimensions, getNextSmallerDimensions, getQualityCandidates, getTargetRangeDistance, getTargetToleranceBytes, parseTargetBytes, selectCandidateInRange, selectClosestToRange, selectSmallestCandidate } from '../../lib/image-processing/target-size';
+import {
+  clampCropRect,
+  drawCropRect,
+  getCropExportDimensions,
+  getCropSourcePixels,
+  moveCropRect,
+  nudgeCropWithKey,
+  resizeCropWithHandle,
+  updateCropRectForPixelDimension,
+  type CropHandle,
+  type CropRect,
+} from '../../lib/image-processing/crop-geometry';
 
 type Props = { toolId: string };
 type LoadedImage = { file: File; url: string; width: number; height: number };
 type DimensionUnit = 'px' | 'cm' | 'in';
-type CropRect = { x: number; y: number; w: number; h: number };
-type CropDrag = { mode: 'move' | 'draw' | 'resize'; handle?: string; startX: number; startY: number; startRect: CropRect };
+type CropDrag = { mode: 'move' | 'draw' | 'resize'; handle?: CropHandle; startX: number; startY: number; startRect: CropRect; moved?: boolean };
 type OutputFile = { name: string; blob: Blob; width: number; height: number; minimumTargetBytes?: number; maximumTargetBytes?: number; targetMet?: boolean; quality?: number };
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
 const MAX_TOTAL_BYTES = 100 * 1024 * 1024;
@@ -124,6 +135,7 @@ export default function ImageTools({ toolId }: Props) {
   const [targetSize, setTargetSize] = useState('');
   const [targetSizeUnit, setTargetSizeUnit] = useState<'KB' | 'MB'>('KB');
   const [format, setFormat] = useState('image/jpeg');
+  const [formatTouched, setFormatTouched] = useState(false);
   const [keepRatio, setKeepRatio] = useState(true);
   const [busy, setBusy] = useState(false);
   const [loadingFiles, setLoadingFiles] = useState(false);
@@ -132,21 +144,16 @@ export default function ImageTools({ toolId }: Props) {
   const [selectionWarning, setSelectionWarning] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const imagesRef = useRef<LoadedImage[]>([]);
+  const cancelRequestedRef = useRef(false);
   const [cropRect, setCropRect] = useState<CropRect>({ x: 10, y: 10, w: 80, h: 80 });
   const cropDrag = useRef<CropDrag | null>(null);
 
-  const applyCropRect = (nextRect: CropRect) => {
-    const x = Math.max(0, Math.min(99.9, nextRect.x));
-    const y = Math.max(0, Math.min(99.9, nextRect.y));
-    const bounded = {
-      x, y,
-      w: Math.max(0.1, Math.min(100 - x, nextRect.w)),
-      h: Math.max(0.1, Math.min(100 - y, nextRect.h)),
-    };
+  const applyCropRect = (nextRect: CropRect, sourceImage = images[0]) => {
+    const bounded = clampCropRect(nextRect);
     setCropRect(bounded);
-    if (images[0]) {
-      setWidth(displayDimension(Math.max(1, images[0].width * bounded.w / 100), unit, safeDpi));
-      setHeight(displayDimension(Math.max(1, images[0].height * bounded.h / 100), unit, safeDpi));
+    if (sourceImage) {
+      setWidth(displayDimension(Math.max(1, sourceImage.width * bounded.w / 100), unit, safeDpi));
+      setHeight(displayDimension(Math.max(1, sourceImage.height * bounded.h / 100), unit, safeDpi));
     }
   };
 
@@ -158,6 +165,7 @@ export default function ImageTools({ toolId }: Props) {
   }, [images]);
 
   useEffect(() => () => {
+    cancelRequestedRef.current = true;
     imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
   }, []);
 
@@ -183,20 +191,9 @@ export default function ImageTools({ toolId }: Props) {
   const updateDimension = (dimension: 'width' | 'height', value: string) => {
     if (crop && images[0] && Number(value) > 0) {
       const source = images[0];
-      const currentW = Math.max(1, source.width * cropRect.w / 100);
-      const currentH = Math.max(1, source.height * cropRect.h / 100);
-      const aspect = currentW / currentH;
-      if (dimension === 'width') {
-        const nextW = Math.min(source.width, Math.max(1, toPixels(Number(value), unit, safeDpi)));
-        const nextH = Math.min(source.height, Math.max(1, keepRatio ? nextW / aspect : currentH));
-        const w = nextW / source.width * 100, h = nextH / source.height * 100;
-        applyCropRect({ x: Math.min(cropRect.x, 100 - w), y: Math.min(cropRect.y, 100 - h), w, h });
-      } else {
-        const nextH = Math.min(source.height, Math.max(1, toPixels(Number(value), unit, safeDpi)));
-        const nextW = Math.min(source.width, Math.max(1, keepRatio ? nextH * aspect : currentW));
-        const w = nextW / source.width * 100, h = nextH / source.height * 100;
-        applyCropRect({ x: Math.min(cropRect.x, 100 - w), y: Math.min(cropRect.y, 100 - h), w, h });
-      }
+      const nextPx = toPixels(Number(value), unit, safeDpi);
+      const nextRect = updateCropRectForPixelDimension(cropRect, source.width, source.height, dimension, nextPx, keepRatio);
+      applyCropRect(nextRect, source);
       return;
     }
     if (dimension === 'width') {
@@ -239,10 +236,11 @@ export default function ImageTools({ toolId }: Props) {
       accepted.push(file);
     }
     if (accepted.length !== sizeValid.length) selectionWarnings.push('The selected batch exceeds the 100 MB total limit; some files were skipped.');
-    setSelectionWarning(selectionWarnings.join(' '));
     if (!accepted.length) {
+      setSelectionWarning(selectionWarnings.join(' '));
       if (!selected.length) setMessage('Choose an image to get started.');
       else if (!supported.length) setMessage('Unsupported file. Please choose a JPG, PNG or WebP image.');
+      else setMessage(selectionWarnings[0] || 'No valid images were selected.');
       return;
     }
 
@@ -250,7 +248,7 @@ export default function ImageTools({ toolId }: Props) {
     setProgress('Loading image details…');
     const createdUrls: string[] = [];
     try {
-      const next = await Promise.all(accepted.map(file => new Promise<LoadedImage>((resolve, reject) => {
+      const decodePromises = accepted.map(file => new Promise<LoadedImage>((resolve, reject) => {
         const url = URL.createObjectURL(file);
         createdUrls.push(url);
         const img = new Image();
@@ -265,27 +263,53 @@ export default function ImageTools({ toolId }: Props) {
         };
         img.onerror = () => {
           URL.revokeObjectURL(url);
-          reject(new Error('Could not open ' + file.name + '. Try another image.'));
+          reject(new Error('Could not open ' + file.name + '.'));
         };
         img.src = url;
-      })));
+      }));
+
+      let next: LoadedImage[] = [];
+      if (bulk) {
+        const settled = await Promise.allSettled(decodePromises);
+        const failedNames: string[] = [];
+        settled.forEach((result, index) => {
+          if (result.status === 'fulfilled') next.push(result.value);
+          else failedNames.push(accepted[index].name);
+        });
+        if (failedNames.length) {
+          selectionWarnings.push('Skipped unreadable or oversized image(s): ' + failedNames.slice(0, 3).join(', ') + (failedNames.length > 3 ? ` (+${failedNames.length - 3} more)` : '') + '.');
+        }
+        if (!next.length) {
+          throw new Error('Could not open the selected image files. Try valid JPG, PNG or WebP images.');
+        }
+      } else {
+        next = await Promise.all(decodePromises);
+      }
+
       const totalPixels = next.reduce((sum, item) => sum + item.width * item.height, 0);
       if (bulk && totalPixels > MAX_BATCH_PIXELS) {
+        next.forEach(item => URL.revokeObjectURL(item.url));
         throw new Error('This batch exceeds the 50-megapixel total limit for safe processing. Please select a smaller batch.');
       }
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
-      // Start with a movable selection; Reset crop still selects the full image.
-      setCropRect({ x: 10, y: 10, w: 80, h: 80 });
+      // Preserve source format by default on resize workflows when the user has not chosen a format explicitly.
+      if (resize && !formatTouched && next[0]?.file.type && ['image/jpeg', 'image/png', 'image/webp'].includes(next[0].file.type)) {
+        setFormat(next[0].file.type);
+      }
+      const initialRect: CropRect = { x: 10, y: 10, w: 80, h: 80 };
+      setCropRect(initialRect);
       if (next[0]) {
         const initialWidth = crop ? next[0].width * 0.8 : next[0].width;
         const initialHeight = crop ? next[0].height * 0.8 : next[0].height;
         setWidth(displayDimension(initialWidth, unit, safeDpi));
         setHeight(displayDimension(initialHeight, unit, safeDpi));
       }
+      setSelectionWarning(selectionWarnings.join(' '));
       setMessage(next.length + ' image(s) ready. Maximum 25 MB per file and 100 MB per batch.');
     } catch (error) {
       createdUrls.forEach(url => URL.revokeObjectURL(url));
+      setSelectionWarning(selectionWarnings.join(' '));
       setMessage(error instanceof Error ? error.message : 'One or more images could not be opened.');
     } finally {
       setLoadingFiles(false);
@@ -300,12 +324,17 @@ export default function ImageTools({ toolId }: Props) {
     if (removed) URL.revokeObjectURL(removed.url);
     setImages(remaining);
     imagesRef.current = remaining;
+    const resetRect: CropRect = { x: 10, y: 10, w: 80, h: 80 };
     if (remaining[0]) {
-      setWidth(displayDimension(remaining[0].width, unit, safeDpi));      setHeight(displayDimension(remaining[0].height, unit, safeDpi));
+      setCropRect(crop ? resetRect : { x: 0, y: 0, w: 100, h: 100 });
+      const initialW = crop ? remaining[0].width * 0.8 : remaining[0].width;
+      const initialH = crop ? remaining[0].height * 0.8 : remaining[0].height;
+      setWidth(displayDimension(initialW, unit, safeDpi));
+      setHeight(displayDimension(initialH, unit, safeDpi));
     } else {
+      setCropRect(resetRect);
       setMessage('No images selected. Choose a file to continue.');
     }
-    setCropRect({ x: 0, y: 0, w: 100, h: 100 });
   };
 
   const clearImages = () => {
@@ -314,6 +343,7 @@ export default function ImageTools({ toolId }: Props) {
     imagesRef.current = [];
     setImages([]);
     setCropRect({ x: 10, y: 10, w: 80, h: 80 });
+    setSelectionWarning('');
     setMessage('Images cleared. Choose new files to start again.');
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
@@ -323,7 +353,7 @@ export default function ImageTools({ toolId }: Props) {
     const bounds = event.currentTarget.getBoundingClientRect();
     const x = Math.max(0, Math.min(100, ((event.clientX - bounds.left) / bounds.width) * 100));
     const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
-    const handle = (event.target as HTMLElement).closest<HTMLElement>('[data-crop-handle]')?.dataset.cropHandle;
+    const handle = (event.target as HTMLElement).closest<HTMLElement>('[data-crop-handle]')?.dataset.cropHandle as CropHandle | undefined;
     const inside = x >= cropRect.x && x <= cropRect.x + cropRect.w && y >= cropRect.y && y <= cropRect.y + cropRect.h;
     cropDrag.current = {
       mode: handle ? 'resize' : inside ? 'move' : 'draw',
@@ -331,9 +361,9 @@ export default function ImageTools({ toolId }: Props) {
       startX: x,
       startY: y,
       startRect: cropRect,
+      moved: false,
     };
     event.currentTarget.setPointerCapture(event.pointerId);
-    if (!handle && !inside) applyCropRect({ x, y, w: 0.1, h: 0.1 });
     event.preventDefault();
   };
 
@@ -346,25 +376,24 @@ export default function ImageTools({ toolId }: Props) {
     const y = Math.max(0, Math.min(100, ((event.clientY - bounds.top) / bounds.height) * 100));
     const dx = x - drag.startX;
     const dy = y - drag.startY;
-    const r = drag.startRect;
+    if (Math.abs(dx) >= 0.4 || Math.abs(dy) >= 0.4) drag.moved = true;
     if (drag.mode === 'move') {
-      applyCropRect({ ...r, x: Math.max(0, Math.min(100 - r.w, r.x + dx)), y: Math.max(0, Math.min(100 - r.h, r.y + dy)) });
+      applyCropRect(moveCropRect(drag.startRect, dx, dy));
       return;
     }
     if (drag.mode === 'draw') {
-      const left = Math.min(drag.startX, x), top = Math.min(drag.startY, y);
-      applyCropRect({ x: left, y: top, w: Math.max(0.1, Math.abs(dx)), h: Math.max(0.1, Math.abs(dy)) });
+      if (!drag.moved) return;
+      applyCropRect(drawCropRect(drag.startX, drag.startY, x, y));
       return;
     }
-    let left = r.x, top = r.y, right = r.x + r.w, bottom = r.y + r.h;
-    if (drag.handle?.includes('w')) left = Math.max(0, Math.min(right - 2, r.x + dx));
-    if (drag.handle?.includes('e')) right = Math.min(100, Math.max(left + 2, r.x + r.w + dx));
-    if (drag.handle?.includes('n')) top = Math.max(0, Math.min(bottom - 2, r.y + dy));
-    if (drag.handle?.includes('s')) bottom = Math.min(100, Math.max(top + 2, r.y + r.h + dy));
-    applyCropRect({ x: left, y: top, w: right - left, h: bottom - top });
+    if (drag.handle) {
+      applyCropRect(resizeCropWithHandle(drag.startRect, drag.handle, dx, dy, keepRatio));
+    }
   };
 
-  const cropPointerUp = () => { cropDrag.current = null; };
+  const cropPointerUp = () => {
+    cropDrag.current = null;
+  };
 
   const processImage = async (item: LoadedImage): Promise<{
     blob: Blob;
@@ -392,23 +421,14 @@ export default function ImageTools({ toolId }: Props) {
       throw new Error('The requested output is too large for safe browser processing. Reduce the dimensions to 40 megapixels or less.');
     }
 
-    const cropSource = crop ? {
-      sx: image.naturalWidth * (cropRect.x / 100),
-      sy: image.naturalHeight * (cropRect.y / 100),
-      sw: image.naturalWidth * (cropRect.w / 100),
-      sh: image.naturalHeight * (cropRect.h / 100),
-    } : null;
+    const cropSource = crop ? getCropSourcePixels(cropRect, image.naturalWidth, image.naturalHeight) : null;
 
     const getInitialDimensions = () => {
+      if (crop && cropSource) {
+        return getCropExportDimensions(cropSource, targetW, targetH, keepRatio);
+      }
       let outW = targetW, outH = targetH;
-      if (crop && cropSource) {        if (keepRatio) {          const cropAspect = cropSource.sw / cropSource.sh;
-          const scale = Math.min(targetW / cropSource.sw, targetH / cropSource.sh);
-          outW = Math.max(1, Math.round(cropSource.sw * scale));
-          outH = Math.max(1, Math.round(cropSource.sh * scale));
-          if (outW / outH > cropAspect) outW = Math.max(1, Math.round(outH * cropAspect));
-          else outH = Math.max(1, Math.round(outW / cropAspect));
-        }
-      } else if (keepRatio && resize) {
+      if (keepRatio && resize) {
         const scale = Math.min(targetW / image.naturalWidth, targetH / image.naturalHeight);
         outW = Math.max(1, Math.round(image.naturalWidth * scale));
         outH = Math.max(1, Math.round(image.naturalHeight * scale));
@@ -443,12 +463,20 @@ export default function ImageTools({ toolId }: Props) {
     };
 
     const initialDimensions = getInitialDimensions();
-    const canvas = renderAtDimensions(initialDimensions.width, initialDimensions.height);
+    let workingCanvas: HTMLCanvasElement | null = renderAtDimensions(initialDimensions.width, initialDimensions.height);
 
     const encode = (sourceCanvas: HTMLCanvasElement, requestedQuality: number) =>
       new Promise<Blob>((resolve, reject) => {
+        if (cancelRequestedRef.current) {
+          reject(new Error('Processing cancelled.'));
+          return;
+        }
         sourceCanvas.toBlob(
           blob => {
+            if (cancelRequestedRef.current) {
+              reject(new Error('Processing cancelled.'));
+              return;
+            }
             if (!blob || blob.size < 1) {
               reject(new Error('Image export failed or produced an empty file.'));
               return;
@@ -484,132 +512,209 @@ export default function ImageTools({ toolId }: Props) {
       }
     };
 
-    const targetBytes = targetSize.trim() ? parseTargetBytes(targetSize, targetSizeUnit) : null;
-    if (targetSize.trim() && targetBytes === null) throw new Error('Enter a valid target file size greater than zero.');
-    // Browser encoders cannot guarantee an exact byte count; use a narrow
-    // tolerance around the single requested target size.
-    const targetTolerance = targetBytes === null ? 0 : getTargetToleranceBytes(targetBytes);
-    const minimumTargetBytes = targetBytes === null ? null : Math.max(1, targetBytes - targetTolerance);
-    const maximumTargetBytes = targetBytes === null ? null : targetBytes + targetTolerance;
-    if (targetBytes !== null) {
-      const lossy = mime === 'image/jpeg' || mime === 'image/webp';
-      let currentCanvas = canvas;
-      let closest: { blob: Blob; bytes: number; quality: number; width: number; height: number } | null = null;
-      // Bound expensive canvas encodes on mid-range mobile devices.
-      // Keep samples in this scope so the final canvas can be evaluated after the loop.
-      const qualitySamples = getQualityCandidates();
-      for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
-        const candidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
-        // Keep five evenly spaced quality samples on every pass. The previous
-        // three-sample follow-up sweep could miss useful encoder quality levels
-        // after dimensions changed, leaving avoidable target-size misses.
-        const qualities = lossy
-          ? qualitySamples.filter((_, index) => index % 3 === 0 || index === qualitySamples.length - 1)
-          : [quality];
-        for (const candidateQuality of qualities) {
-          const blob = await encode(currentCanvas, candidateQuality);
-          candidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
+    try {
+      const targetBytes = targetSize.trim() ? parseTargetBytes(targetSize, targetSizeUnit) : null;
+      if (targetSize.trim() && targetBytes === null) throw new Error('Enter a valid target file size greater than zero.');
+      // Browser encoders cannot guarantee an exact byte count; use a narrow
+      // tolerance around the single requested target size.
+      const targetTolerance = targetBytes === null ? 0 : getTargetToleranceBytes(targetBytes);
+      const minimumTargetBytes = targetBytes === null ? null : Math.max(1, targetBytes - targetTolerance);
+      const maximumTargetBytes = targetBytes === null ? null : targetBytes + targetTolerance;
+      if (targetBytes !== null) {
+        const lossy = mime === 'image/jpeg' || mime === 'image/webp';
+        let currentCanvas = workingCanvas;
+        type Candidate = { blob: Blob; bytes: number; quality: number; width: number; height: number };
+        const candidateCache = new Map<string, Candidate>();
+        const encodeCached = async (sourceCanvas: HTMLCanvasElement, q: number): Promise<Candidate> => {
+          const roundedQ = Math.max(0.01, Math.min(1, Number(q.toFixed(4))));
+          const key = `${sourceCanvas.width}x${sourceCanvas.height}:${roundedQ}`;
+          const existing = candidateCache.get(key);
+          if (existing) return existing;
+          const blob = await encode(sourceCanvas, roundedQ);
+          const candidate = { blob, bytes: blob.size, quality: roundedQ, width: sourceCanvas.width, height: sourceCanvas.height };
+          candidateCache.set(key, candidate);
+          return candidate;
+        };
+
+        let closest: Candidate | null = null;
+        const considerClosest = (candidates: Candidate[]) => {
+          const passClosest = selectClosestToRange(candidates, minimumTargetBytes, maximumTargetBytes);
+          if (!passClosest) return null;
+          if (
+            !closest ||
+            getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
+              getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
+            (getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
+              getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) &&
+              passClosest.quality > closest.quality)
+          ) {
+            closest = passClosest;
+          }
+          return passClosest;
+        };
+
+        const searchQualityBracket = async (sourceCanvas: HTMLCanvasElement, initialCandidates: Candidate[]): Promise<Candidate[]> => {
+          const all = [...initialCandidates];
+          // Binary probe along discrete qualitySamples, then bisect continuous quality around bracket.
+          const samples = getQualityCandidates();
+          let lo = 0; // high quality (0.98)
+          let hi = samples.length - 1; // low quality (0.03)
+          while (hi - lo > 1) {
+            const mid = Math.floor((lo + hi) / 2);
+            const candidate = await encodeCached(sourceCanvas, samples[mid]);
+            all.push(candidate);
+            if (selectCandidateInRange([candidate], minimumTargetBytes, maximumTargetBytes)) return all;
+            if (candidate.bytes > targetBytes) lo = mid;
+            else hi = mid;
+          }
+          // Check remaining coarse samples in case of slight non-monotonicity and bisect between tightest bracket.
+          const below = all.filter(c => c.bytes < (minimumTargetBytes ?? targetBytes)).sort((a, b) => b.bytes - a.bytes)[0];
+          const above = all.filter(c => c.bytes > (maximumTargetBytes ?? targetBytes)).sort((a, b) => a.bytes - b.bytes)[0];
+          if (below && above) {
+            let lowQ = Math.min(below.quality, above.quality);
+            let highQ = Math.max(below.quality, above.quality);
+            for (let step = 0; step < 3 && highQ - lowQ > 0.005; step++) {
+              const midQ = (lowQ + highQ) / 2;
+              const candidate = await encodeCached(sourceCanvas, midQ);
+              all.push(candidate);
+              if (selectCandidateInRange([candidate], minimumTargetBytes, maximumTargetBytes)) return all;
+              if (candidate.bytes > targetBytes) highQ = midQ;
+              else lowQ = midQ;
+            }
+          }
+          return all;
+        };
+
+        const qualitySamples = getQualityCandidates();
+        for (let dimensionPass = 0; dimensionPass < 12; dimensionPass++) {
+          if (cancelRequestedRef.current) throw new Error('Processing cancelled.');
+          const candidates: Candidate[] = lossy
+            ? [
+                await encodeCached(currentCanvas, qualitySamples[0]),
+                await encodeCached(currentCanvas, qualitySamples[qualitySamples.length - 1]),
+              ]
+            : [await encodeCached(currentCanvas, quality)];
+
+          const directMatch = selectCandidateInRange(candidates, minimumTargetBytes, maximumTargetBytes);
+          if (directMatch) {
+            await verifyOutput(directMatch.blob, directMatch.width, directMatch.height);
+            return {
+              blob: directMatch.blob, width: directMatch.width, height: directMatch.height,
+              minimumTargetBytes: minimumTargetBytes ?? undefined,
+              maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: directMatch.quality,
+            };
+          }
+
+          let passClosest = considerClosest(candidates);
+          let smallest = selectSmallestCandidate(candidates);
+          let largest = candidates.reduce<Candidate | null>((best, candidate) =>
+            !best || candidate.bytes > best.bytes ? candidate : best, null);
+          const needLarger = minimumTargetBytes !== null && smallest !== null && smallest.bytes < minimumTargetBytes &&
+            (maximumTargetBytes === null || largest === null || largest.bytes < minimumTargetBytes);
+          const needSmaller = maximumTargetBytes !== null && largest !== null && largest.bytes > maximumTargetBytes &&
+            (minimumTargetBytes === null || smallest === null || smallest.bytes > maximumTargetBytes);
+
+          // When the current canvas dimensions already bracket the target range, refine quality before resizing.
+          if (lossy && !needLarger && !needSmaller) {
+            const refined = await searchQualityBracket(currentCanvas, candidates);
+            const refinedMatch = selectCandidateInRange(refined, minimumTargetBytes, maximumTargetBytes);
+            if (refinedMatch) {
+              await verifyOutput(refinedMatch.blob, refinedMatch.width, refinedMatch.height);
+              return {
+                blob: refinedMatch.blob, width: refinedMatch.width, height: refinedMatch.height,
+                minimumTargetBytes: minimumTargetBytes ?? undefined,
+                maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: refinedMatch.quality,
+              };
+            }
+            passClosest = considerClosest(refined) ?? passClosest;
+            smallest = selectSmallestCandidate(refined);
+            largest = refined.reduce<Candidate | null>((best, candidate) =>
+              !best || candidate.bytes > best.bytes ? candidate : best, null);
+          }
+
+          let nextWidth: number, nextHeight: number;
+          if (needLarger) {
+            const next = largest
+              ? getNextLargerDimensions(
+                  { width: currentCanvas.width, height: currentCanvas.height },
+                  targetBytes,
+                  largest.bytes,
+                  MAX_OUTPUT_DIMENSION,
+                  MAX_OUTPUT_PIXELS,
+                  1.8,
+                )
+              : null;
+            if (!next) break;
+            nextWidth = next.width;
+            nextHeight = next.height;
+          } else if (needSmaller) {
+            const next = smallest
+              ? getNextSmallerDimensions(
+                  { width: currentCanvas.width, height: currentCanvas.height },
+                  targetBytes,
+                  smallest.bytes,
+                )
+              : null;
+            if (!next) break;
+            nextWidth = next.width;
+            nextHeight = next.height;
+          } else {
+            if (!passClosest || passClosest.bytes <= 0) break;
+            const ratio = Math.sqrt(targetBytes / passClosest.bytes);
+            if (!Number.isFinite(ratio) || ratio <= 0) break;
+            const scale = Math.max(0.85, Math.min(1.15, ratio));
+            nextWidth = Math.round(currentCanvas.width * scale);
+            nextHeight = Math.round(currentCanvas.height * scale);
+            if (nextWidth < 1 || nextHeight < 1 || nextWidth > MAX_OUTPUT_DIMENSION ||
+              nextHeight > MAX_OUTPUT_DIMENSION || nextWidth * nextHeight > MAX_OUTPUT_PIXELS ||
+              (nextWidth === currentCanvas.width && nextHeight === currentCanvas.height)) break;
+          }
+
+          // Re-render from the original decoded image/crop region on every pass.
+          currentCanvas = renderAtDimensions(nextWidth, nextHeight, currentCanvas);
+          workingCanvas = currentCanvas;
         }
 
-        const matching = selectCandidateInRange(candidates, minimumTargetBytes, maximumTargetBytes);
-        if (matching) {
-          await verifyOutput(matching.blob, matching.width, matching.height);
-          return { blob: matching.blob, width: matching.width, height: matching.height,
+        // Evaluate the final canvas across full quality samples before returning an older candidate.
+        if (lossy) {
+          const finalCandidates: Candidate[] = [];
+          for (const candidateQuality of qualitySamples) {
+            finalCandidates.push(await encodeCached(currentCanvas, candidateQuality));
+          }
+          const refinedFinal = await searchQualityBracket(currentCanvas, finalCandidates);
+          const finalMatch = selectCandidateInRange(refinedFinal, minimumTargetBytes, maximumTargetBytes);
+          if (finalMatch) {
+            await verifyOutput(finalMatch.blob, finalMatch.width, finalMatch.height);
+            return {
+              blob: finalMatch.blob, width: finalMatch.width, height: finalMatch.height,
+              minimumTargetBytes: minimumTargetBytes ?? undefined,
+              maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: finalMatch.quality,
+            };
+          }
+          considerClosest(refinedFinal);
+        }
+
+        if (closest) {
+          await verifyOutput(closest.blob, closest.width, closest.height);
+          return {
+            blob: closest.blob, width: closest.width, height: closest.height,
             minimumTargetBytes: minimumTargetBytes ?? undefined,
-            maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: matching.quality };
+            maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: false, quality: closest.quality,
+          };
         }
-
-        const passClosest = selectClosestToRange(candidates, minimumTargetBytes, maximumTargetBytes);
-        if (passClosest && (!closest || getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
-          getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
-          (getTargetRangeDistance(passClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
-            getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) && passClosest.quality > closest.quality))) closest = passClosest;
-
-        const smallest = selectSmallestCandidate(candidates);
-        const largest = candidates.reduce<typeof candidates[number] | null>((best, candidate) =>
-          !best || candidate.bytes > best.bytes ? candidate : best, null);
-        const needLarger = minimumTargetBytes !== null && smallest !== null && smallest.bytes < minimumTargetBytes &&
-          (maximumTargetBytes === null || largest === null || largest.bytes < minimumTargetBytes);
-        const needSmaller = maximumTargetBytes !== null && largest !== null && largest.bytes > maximumTargetBytes &&
-          (minimumTargetBytes === null || smallest === null || smallest.bytes > maximumTargetBytes);
-
-        let nextWidth: number, nextHeight: number;
-        if (needLarger) {
-          const next = largest
-            ? getNextLargerDimensions(
-                { width: currentCanvas.width, height: currentCanvas.height },
-                targetBytes,
-                largest.bytes,
-                MAX_OUTPUT_DIMENSION,
-                MAX_OUTPUT_PIXELS,
-                1.25,
-              )
-            : null;
-          if (!next) break;
-          nextWidth = next.width;
-          nextHeight = next.height;
-        } else if (needSmaller) {
-          const next = smallest
-            ? getNextSmallerDimensions(
-                { width: currentCanvas.width, height: currentCanvas.height },
-                targetBytes,
-                smallest.bytes,
-              )
-            : null;
-          if (!next) break;
-          nextWidth = next.width; nextHeight = next.height;
-        } else {
-          // Quality samples can straddle the requested size. Keep adjusting
-          // dimensions toward the closest candidate instead of stopping early.
-          if (!passClosest || passClosest.bytes <= 0) break;
-          const ratio = Math.sqrt(targetBytes / passClosest.bytes);
-          if (!Number.isFinite(ratio) || ratio <= 0) break;
-          const scale = Math.max(0.85, Math.min(1.15, ratio));
-          nextWidth = Math.round(currentCanvas.width * scale);
-          nextHeight = Math.round(currentCanvas.height * scale);
-          if (nextWidth < 1 || nextHeight < 1 || nextWidth > MAX_OUTPUT_DIMENSION ||
-            nextHeight > MAX_OUTPUT_DIMENSION || nextWidth * nextHeight > MAX_OUTPUT_PIXELS ||
-            (nextWidth === currentCanvas.width && nextHeight === currentCanvas.height)) break;
-        }
-
-        // Re-render from the original decoded image/crop region on every pass.
-        currentCanvas = renderAtDimensions(nextWidth, nextHeight, currentCanvas);
+        throw new Error('Could not create a valid image output near the requested target size.');
       }
 
-      // The final loop iteration may resize currentCanvas after its last encode.
-      // Evaluate that final canvas before returning an older, less accurate candidate.
-      if (lossy) {
-        const finalCandidates: Array<{ blob: Blob; bytes: number; quality: number; width: number; height: number }> = [];
-        for (const candidateQuality of qualitySamples) {
-          const blob = await encode(currentCanvas, candidateQuality);
-          finalCandidates.push({ blob, bytes: blob.size, quality: candidateQuality, width: currentCanvas.width, height: currentCanvas.height });
-        }
-        const finalMatch = selectCandidateInRange(finalCandidates, minimumTargetBytes, maximumTargetBytes);
-        if (finalMatch) {
-          await verifyOutput(finalMatch.blob, finalMatch.width, finalMatch.height);
-          return { blob: finalMatch.blob, width: finalMatch.width, height: finalMatch.height,
-            minimumTargetBytes: minimumTargetBytes ?? undefined,
-            maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: true, quality: finalMatch.quality };
-        }
-        const finalClosest = selectClosestToRange(finalCandidates, minimumTargetBytes, maximumTargetBytes);
-        if (finalClosest && (!closest || getTargetRangeDistance(finalClosest.bytes, minimumTargetBytes, maximumTargetBytes) <
-          getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) ||
-          (getTargetRangeDistance(finalClosest.bytes, minimumTargetBytes, maximumTargetBytes) ===
-            getTargetRangeDistance(closest.bytes, minimumTargetBytes, maximumTargetBytes) && finalClosest.quality > closest.quality))) closest = finalClosest;
+      const blob = await encode(workingCanvas, quality);
+      await verifyOutput(blob, workingCanvas.width, workingCanvas.height);
+      return { blob, width: workingCanvas.width, height: workingCanvas.height };
+    } finally {
+      if (workingCanvas) {
+        workingCanvas.width = 0;
+        workingCanvas.height = 0;
+        workingCanvas = null;
       }
-
-      if (closest) {
-        await verifyOutput(closest.blob, closest.width, closest.height);
-        return { blob: closest.blob, width: closest.width, height: closest.height,
-          minimumTargetBytes: minimumTargetBytes ?? undefined,
-          maximumTargetBytes: maximumTargetBytes ?? undefined, targetMet: false, quality: closest.quality };
-      }
-      throw new Error('Could not create a valid image output near the requested target size.');
     }
-
-    const blob = await encode(canvas, quality);
-    await verifyOutput(blob, canvas.width, canvas.height);
-    return { blob, width: canvas.width, height: canvas.height };
   };
 
   const run = async () => {
@@ -621,33 +726,45 @@ export default function ImageTools({ toolId }: Props) {
       setMessage('Enter valid positive width and height values before processing.');
       return;
     }
+    cancelRequestedRef.current = false;
     setBusy(true);
     setMessage('');
     const outputFiles: OutputFile[] = [];
+    const failedFiles: string[] = [];
     try {
       const usedNames = new Map<string, number>();
       for (let i = 0; i < images.length; i++) {
+        if (cancelRequestedRef.current) throw new Error('Processing cancelled.');
         setProgress('Processing image ' + (i + 1) + ' of ' + images.length + '…');
-        const processed = await processImage(images[i]);
-        const blob = processed.blob;
-        const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
-        const original = images[i].file.name.replace(/\.[^.]+$/, '');
-        const suffix = bulk || resize ? '-resized' : crop ? '-cropped' : convert ? '-converted' : '-compressed';
-        const baseName = original + suffix;
-        const duplicateCount = usedNames.get(baseName.toLowerCase()) || 0;
-        usedNames.set(baseName.toLowerCase(), duplicateCount + 1);
-        outputFiles.push({          name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext,
-          blob,
-          width: processed.width,
-          height: processed.height,
-          minimumTargetBytes: processed.minimumTargetBytes,
-          maximumTargetBytes: processed.maximumTargetBytes,
-          targetMet: processed.targetMet,
-          quality: processed.quality,
-        });
+        try {
+          const processed = await processImage(images[i]);
+          const blob = processed.blob;
+          const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
+          const original = images[i].file.name.replace(/\.[^.]+$/, '');
+          const suffix = bulk || resize ? '-resized' : crop ? '-cropped' : convert ? '-converted' : '-compressed';
+          const baseName = original + suffix;
+          const duplicateCount = usedNames.get(baseName.toLowerCase()) || 0;
+          usedNames.set(baseName.toLowerCase(), duplicateCount + 1);
+          outputFiles.push({
+            name: baseName + (duplicateCount ? '-' + (duplicateCount + 1) : '') + '.' + ext,
+            blob,
+            width: processed.width,
+            height: processed.height,
+            minimumTargetBytes: processed.minimumTargetBytes,
+            maximumTargetBytes: processed.maximumTargetBytes,
+            targetMet: processed.targetMet,
+            quality: processed.quality,
+          });
+        } catch (fileError) {
+          if (cancelRequestedRef.current || !bulk) throw fileError;
+          failedFiles.push(images[i].file.name);
+        }
       }
 
       if (bulk) {
+        if (!outputFiles.length) {
+          throw new Error('None of the selected images could be processed.');
+        }
         setProgress('Preparing ZIP download…');
         const zip = await createZipBlob(outputFiles);
         downloadBlob(zip, 'photosize-resized-images.zip');
@@ -660,7 +777,10 @@ export default function ImageTools({ toolId }: Props) {
               (file.targetMet ? ' (target reached)' : ' (closest feasible)')
             ).join('; ') + (targeted.length > 5 ? '; and ' + (targeted.length - 5) + ' more.' : '')
           : '';
-        setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).' + targetSummary + (selectionWarning ? ' ' + selectionWarning : ''));
+        const failedSummary = failedFiles.length
+          ? ' Skipped ' + failedFiles.length + ' failed image(s): ' + failedFiles.slice(0, 3).join(', ') + (failedFiles.length > 3 ? ` (+${failedFiles.length - 3} more)` : '') + '.'
+          : '';
+        setMessage(outputFiles.length + ' images processed and packed into one ZIP file (' + (zip.size / 1024 / 1024).toFixed(2) + ' MB).' + targetSummary + failedSummary + (selectionWarning ? ' ' + selectionWarning : ''));
       } else {
         const output = outputFiles[0];
         downloadBlob(output.blob, output.name);
@@ -673,11 +793,12 @@ export default function ImageTools({ toolId }: Props) {
           ? ' Requested target: ' + targetSize + ' ' + targetSizeUnit +
             (output.targetMet ? '; target reached.' : '; closest feasible size returned.')
           : '';
-        setMessage('Your file is ready: ' + output.name + '. Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote + (selectionWarning ? ' ' + selectionWarning : ''));
+        setMessage('Your file is ready: ' + output.name + ' (' + output.width + ' × ' + output.height + ' px). Output size: ' + (output.blob.size / 1024).toFixed(1) + ' KB. ' + result + targetNote + (selectionWarning ? ' ' + selectionWarning : ''));
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Something went wrong while processing the image.');
     } finally {
+      cancelRequestedRef.current = false;
       setBusy(false);
       setProgress('');
     }
@@ -685,13 +806,13 @@ export default function ImageTools({ toolId }: Props) {
 
   return (
     <div className="space-y-5">
-      <div role="group" aria-labelledby="photosize-upload-heading" aria-describedby="photosize-upload-hint" onClick={e => { if ((e.target as HTMLElement).closest('button, input, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[230px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-6 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 sm:min-h-[270px] sm:p-8">
+      <div role="group" aria-labelledby="photosize-upload-heading" aria-describedby="photosize-upload-hint" onClick={e => { if ((e.target as HTMLElement).closest('button, input, a')) return; if (!busy && !loadingFiles) fileInputRef.current?.click(); }} onDragOver={e => { e.preventDefault(); }} onDrop={e => { e.preventDefault(); if (!busy && !loadingFiles) void loadFiles(e.dataTransfer.files); }} className="flex min-h-[195px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-blue-300 bg-blue-50/60 p-5 text-center transition-colors hover:border-blue-500 hover:bg-blue-50 sm:min-h-[270px] sm:p-8">
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-blue-600 shadow-sm">
           <Upload size={28} />
         </div>
         <h2 id="photosize-upload-heading" className="text-lg font-bold text-slate-900">{bulk ? 'Upload images to resize' : 'Upload an image to get started'}</h2>
         <p id="photosize-upload-hint" className="mt-1 text-sm text-slate-600">Drag files here or choose them from your device</p>
-        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || loadingFiles} className="photosize-select-image-control mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
+        <button type="button" onClick={() => fileInputRef.current?.click()} disabled={busy || loadingFiles} className="photosize-select-image-control mt-4 sm:mt-5 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-slate-100 px-6 py-3 text-sm font-semibold text-blue-700 shadow-sm transition hover:border-blue-300 hover:bg-blue-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60">
           <ImagePlus size={18} className="text-blue-600" />
           {loadingFiles ? 'Loading…' : bulk ? 'Select Images' : 'Select Image'}
         </button>
@@ -765,7 +886,7 @@ export default function ImageTools({ toolId }: Props) {
                     style={{ left: cropRect.x + '%', top: cropRect.y + '%', width: cropRect.w + '%', height: cropRect.h + '%', cursor: 'move' }}
                     aria-label="Selected crop area. Drag inside to move; drag handles to resize."
                   >
-                    {['nw','n','ne','e','se','s','sw','w'].map(handle => (
+                    {(['nw','n','ne','e','se','s','sw','w'] as CropHandle[]).map(handle => (
                       <button
                         type="button"
                         key={handle}
@@ -773,16 +894,10 @@ export default function ImageTools({ toolId }: Props) {
                         aria-label={`Resize crop selection from ${handle} handle`}
                         disabled={busy || loadingFiles}
                         onKeyDown={event => {
-                          if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+                          if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown' && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
                           event.preventDefault();
                           const step = event.shiftKey ? 5 : 1;
-                          const rect = cropRect;
-                          let { x, y, w, h } = rect;
-                          if (handle.includes('w')) { const change = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0; x = Math.max(0, Math.min(x + w - 2, x + change)); w = rect.x + rect.w - x; }
-                          if (handle.includes('e')) { const change = event.key === 'ArrowRight' ? step : event.key === 'ArrowLeft' ? -step : 0; w = Math.max(2, Math.min(100 - x, w + change)); }
-                          if (handle.includes('n')) { const change = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0; y = Math.max(0, Math.min(y + h - 2, y + change)); h = rect.y + rect.h - y; }
-                          if (handle.includes('s')) { const change = event.key === 'ArrowDown' ? step : event.key === 'ArrowUp' ? -step : 0; h = Math.max(2, Math.min(100 - y, h + change)); }
-                          applyCropRect({ x, y, w, h });
+                          applyCropRect(nudgeCropWithKey(cropRect, handle, event.key, step, keepRatio));
                         }}
                         className={`absolute z-10 block h-3.5 w-3.5 rounded-sm border-2 border-blue-600 bg-white p-0 shadow-sm sm:h-4 sm:w-4 ${handle.includes('n') ? '-top-2' : handle.includes('s') ? '-bottom-2' : 'top-1/2 -translate-y-1/2'} ${handle.includes('w') ? '-left-2' : handle.includes('e') ? '-right-2' : 'left-1/2 -translate-x-1/2'}`}
                         style={{ cursor: handle + '-resize' }}
@@ -852,7 +967,7 @@ export default function ImageTools({ toolId }: Props) {
 
           <div className="grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
             <label className="min-w-0 space-y-1.5 text-sm font-semibold text-slate-700">Format
-              <select value={format} disabled={loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
+              <select value={format} disabled={loadingFiles} onChange={e => { setFormatTouched(true); setFormat(e.target.value); }} className="w-28 max-w-full rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500">
                 <option value="image/jpeg">JPG</option><option value="image/png">PNG</option><option value="image/webp">WebP</option>              </select>
             </label>
 <label className="block w-full max-w-full space-y-1.5 text-sm font-semibold text-slate-700 sm:max-w-[220px]">Target File Size
@@ -878,10 +993,10 @@ export default function ImageTools({ toolId }: Props) {
           </div>
           <div className="grid max-w-sm grid-cols-2 gap-3">
             <label className="space-y-1 text-sm font-medium text-slate-700">Width ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={width} disabled={loadingFiles} onChange={e => updateDimension('width', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">Height ({unit.toUpperCase()})
-              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white p-3" />
+              <input type="number" min="0.01" step={unit === 'px' ? '1' : '0.01'} value={height} disabled={loadingFiles} onChange={e => updateDimension('height', e.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
             </label>
           </div>
           <button type="button" disabled={loadingFiles} onClick={() => setKeepRatio(value => !value)} aria-pressed={keepRatio} className="rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-[#1E40AF] disabled:opacity-50">{keepRatio ? 'Aspect ratio: Preserve' : 'Aspect ratio: Stretch'}</button>
@@ -896,7 +1011,7 @@ export default function ImageTools({ toolId }: Props) {
       )}
       {(toolId === 'image-compressor' || convert) && (
         <div className="photosize-settings-panel grid grid-cols-1 gap-3 rounded-2xl border border-[#B7D4F5] bg-[#DCEBFF] p-4 shadow-sm sm:grid-cols-2">
-          <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={loadingFiles} onChange={e => setFormat(e.target.value)} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
+          <label className="inline-flex w-fit flex-col space-y-1 text-sm font-medium text-slate-700">Output format<select value={format} disabled={loadingFiles} onChange={e => { setFormatTouched(true); setFormat(e.target.value); }} className="w-28 max-w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2.5"><option value="image/webp">WebP</option><option value="image/jpeg">JPG</option><option value="image/png">PNG</option></select></label>
 <label className="space-y-1 text-sm font-medium text-slate-700">Target File Size
             <span className="flex gap-2">
               <input type="number" min="0.001" step="any" value={targetSize} placeholder="e.g. 100" disabled={loadingFiles} onChange={e => setTargetSize(e.target.value)} className="w-full min-w-0 rounded-md border border-slate-200 bg-white px-2.5 py-2.5 text-sm font-normal text-slate-800 outline-none focus:border-blue-500" />
@@ -905,8 +1020,13 @@ export default function ImageTools({ toolId }: Props) {
           </label>
         </div>
       )}
-          {format === 'image/png' && (toolId === 'image-compressor' || convert || crop) && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
-      <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="mx-auto block min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
+          {((crop && images[0]?.file.type === 'image/png') || ((toolId === 'image-compressor' || convert) && format === 'image/png')) && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
+        {busy && (
+          <button type="button" onClick={() => { cancelRequestedRef.current = true; setProgress('Cancelling…'); }} className="min-h-12 rounded-xl border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-rose-300 hover:text-rose-600">Cancel</button>
+        )}
+      </div>
       {(progress || message) && <p role="status" aria-live="polite" className="rounded-xl bg-blue-50 px-4 py-3 text-sm text-blue-800">{progress || message}</p>}
       <p className="text-xs leading-5 text-slate-500">Processing happens locally in your browser. Keep your original files. PNG export is lossless; PNG and WebP can preserve transparency, while JPG uses a white background. JPG and WebP exports use lossy encoding and may reduce visual detail. Target-size matching is best-effort for JPG, WebP and PNG; dimensions may be resized up or down, within browser safety limits. Where CM/inch units are available, DPI converts physical dimensions to pixels; exported DPI metadata is not written.</p>
     </div>

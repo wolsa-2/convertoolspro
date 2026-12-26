@@ -140,3 +140,97 @@ test('image resizer exports exactly 600px width with preserved 3:2 aspect ratio'
   const result = await inspectDownloadedImage(page, download);
   expect(result.dimensions).toEqual({ width: 600, height: 450 });
 });
+
+test('cropper preserves aspect ratio on handle keyboard resize and ignores accidental single click outside', async ({ page }) => {
+  await page.goto('/tool/image-cropper');
+  const pngBuffer = await page.evaluate(() => {
+    const c = document.createElement('canvas');
+    c.width = 1000; c.height = 500;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#2563eb';
+    ctx.fillRect(0, 0, 1000, 500);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'crop-ratio.png',
+    mimeType: 'image/png',
+    buffer: Buffer.from(pngBuffer, 'base64'),
+  });
+  await expect(page.getByText('1 image selected')).toBeVisible();
+
+  const widthInput = page.locator('label').filter({ hasText: /^Width/ }).locator('input[type="number"]');
+  const heightInput = page.locator('label').filter({ hasText: /^Height/ }).locator('input[type="number"]');
+  expect(await widthInput.inputValue()).toBe('800');
+  expect(await heightInput.inputValue()).toBe('400');
+
+  // Keyboard resize on East handle with Aspect ratio: Preserve must keep 2:1 proportions.
+  await page.locator('[data-crop-handle="e"]').focus();
+  await page.keyboard.press('Shift+ArrowLeft');
+  expect(await widthInput.inputValue()).toBe('750');
+  expect(await heightInput.inputValue()).toBe('375');
+
+  // Single click outside selection must not collapse crop to 1x1 px.
+  const preview = page.locator('[data-crop-handle="e"]').locator('xpath=ancestor::div[contains(@class,"touch-none")]');
+  const box = await preview.boundingBox();
+  expect(box).not.toBeNull();
+  await page.mouse.click(box.x + box.width * 0.02, box.y + box.height * 0.02);
+  expect(await widthInput.inputValue()).toBe('750');
+  expect(await heightInput.inputValue()).toBe('375');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Crop image' }).click();
+  const download = await downloadPromise;
+  const result = await inspectDownloadedImage(page, download);
+  expect(result.dimensions).toEqual({ width: 750, height: 375 });
+});
+
+test('navigating between image tools resets uploaded files and dimensions', async ({ page }) => {
+  await page.goto('/tool/image-resizer');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'reset-check.jpg',
+    mimeType: 'image/jpeg',
+    buffer: await createDetailedJpeg(page, 400, 300),
+  });
+  await expect(page.getByText('1 image selected')).toBeVisible();
+  await page.locator('a[href="/tool/image-cropper"]').first().click();
+  await expect(page.getByRole('heading', { name: 'Crop Image', exact: true })).toBeVisible();
+  await expect(page.getByText('1 image selected')).toHaveCount(0);
+});
+
+test('small noisy JPEG upscales safely to reach a 2MB target within ±1%', async ({ page }) => {
+  await page.goto('/tool/image-compressor');
+  await page.locator('input[type="file"]').setInputFiles({
+    name: 'tiny-noisy.jpg',
+    mimeType: 'image/jpeg',
+    buffer: await createDetailedJpeg(page, 320, 240),
+  });
+  await expect(page.getByText('1 image selected')).toBeVisible();
+  await page.getByLabel('Output format').selectOption('image/jpeg');
+  const targetLabel = page.locator('label').filter({ hasText: 'Target File Size' }).last();
+  await targetLabel.locator('input[type="number"]').fill('2');
+  await page.getByLabel('Target file size unit').selectOption('MB');
+
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Compress image' }).click();
+  const download = await downloadPromise;
+  const result = await inspectDownloadedImage(page, download);
+  const targetBytes = 2 * 1024 * 1024;
+  const tolerance = Math.floor(targetBytes * 0.01);
+  expect(result.bytes).toBeGreaterThanOrEqual(targetBytes - tolerance);
+  expect(result.bytes).toBeLessThanOrEqual(targetBytes + tolerance);
+  await expect(page.getByRole('status')).toContainText('target reached');
+});
+
+test('bulk image resizer isolates corrupt files and packs remaining valid images', async ({ page }) => {
+  await page.goto('/tool/bulk-image-resizer');
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: 'valid.jpg', mimeType: 'image/jpeg', buffer: await createDetailedJpeg(page, 400, 300) },
+    { name: 'corrupt.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('not-a-valid-jpeg') },
+  ]);
+  await expect(page.getByText('1 image selected')).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Resize images' }).click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe('photosize-resized-images.zip');
+  await expect(page.getByRole('status')).toContainText('corrupt.jpg');
+});

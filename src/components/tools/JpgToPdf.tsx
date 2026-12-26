@@ -275,7 +275,7 @@ export default function JpgToPdf() {
         onDragOver={(e) => { e.preventDefault(); if (!isConverting && !isLoadingFiles) setIsDragging(true); }}
         onDragLeave={() => setIsDragging(false)}
         onDrop={onDrop}
-        className={`flex cursor-pointer flex-col items-center justify-center py-12 bg-slate-50 rounded-3xl border-2 border-dashed transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 ${
+        className={`flex cursor-pointer flex-col items-center justify-center py-6 sm:py-12 px-4 bg-slate-50 rounded-3xl border-2 border-dashed transition-all focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 ${
           isDragging ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300'
         }`}
       >
@@ -343,7 +343,7 @@ export default function JpgToPdf() {
               >
                 <div className="aspect-[4/3] rounded-xl overflow-hidden bg-slate-50 mb-4 relative">
                   <img src={img.preview} alt={img.name} className="w-full h-full object-contain" />
-                  <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                  <div className="absolute inset-0 bg-black/40 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity flex items-center justify-center gap-2">
                     <button
                       onClick={() => moveImage(index, 'up')}
                       disabled={isConverting || isLoadingFiles || index === 0}
