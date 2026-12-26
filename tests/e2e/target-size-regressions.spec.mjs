@@ -234,3 +234,29 @@ test('bulk image resizer isolates corrupt files and packs remaining valid images
   expect(download.suggestedFilename()).toBe('photosize-resized-images.zip');
   await expect(page.getByRole('status')).toContainText('corrupt.jpg');
 });
+
+test('bulk image resizer preserves each file format in mixed batches when format override is not chosen', async ({ page }) => {
+  await page.goto('/tool/bulk-image-resizer');
+  const pngBuffer = await page.evaluate(async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 160;
+    canvas.height = 120;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#0ea5e9';
+    ctx.fillRect(0, 0, 160, 120);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+    return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  });
+  await page.locator('input[type="file"]').setInputFiles([
+    { name: 'first.jpg', mimeType: 'image/jpeg', buffer: await createDetailedJpeg(page, 200, 150) },
+    { name: 'second.png', mimeType: '', buffer: Buffer.from(pngBuffer) },
+  ]);
+  await expect(page.getByText('2 images selected')).toBeVisible();
+  const downloadPromise = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Resize images' }).click();
+  const download = await downloadPromise;
+  const zipBytes = await readFile(await download.path());
+  const zipText = zipBytes.toString('latin1');
+  expect(zipText).toContain('first-resized.jpg');
+  expect(zipText).toContain('second-resized.png');
+});
