@@ -103,6 +103,14 @@ export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return readStorage('theme') === 'dark';
   });
+  const [consentAccepted, setConsentAccepted] = useState(() => {
+    const savedConsent = readStorage('cookie-consent');
+    if (savedConsent === 'true') {
+      writeStorage('cookie-consent', 'accepted');
+      return true;
+    }
+    return savedConsent === 'accepted';
+  });
   const [showCookieConsent, setShowCookieConsent] = useState(() => {
     const savedConsent = readStorage('cookie-consent');
     // Preserve consent already granted by earlier PhotoSize versions.
@@ -204,19 +212,26 @@ export default function App() {
 
   const acceptCookies = () => {
     writeStorage('cookie-consent', 'accepted');
-    window.location.reload();
+    setConsentAccepted(true);
+    setShowCookieConsent(false);
   };
 
   const rejectCookies = () => {
+    const hadLoadedTracking =
+      consentAccepted ||
+      Boolean(document.getElementById('photosize-gtag-loader') || document.getElementById('photosize-gtm-loader'));
     writeStorage('cookie-consent', 'rejected');
-    // Reload so any optional scripts loaded during an earlier accepted session
-    // are no longer active in the new page session.
-    window.location.reload();
+    setConsentAccepted(false);
+    setShowCookieConsent(false);
+    // Reload only when optional scripts were already active in this session.
+    if (hadLoadedTracking) {
+      window.location.reload();
+    }
   };
 
   useEffect(() => {
     // Optional analytics and Tag Manager are loaded only after cookie consent.
-    if (readStorage('cookie-consent') !== 'accepted') return;
+    if (!consentAccepted && readStorage('cookie-consent') !== 'accepted') return;
     const trackingWindow = window as Window & {
       dataLayer?: unknown[];
       gtag?: (...args: unknown[]) => void;
@@ -250,7 +265,7 @@ export default function App() {
       gtmScript.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-M3FC46CS';
       document.head.appendChild(gtmScript);
     }
-  }, []);
+  }, [consentAccepted]);
 
   // Recompute the tool directory only when its actual filters change.
   const visibleTools = useMemo(() => {
@@ -326,8 +341,8 @@ export default function App() {
       case 'image-resizer':
       case 'image-cropper':
       case 'image-converter':
-      case 'bulk-image-resizer': component = <ImageTools toolId={activeTool.id} />; break;
-      case 'jpg-to-pdf': component = <JpgToPdf />; break;
+      case 'bulk-image-resizer': component = <ImageTools key={activeTool.id} toolId={activeTool.id} />; break;
+      case 'jpg-to-pdf': component = <JpgToPdf key={activeTool.id} />; break;
       default:
         navigateTo('404');
         return null;
@@ -616,33 +631,38 @@ export default function App() {
 
       {/* Cookie Consent */}
       {showCookieConsent && (
-          <div className="fixed bottom-3 left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:w-[380px] max-h-[calc(100dvh-24px)] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xl rounded-2xl p-4 z-[60] space-y-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
-                <Shield size={18} />
+          <div className="fixed bottom-2.5 left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:w-[380px] max-h-[calc(100dvh-24px)] overflow-y-auto bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 shadow-2xl rounded-2xl p-3 md:p-4 z-[60] space-y-2 md:space-y-3">
+            <div className="flex items-start gap-2.5 md:gap-3">
+              <div className="w-8 h-8 md:w-9 md:h-9 bg-indigo-50 dark:bg-indigo-900/30 rounded-xl flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                <Shield size={17} />
               </div>
-              <div className="space-y-1 min-w-0">
-                <h2 className="text-[17px] leading-5 font-bold text-slate-900 dark:text-white">Cookie Policy</h2>
-                <p className="text-[13px] leading-[1.45] text-slate-500 dark:text-slate-400">
-                  Essential site storage keeps the website working. Optional analytics and advertising scripts are enabled only if you choose to accept them.
+              <div className="space-y-0.5 md:space-y-1 min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h2 className="text-[15px] md:text-[17px] leading-5 font-bold text-slate-900 dark:text-white">Cookie Policy</h2>
+                  <button onClick={() => navigateTo('privacy')} className="text-[12px] md:hidden leading-4 font-semibold text-indigo-600 hover:underline shrink-0">
+                    Privacy Policy
+                  </button>
+                </div>
+                <p className="text-[12px] md:text-[13px] leading-[1.35] md:leading-[1.45] text-slate-500 dark:text-slate-400">
+                  Essential storage keeps the site working. Optional analytics and ads load only if you accept.
                 </p>
               </div>
             </div>
             <div className="flex gap-2">
               <button
                 onClick={rejectCookies}
-                className="flex-1 py-2.5 px-2 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-[13px] leading-5 font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-all font-sans"
+                className="flex-1 py-2 md:py-2.5 px-2 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-xl text-[13px] leading-5 font-bold hover:bg-slate-100 dark:hover:bg-slate-700 transition-all font-sans"
               >
                 Reject Optional
               </button>
               <button
                 onClick={acceptCookies}
-                className="flex-1 py-2.5 px-2 bg-indigo-600 text-white rounded-xl text-[13px] leading-5 font-bold shadow-lg shadow-indigo-100 dark:shadow-none hover:bg-indigo-500 transition-all font-sans"
+                className="flex-1 py-2 md:py-2.5 px-2 bg-indigo-600 text-white rounded-xl text-[13px] leading-5 font-bold shadow-lg shadow-indigo-100 dark:shadow-none hover:bg-indigo-500 transition-all font-sans"
               >
                 Accept All
               </button>
             </div>
-            <button onClick={() => navigateTo('privacy')} className="text-[13px] leading-5 font-semibold text-indigo-600 hover:underline">
+            <button onClick={() => navigateTo('privacy')} className="hidden md:inline-block text-[13px] leading-5 font-semibold text-indigo-600 hover:underline">
               Read Privacy Policy
             </button>
           </div>

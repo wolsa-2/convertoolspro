@@ -1,6 +1,6 @@
 import { test } from '@playwright/test';
 
-test('capture the browser LCP candidate for the password guide', async ({ page }) => {
+test('capture the browser LCP candidate for a live blog guide', async ({ page }) => {
   await page.addInitScript(() => {
     window.__photosizeLcpEntries = [];
     try {
@@ -23,7 +23,7 @@ test('capture the browser LCP candidate for the password guide', async ({ page }
     }
   });
 
-  await page.goto('/blog/how-to-create-a-strong-random-password/', { waitUntil: 'load' });
+  await page.goto('/blog/how-to-convert-jpg-to-pdf-a-step-by-step-guide/', { waitUntil: 'load' });
   await page.waitForTimeout(3500);
 
   const diagnostic = await page.evaluate(() => ({
