@@ -121,6 +121,17 @@ const fromPixels = (pixels: number, unit: DimensionUnit, dpi: number) => {
 const displayDimension = (pixels: number, unit: DimensionUnit, dpi: number) =>
   unit === 'px' ? String(Math.round(pixels)) : fromPixels(pixels, unit, dpi).toFixed(2);
 
+const inferFileMime = (file: File): string | null => {
+  if (file.type === 'image/jpeg' || file.type === 'image/png' || file.type === 'image/webp') {
+    return file.type;
+  }
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.jpg') || lower.endsWith('.jpeg')) return 'image/jpeg';
+  return null;
+};
+
 export default function ImageTools({ toolId }: Props) {
   const bulk = toolId === 'bulk-image-resizer';
   const crop = toolId === 'image-cropper';
@@ -294,8 +305,9 @@ export default function ImageTools({ toolId }: Props) {
       imagesRef.current.forEach(item => URL.revokeObjectURL(item.url));
       setImages(next);
       // Preserve source format by default on resize workflows when the user has not chosen a format explicitly.
-      if (resize && !formatTouched && next[0]?.file.type && ['image/jpeg', 'image/png', 'image/webp'].includes(next[0].file.type)) {
-        setFormat(next[0].file.type);
+      const inferredFirstMime = next[0] ? inferFileMime(next[0].file) : null;
+      if (resize && !formatTouched && inferredFirstMime) {
+        setFormat(inferredFirstMime);
       }
       const initialRect: CropRect = { x: 10, y: 10, w: 80, h: 80 };
       setCropRect(initialRect);
@@ -411,7 +423,12 @@ export default function ImageTools({ toolId }: Props) {
       decoded.src = item.url;
     });
 
-    const mime = (convert || toolId === 'image-compressor' || resize) ? format : (item.file.type || 'image/png');
+    const inferredMime = inferFileMime(item.file);
+    const mime = (convert || toolId === 'image-compressor')
+      ? format
+      : resize
+        ? (formatTouched ? format : (inferredMime ?? format))
+        : (inferredMime ?? 'image/png');
     const targetW = resize || crop ? Math.round(toPixels(Number(width), unit, safeDpi)) : image.naturalWidth;
     const targetH = resize || crop ? Math.round(toPixels(Number(height), unit, safeDpi)) : image.naturalHeight;
     if (!Number.isFinite(targetW) || !Number.isFinite(targetH) || targetW < 1 || targetH < 1 || targetW > MAX_OUTPUT_DIMENSION || targetH > MAX_OUTPUT_DIMENSION) {
@@ -501,6 +518,9 @@ export default function ImageTools({ toolId }: Props) {
           outputImage.onerror = () => reject(new Error('The exported image could not be decoded. Please try another format or smaller dimensions.'));
           outputImage.src = url;
         });
+        if (cancelRequestedRef.current) {
+          throw new Error('Processing cancelled.');
+        }
         if (decoded.naturalWidth !== expectedWidth || decoded.naturalHeight !== expectedHeight) {
           throw new Error('The exported image dimensions do not match the requested output. Please try again.');
         }
@@ -524,10 +544,16 @@ export default function ImageTools({ toolId }: Props) {
         const lossy = mime === 'image/jpeg' || mime === 'image/webp';
         let currentCanvas = workingCanvas;
         type Candidate = { blob: Blob; bytes: number; quality: number; width: number; height: number };
+        let cachedCanvasKey = '';
         const candidateCache = new Map<string, Candidate>();
         const encodeCached = async (sourceCanvas: HTMLCanvasElement, q: number): Promise<Candidate> => {
+          const canvasKey = `${sourceCanvas.width}x${sourceCanvas.height}`;
+          if (canvasKey !== cachedCanvasKey) {
+            candidateCache.clear();
+            cachedCanvasKey = canvasKey;
+          }
           const roundedQ = Math.max(0.01, Math.min(1, Number(q.toFixed(4))));
-          const key = `${sourceCanvas.width}x${sourceCanvas.height}:${roundedQ}`;
+          const key = `${canvasKey}:${roundedQ}`;
           const existing = candidateCache.get(key);
           if (existing) return existing;
           const blob = await encode(sourceCanvas, roundedQ);
@@ -738,6 +764,7 @@ export default function ImageTools({ toolId }: Props) {
         setProgress('Processing image ' + (i + 1) + ' of ' + images.length + '…');
         try {
           const processed = await processImage(images[i]);
+          if (cancelRequestedRef.current) throw new Error('Processing cancelled.');
           const blob = processed.blob;
           const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/jpeg' ? 'jpg' : 'webp';
           const original = images[i].file.name.replace(/\.[^.]+$/, '');
@@ -767,6 +794,7 @@ export default function ImageTools({ toolId }: Props) {
         }
         setProgress('Preparing ZIP download…');
         const zip = await createZipBlob(outputFiles);
+        if (cancelRequestedRef.current) throw new Error('Processing cancelled.');
         downloadBlob(zip, 'photosize-resized-images.zip');
         const targeted = outputFiles.filter(file => typeof file.minimumTargetBytes === 'number' || typeof file.maximumTargetBytes === 'number');
         const met = targeted.filter(file => file.targetMet).length;
@@ -1020,7 +1048,7 @@ export default function ImageTools({ toolId }: Props) {
           </label>
         </div>
       )}
-          {((crop && images[0]?.file.type === 'image/png') || ((toolId === 'image-compressor' || convert) && format === 'image/png')) && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
+          {((crop && images[0] && inferFileMime(images[0].file) === 'image/png') || ((toolId === 'image-compressor' || convert) && format === 'image/png')) && <p className="text-xs leading-5 text-slate-600">PNG is lossless; the quality setting does not reduce PNG file size. Dimensions may change to approach the selected target.</p>}
       <div className="flex flex-wrap items-center justify-center gap-3">
         <button type="button" disabled={busy || loadingFiles || !images.length} onClick={run} className="min-h-12 rounded-xl bg-blue-600 px-8 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50">{busy ? 'Processing…' : loadingFiles ? 'Loading images…' : labels[toolId] || 'Process image'}</button>
         {busy && (
